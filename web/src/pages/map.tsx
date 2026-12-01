@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useOutletContext, useParams, useSearchParams } from 'react-router'
 import { api, ApiError, atLeast, type Category, type Level, type MapNode, type MapView, type Membership, type Release, type Status, type Step, type Attachment, type FileOwner } from '../api'
@@ -57,7 +57,7 @@ export interface MapCtx {
   move: (m: Move) => void
   /** The objective or activity being typed in, and where it goes; the grid gives it a column there. */
   adding: Adding | null
-  setAdding: (a: Adding | null) => void
+  setAdding: Dispatch<SetStateAction<Adding | null>>
   /** Steps whose dependency lines are drawn, picked with the mark on their card. */
   depLines: ReadonlySet<string>
   toggleDepLines: (stepId: string) => void
@@ -971,7 +971,9 @@ function AddEntry() {
             ...(at.afterId ? { afterId: at.afterId } : at.beforeId ? { beforeId: at.beforeId } : {}),
             ...(colour ? { colour } : {}),
           })
-          setAdding({ level: at.level, parentId: at.parentId, afterId: n.id })
+          // Open for the next one after this, unless adding ended (Escape, or a click elsewhere) or
+          // moved on while it saved: reopening then would steal focus back into the field.
+          setAdding((cur) => (cur === at ? { level: at.level, parentId: at.parentId, afterId: n.id } : cur))
         })
       }}
     />
