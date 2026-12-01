@@ -2,6 +2,20 @@
 
 Releases are tags `vX.Y.Z` on `main`. Each one publishes the image `ghcr.io/jrmagta/oh-my-story:X.Y.Z` (also `:X.Y` and `:latest`) and the chart `oci://ghcr.io/jrmagta/charts/oh-my-story` version `X.Y.Z` (`.github/workflows/release.yml`). The tag sets the chart's version and appVersion, so `Chart.yaml` is not bumped by hand. There are no GitHub Release pages; this file is the record.
 
+## v0.3.0 — 2026-12-01
+
+**Map** (#64)
+- An activity without a colour of its own shows its objective's, and so do its steps. In an activity's colour menu the reset option is "Objective colour". A new activity copies only its left sibling's own colour, in the same objective.
+- Activity titles show as typed; objective titles stay uppercase.
+- A dashed "+ Add activity" placeholder under "+ Add objective" adds to the end of the last objective.
+- A backbone card's ⋯ menu sits over its corner instead of taking room from the title.
+
+**Fixes** (#64)
+- Card titles no longer split words to fit beside the ⋯ menu ("NOTIFICATIO / NS"), and objective titles are uppercase again (both regressions from v0.2.0's click-to-open cards). Long words break only when they fit no line.
+- Rename fields have contrast again on cards, release bands and panel headers in both themes.
+- Workflows: changing a status's category or colour now saves; before, every change saved the old value.
+- Pressing Escape right after Enter while adding objectives or activities no longer reopens the field.
+
 ## v0.2.1 — 2026-12-01
 
 Helm chart only; the app is the same as v0.2.0.
