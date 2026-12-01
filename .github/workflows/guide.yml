@@ -1,0 +1,53 @@
+name: Guide
+
+# Builds the user guide (guide/, mkdocs.yml) and the API reference (Redoc of
+# api/openapi.yaml), and publishes them to GitHub Pages from main.
+on:
+  push:
+    branches: [main]
+    paths: [guide/**, mkdocs.yml, guide-requirements.txt, api/openapi.yaml, .github/workflows/guide.yml]
+  pull_request:
+    paths: [guide/**, mkdocs.yml, guide-requirements.txt, api/openapi.yaml, .github/workflows/guide.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: guide-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: guide-requirements.txt
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: pip install -r guide-requirements.txt
+      - run: make guide
+      - if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5

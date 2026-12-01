@@ -1,0 +1,26 @@
+/* The app's brand: black bar, amber accent, uppercase bold headings. */
+:root {
+  --md-primary-fg-color: #000000;
+  --md-accent-fg-color: #fcb131;
+}
+[data-md-color-scheme="slate"] {
+  --md-default-bg-color: #1b1b1d;
+}
+.md-typeset h1,
+.md-typeset h2 {
+  color: var(--md-default-fg-color);
+  font-weight: 800;
+  text-transform: uppercase;
+  word-spacing: 0.14em;
+}
+.md-header::after {
+  /* The tricolour stripe under the nav. */
+  content: "";
+  display: block;
+  height: 4px;
+  background: linear-gradient(90deg, #549334 0 16%, #fcb131 16% 65%, #ba3636 65%);
+}
+.md-typeset img {
+  border: 1px solid var(--md-default-fg-color--lightest);
+  border-radius: 8px;
+}

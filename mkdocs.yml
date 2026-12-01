@@ -1,0 +1,65 @@
+# User guide, published to GitHub Pages by .github/workflows/guide.yml.
+# Preview: uvx --with-requirements guide-requirements.txt mkdocs serve
+site_name: Oh My Story
+site_description: User guide for Oh My Story, a self-hosted user story mapping tool.
+repo_url: https://github.com/jrmagta/oh-my-story
+edit_uri: edit/main/guide/
+docs_dir: guide
+site_dir: site
+strict: true
+
+theme:
+  name: material
+  logo: assets/logo.svg
+  favicon: assets/logo.svg
+  font:
+    text: Archivo
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: black
+      accent: amber
+      toggle: { icon: material/weather-night, name: Dark theme }
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: black
+      accent: amber
+      toggle: { icon: material/weather-sunny, name: Light theme }
+  features:
+    - navigation.sections
+    - navigation.footer
+    - navigation.indexes
+    - search.highlight
+    - content.action.edit
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc: { permalink: true }
+  - pymdownx.keys
+  - pymdownx.details
+  - pymdownx.superfences
+
+nav:
+  - Home: index.md
+  - Using maps:
+      - Getting started: maps/getting-started.md
+      - The map: maps/the-map.md
+      - Steps: maps/steps.md
+      - Objectives and activities: maps/backbone.md
+      - Comments and files: maps/comments-and-files.md
+      - Filter, views and search: maps/finding.md
+      - Roadmap: maps/roadmap.md
+      - Sharing and export: maps/sharing.md
+  - Administering a workspace:
+      - Members and roles: admin/members.md
+      - Workflows: admin/workflows.md
+      - Personas and labels: admin/personas-and-labels.md
+      - Settings: admin/settings.md
+      - API tokens and webhooks: admin/integrations.md
+  # Built by the workflow with Redoc from api/openapi.yaml.
+  - API reference: api/index.html
