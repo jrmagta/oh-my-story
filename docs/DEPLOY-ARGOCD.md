@@ -67,8 +67,8 @@ How Argo treats the Helm hooks (Argo renders the chart and applies it; it never 
 
 Gaps:
 
-1. **The published chart can't be edited in place.** Steps 2, 3 (route B) and 5 change templates, so they need a copy of the chart you control (see [step 1](#1-image-and-chart)).
-2. **No way to trust a private CA.** There are no volume, CA or extra-env values. A Keycloak or Postgres with an internal CA fails TLS verification.
+1. **The published chart can't be edited in place.** Step 3 (route B) and step 5 change templates, so they need a copy of the chart you control (see [step 1](#1-image-and-chart)).
+2. **A private CA** needs a chart newer than 0.2.0, which has `caBundle` (see [step 2](#2-private-ca-skip-if-postgres-and-keycloak-have-public-certificates)). Chart 0.2.0 and older have no way to trust one, and a Keycloak or Postgres with an internal CA fails TLS verification.
 3. **Secrets from SOPS** need the wiring in [Secrets with SOPS](#secrets-with-sops). With `existingSecret` there is a first-sync ordering problem.
 4. `OMS_WEBHOOK_BLOCK_PRIVATE`, extra env, extra pod labels and a pod-level `serviceAccountName` are not exposed.
 
@@ -85,7 +85,7 @@ Work through these in order. Each one ends with a check.
 
 **Chart.** Pick one:
 
-- **Published chart, unchanged.** An Argo Helm source with repo `ghcr.io/jrmagta/charts`, chart `oh-my-story`, `targetRevision: <version>` (an OCI Helm repository in Argo, with `enableOCI: true` if it is declared as a repository secret). Enough when the certificates are public (step 2 skipped), secrets go through helm-secrets (step 3 route A) and step 5 isn't needed.
+- **Published chart, unchanged.** An Argo Helm source with repo `ghcr.io/jrmagta/charts`, chart `oh-my-story`, `targetRevision: <version>` (an OCI Helm repository in Argo, with `enableOCI: true` if it is declared as a repository secret). Enough when the chart has `caBundle` or the certificates are public (step 2), secrets go through helm-secrets (step 3 route A) and step 5 isn't needed.
 - **Vendored copy.** `helm pull oci://ghcr.io/jrmagta/charts/oh-my-story --version <version> --untar` into the deployments repo, make the changes there and point the Application at that path. Record the upstream version in the commit message so the copy can be rebased onto later releases.
 - **Upstream.** Make the changes in the OMS repository (this one) as a PR, tag a release, then use the published chart. Best long-term if the changes are general (a CA bundle, extra env, an Argo-friendly migration) rather than specific to this environment.
 
@@ -93,28 +93,24 @@ Check: `kubectl -n <ns> run oms-pull-test --rm -it --restart=Never --image=<imag
 
 ### 2. Private CA (skip if Postgres and Keycloak have public certificates)
 
-Go reads `SSL_CERT_DIR` and loads every PEM file in it, *in addition to* the image's default bundle at `/etc/ssl/certs/ca-certificates.crt`. pgx with `sslmode=verify-full` and no `sslrootcert` uses the same system roots, so one directory covers both Keycloak and Postgres. The LAN stack does the same thing (`deploy/lan/docker-compose.yml`, `SSL_CERT_DIR: /etc/oms-ca`).
-
-Add to the chart:
+The chart trusts extra CA certificates from a Secret or ConfigMap that already exists in the release namespace (charts after 0.2.0):
 
 ```yaml
-# values.yaml
 caBundle:
-  # A ConfigMap (or Secret) holding PEM CA certificates, in the release namespace.
-  existingConfigMap: ""
-  existingSecret: ""
+  existingSecret: extra-ca-certs   # or existingConfigMap: <name>; set one, not both
 ```
 
-When either is set, in both the Deployment and the migration Job:
+Every key of that Secret or ConfigMap should be a PEM certificate (a key with several certificates is fine; keys that aren't PEM are ignored). The chart mounts it read-only at `/etc/oms-ca` in the app and the migration Job and sets `SSL_CERT_DIR=/etc/oms-ca`. Go loads every PEM file there *in addition to* the image's public bundle (`/etc/ssl/certs/ca-certificates.crt`), so public certificates (webhook targets, a public SMTP server) keep working. pgx with `sslmode=verify-full` and no `sslrootcert` uses the same roots, so one bundle covers Keycloak and Postgres. The LAN stack does the same (`deploy/lan/docker-compose.yml`).
 
-- a volume from that ConfigMap or Secret, mounted read-only at `/etc/oms-ca`;
-- `SSL_CERT_DIR=/etc/oms-ca` in the container env (add it to the `oms.env` helper in `templates/_helpers.tpl`, which both pods include).
+If Rancher distributes the internal CA cluster-wide (for example trust-manager `Bundle`s into a ConfigMap), point `existingConfigMap` at that.
 
-If Rancher distributes the internal CA cluster-wide (for example trust-manager `Bundle`s), point `existingConfigMap` at that.
+Pods read the certificates when they start, so restart them after the CA changes: `kubectl -n <ns> rollout restart deployment/<release>-oh-my-story`.
 
 Then set `?sslmode=verify-full` in the database URL.
 
-Check: the migration Job succeeds with `verify-full`. After sign-in through Keycloak, the app logs have no `x509: certificate signed by unknown authority`.
+Check: the migration Job succeeds with `verify-full`. The app logs `sso enabled` at start, rather than exiting with `oidc discovery at …: x509: certificate signed by unknown authority`, and sign-in through Keycloak works.
+
+Tested with the 0.2.0 image, uid 65532 and a read-only root, as the chart runs it. A Secret-style mount (with Kubernetes' `..data` symlinks) holding a private CA, plus `SSL_CERT_DIR`, let the app start against an issuer signed by that CA. The same issuer without the mount failed with the x509 error. With the mount, a public issuer still worked.
 
 ### 3. Secrets with SOPS
 
@@ -173,7 +169,7 @@ ingress:
     enabled: true
     secretName: ""            # defaults to <fullname>-tls
 caBundle:                     # from step 2
-  existingConfigMap: ""
+  existingSecret: ""          # e.g. extra-ca-certs; or existingConfigMap
 replicaCount: 2
 ```
 

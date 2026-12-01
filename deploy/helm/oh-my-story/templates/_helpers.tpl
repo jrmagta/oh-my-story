@@ -51,6 +51,10 @@ smtp-password: {{ .Values.smtp.password | b64enc }}
   value: ":8080"
 - name: OMS_ATTACHMENT_MAX_MB
   value: {{ include "oms.attachmentMaxMB" . | quote }}
+{{- if include "oms.caBundle" . }}
+- name: SSL_CERT_DIR
+  value: /etc/oms-ca
+{{- end }}
 - name: OMS_BASE_URL
   value: {{ required "baseURL is required" .Values.baseURL | quote }}
 - name: OMS_DATABASE_URL
@@ -135,4 +139,39 @@ capabilities:
 {{- fail "attachments.maxMB must be a whole number from 1 to 1024" -}}
 {{- end -}}
 {{- $mb -}}
+{{- end }}
+
+{{/*
+Extra CA certificates to trust (caBundle): a Secret or ConfigMap of PEM
+files mounted at /etc/oms-ca. SSL_CERT_DIR (in oms.env) adds them to the
+image's public roots, for Keycloak, Postgres and webhooks alike.
+*/}}
+{{- define "oms.caBundle" -}}
+{{- if and .Values.caBundle.existingSecret .Values.caBundle.existingConfigMap -}}
+{{- fail "set caBundle.existingSecret or caBundle.existingConfigMap, not both" -}}
+{{- end -}}
+{{- if or .Values.caBundle.existingSecret .Values.caBundle.existingConfigMap -}}true{{- end -}}
+{{- end }}
+
+{{- define "oms.caVolumeMounts" -}}
+{{- if include "oms.caBundle" . -}}
+volumeMounts:
+  - name: ca-bundle
+    mountPath: /etc/oms-ca
+    readOnly: true
+{{- end }}
+{{- end }}
+
+{{- define "oms.caVolumes" -}}
+{{- if include "oms.caBundle" . -}}
+volumes:
+  - name: ca-bundle
+    {{- if .Values.caBundle.existingSecret }}
+    secret:
+      secretName: {{ .Values.caBundle.existingSecret | quote }}
+    {{- else }}
+    configMap:
+      name: {{ .Values.caBundle.existingConfigMap | quote }}
+    {{- end }}
+{{- end }}
 {{- end }}
