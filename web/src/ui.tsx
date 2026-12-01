@@ -196,7 +196,8 @@ export function InlineText(props: {
       label={`New name for ${props.label}`}
       initial={props.value}
       maxLength={props.maxLength ?? 500}
-      className={props.className}
+      // Takes the colours of whatever it is on (a coloured panel header, a card): see .title-input.
+      className={`title-input ${props.className ?? ''}`}
       onDone={(v) => {
         setEditing(false)
         if (v !== null && v !== props.value) props.onSave(v)

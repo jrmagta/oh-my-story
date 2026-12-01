@@ -106,7 +106,11 @@ function StatusRow(props: {
           className="h-8 w-8 cursor-pointer"
           aria-label={`Colour for ${st.name}`}
           value={colour.toLowerCase()}
-          onChange={(e) => write(() => api.patchStatus(ws.slug, st.id, { colour: e.target.value.toUpperCase() }))}
+          onChange={(e) => {
+            // Read now: by the time the write runs, React has put the controlled input back to st.colour.
+            const colour = e.target.value.toUpperCase()
+            write(() => api.patchStatus(ws.slug, st.id, { colour }))
+          }}
         />
       ) : (
         <span className="h-8 w-8" style={{ background: colour }} aria-hidden />
@@ -125,7 +129,11 @@ function StatusRow(props: {
           className="select select-sm w-36 font-bold"
           aria-label={`Category for ${st.name}`}
           value={st.category}
-          onChange={(e) => write(() => api.patchStatus(ws.slug, st.id, { category: e.target.value as Category }))}
+          onChange={(e) => {
+            // Read now: by the time the write runs, React has put the controlled select back to st.category.
+            const category = e.target.value as Category
+            write(() => api.patchStatus(ws.slug, st.id, { category }))
+          }}
         >
           {categories.map((c) => (
             <option key={c.value} value={c.value}>

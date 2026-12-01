@@ -129,22 +129,27 @@ export function cells(view: MapView): Map<string, Card[]> {
 }
 
 /**
- * The colour a new node starts with: its left neighbour's where it is being
- * inserted. An objective takes the objective before it; an activity, the
- * activity before it in its objective, or for an objective's first activity,
- * the last activity of the objectives before it.
+ * The colour a node shows: its own, or for an activity without one, its
+ * objective's. Steps without a colour of their own show their activity's.
+ */
+export function nodeColour(view: MapView, node: MapNode): string | null {
+  if (node.colour || node.level === 'objective') return node.colour
+  return view.nodes.find((n) => n.id === node.parentId)?.colour ?? null
+}
+
+/**
+ * The colour a new node starts with: its left neighbour's own colour where it
+ * is being inserted. An objective takes the objective before it; an activity,
+ * the activity before it in the same objective. A first activity, or one next
+ * to an activity without its own colour, starts with none and so shows its
+ * objective's.
  */
 export function inheritedColour(view: MapView, a: Adding): string | null {
   const kids = childrenOf(view.nodes)
-  const objs = kids.get('') ?? []
-  if (a.level === 'objective') return objs[insertAt(objs, a) - 1]?.colour ?? null
-  const own = kids.get(a.parentId ?? '') ?? []
-  const at = insertAt(own, a)
-  if (at > 0) return own[at - 1]!.colour
-  const before = objs.slice(0, Math.max(0, objs.findIndex((o) => o.id === a.parentId))).reverse()
-  for (const o of before) {
-    const acts = kids.get(o.id) ?? []
-    if (acts.length) return acts[acts.length - 1]!.colour
+  if (a.level === 'objective') {
+    const objs = kids.get('') ?? []
+    return objs[insertAt(objs, a) - 1]?.colour ?? null
   }
-  return null
+  const own = kids.get(a.parentId ?? '') ?? []
+  return own[insertAt(own, a) - 1]?.colour ?? null
 }

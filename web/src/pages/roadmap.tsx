@@ -1,6 +1,6 @@
 import { useMemo, type CSSProperties } from 'react'
 import { nodeStyle } from '../map/colours'
-import { backbone, bands, cellKey, cells } from '../map/layout'
+import { backbone, bands, cellKey, cells, nodeColour } from '../map/layout'
 import { UNSCHEDULED_BAND } from '../map/viewPrefs'
 import type { MapNode, Release } from '../api'
 import { Cell, estimated, formatDate, Meter, plural, useMap } from './map'
@@ -75,7 +75,7 @@ export function Roadmap() {
 
 /** One objective's row header and a row per activity, with a cell per release. */
 function RoadmapObjective(props: { objective: MapNode; activities: MapNode[]; columns: (Release | null)[]; byCell: ReturnType<typeof cells> }) {
-  const { prefs } = useMap()
+  const { prefs, view } = useMap()
   const obj = props.objective
   const acts = props.activities
   return (
@@ -87,7 +87,7 @@ function RoadmapObjective(props: { objective: MapNode; activities: MapNode[]; co
           const narrow = prefs.collapsedActivities.includes(act.id)
           return (
             <div key={act.id} className="rm-row">
-              <div className={`rm-activity ${act.colour ? 'coloured' : ''}`} style={nodeStyle(act.colour)}>
+              <div className={`rm-activity ${nodeColour(view, act) ? 'coloured' : ''}`} style={nodeStyle(nodeColour(view, act))}>
                 {act.title}
               </div>
               {props.columns.map((release, i) => (

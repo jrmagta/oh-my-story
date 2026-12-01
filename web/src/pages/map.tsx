@@ -1,11 +1,11 @@
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useOutletContext, useParams, useSearchParams } from 'react-router'
 import { api, ApiError, atLeast, type Category, type Level, type MapNode, type MapView, type Membership, type Release, type Status, type Step, type Attachment, type FileOwner } from '../api'
 import { MapDnd, refs, useDrag, useDrop } from '../map/dnd'
 import { HistoryList } from '../map/HistoryList'
 import { liveLabel, useLiveMap, type LiveState, type PresentUser } from '../map/live'
-import { backbone, bands, cellKey, cells, inheritedColour, type Adding, type Band, type Card, type Column } from '../map/layout'
+import { backbone, bands, cellKey, cells, inheritedColour, nodeColour, type Adding, type Band, type Card, type Column } from '../map/layout'
 import { amount, formatEstimate, totals, type Total, type Totals } from '../map/estimates'
 import { nodeStyle, palette } from '../map/colours'
 import { colourFor, TagChooser } from '../map/TagPicker'
@@ -57,7 +57,7 @@ export interface MapCtx {
   move: (m: Move) => void
   /** The objective or activity being typed in, and where it goes; the grid gives it a column there. */
   adding: Adding | null
-  setAdding: (a: Adding | null) => void
+  setAdding: Dispatch<SetStateAction<Adding | null>>
   /** Steps whose dependency lines are drawn, picked with the mark on their card. */
   depLines: ReadonlySet<string>
   toggleDepLines: (stepId: string) => void
@@ -604,6 +604,9 @@ export function MapGrid() {
     )
   }
 
+  // The last objective, if it has activities; one without has its own Add activity column.
+  const lastObjective = bb.objectives.at(-1)?.node
+  const addActivityAtEnd = lastObjective && bb.columns.some((c) => c.activity && c.objective?.id === lastObjective.id) ? lastObjective : null
   // One column per backbone column, then a flexible one (see below).
   const widths = bb.columns.map((c) => (collapsed(c) ? '52px' : '184px')).join(' ')
   // The last, flexible column takes up whatever width a release band needs beyond the others (on a
@@ -634,6 +637,13 @@ export function MapGrid() {
           <StartAdd adding={{ level: 'objective', parentId: null }} label="Add objective" />
         </div>
       )}
+      {/* Under it, in the activity row: a new activity at the end of the last objective, next to its
+          last activity. Hidden while that activity is being typed in. */}
+      {canEdit && addActivityAtEnd && !(adding?.level === 'activity' && adding.parentId === addActivityAtEnd.id && !adding.beforeId && !adding.afterId) && (
+        <div className="add-objective" style={{ gridColumn: bb.columns.length + 1, gridRow: 2 }} data-export="skip">
+          <StartAdd adding={{ level: 'activity', parentId: addActivityAtEnd.id }} label={`Add activity to ${addActivityAtEnd.title}`} short="Add activity" />
+        </div>
+      )}
       {bb.columns.map((c, i) =>
         c.entry === 'objective' ? (
           <div key={c.key} style={col(i)}>
@@ -646,8 +656,8 @@ export function MapGrid() {
         c.activity ? (
           <div
             key={c.key}
-            className={`map-act ${c.activity.colour ? 'coloured' : ''} ${collapsed(c) ? 'collapsed' : ''} ${canEdit && !collapsed(c) ? 'editable' : ''}`}
-            style={{ ...col(i), ...nodeStyle(c.activity.colour) }}
+            className={`map-act ${nodeColour(view, c.activity) ? 'coloured' : ''} ${collapsed(c) ? 'collapsed' : ''} ${canEdit && !collapsed(c) ? 'editable' : ''}`}
+            style={{ ...col(i), ...nodeStyle(nodeColour(view, c.activity)) }}
           >
             {collapsed(c) ? <CollapsedActivity node={c.activity} /> : <NodeHead node={c.activity} bold />}
             {canEdit && !collapsed(c) && <SideAdds node={c.activity} />}
@@ -735,18 +745,29 @@ function NodeHead({ node, bold }: { node: MapNode; bold?: boolean }) {
       ) : (
         // An objective's personas follow its title on the same line, wrapping below when there is no room.
         <div className={node.level === 'objective' ? 'node-line' : undefined}>
-          {/* Click or Enter opens the details; Space picks the card up to move it. */}
-          <button
-            type="button"
+          {/* Click or Enter opens the details; Space picks the card up to move it. A span, not a
+              <button>: a button lays out as its own box, which narrows whole beside the ⋯ menu's float
+              (splitting long words) and drops the card's uppercase styling. */}
+          <span
+            role="button"
+            tabIndex={0}
             ref={drag.keysRef}
             {...drag.keys}
             aria-label={label}
             aria-current={selected}
-            className={`node-title ${bold ? 'up text-[15px]' : ''} ${canEdit ? 'grab' : ''}`}
+            className={`node-title ${bold ? 'text-[15px] font-bold' : ''} ${canEdit ? 'grab' : ''}`}
             onClick={toggle}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && e.target === e.currentTarget) {
+                e.preventDefault()
+                toggle()
+                return
+              }
+              ;(drag.keys as { onKeyDown?: React.KeyboardEventHandler }).onKeyDown?.(e)
+            }}
           >
             {node.title}
-          </button>
+          </span>
           {node.level === 'objective' && <PersonaBadges node={node} />}
         </div>
       )}
@@ -814,6 +835,7 @@ function NodeMenu(props: { node: MapNode; label: string; close: () => void; rena
       <ColourChooser
         colour={node.colour}
         label={label}
+        defaultLabel={node.level === 'activity' ? 'Objective colour' : 'Default'}
         onPick={(colour) => {
           close()
           if (colour !== node.colour) void run(() => api.patchNode(ws.slug, view.map.id, node.id, { colour }))
@@ -949,7 +971,9 @@ function AddEntry() {
             ...(at.afterId ? { afterId: at.afterId } : at.beforeId ? { beforeId: at.beforeId } : {}),
             ...(colour ? { colour } : {}),
           })
-          setAdding({ level: at.level, parentId: at.parentId, afterId: n.id })
+          // Open for the next one after this, unless adding ended (Escape, or a click elsewhere) or
+          // moved on while it saved: reopening then would steal focus back into the field.
+          setAdding((cur) => (cur === at ? { level: at.level, parentId: at.parentId, afterId: n.id } : cur))
         })
       }}
     />
@@ -1351,7 +1375,8 @@ function StepMenu({ step, label, close }: { step: Step; label: string; close: ()
 function StepCard({ card, dimmed }: { card: Card; dimmed: boolean }) {
   const { ws, view, canEdit, statuses, selectedStep, openStep, prefs } = useMap()
   const { step, placement } = card
-  const colour = step.colour ?? view.nodes.find((n) => n.id === placement.activityId)?.colour ?? null
+  const activity = view.nodes.find((n) => n.id === placement.activityId)
+  const colour = step.colour ?? (activity ? nodeColour(view, activity) : null)
   const linked = view.dependencies.some((d) => d.blockerId === step.id || d.blockedId === step.id)
   const elsewhere = view.elsewhere.filter((e) => e.stepId === step.id)
   const status = statuses.get(step.statusId)

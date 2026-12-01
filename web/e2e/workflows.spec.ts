@@ -42,6 +42,15 @@ test('an admin adds a status, a step uses it, and deleting it moves the step on'
   await page.keyboard.press('Enter')
   await expect(statuses(page, 'Default')).toHaveText(['To do', 'In progress', 'Blocked', 'In review', 'Done'])
 
+  // Its category and colour change and stay changed.
+  await page.getByLabel('Category for In review').selectOption({ label: 'Blocked' })
+  await page.getByLabel('Colour for In review').fill('#3b82c4')
+  await expect(page.getByLabel('Category for In review')).toHaveValue('blocked')
+  await page.waitForLoadState('networkidle')
+  await page.reload()
+  await expect(page.getByLabel('Category for In review')).toHaveValue('blocked')
+  await expect(page.getByLabel('Colour for In review')).toHaveValue('#3b82c4')
+
   // The map offers the new status, in workflow order, and the card shows it.
   await openStep(page)
   const status = page.getByRole('complementary', { name: 'Step MAP-1' }).getByLabel('Status')

@@ -924,7 +924,10 @@
   .swatch.custom:focus-within { outline: 3px solid var(--color-brand-amber); outline-offset: 1px; }
   /* A backbone card's content: the title has the full width; the ⋯ menu sits over the corner. */
   .node-head { position: relative; }
-  .node-title { display: block; overflow-wrap: anywhere; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+  /* A word too long for the line beside the ⋯ menu moves down under it (break-word, not anywhere,
+     which would split it to fill the short first line). A word too long for any line is
+     hyphenated where the browser can (the page is lang="en"), else broken. */
+  .node-title { display: block; overflow-wrap: break-word; hyphens: auto; cursor: pointer; }
   .map-obj:has(.node-title[aria-current="true"]),
   .map-act:has(.node-title[aria-current="true"]) {
     outline: 3px solid var(--color-brand-amber);
@@ -969,13 +972,22 @@
   /* A step card opens on click as well as dragging, so it shows the hand like any button. */
   .card-open.grab, .node-title.grab { cursor: pointer; }
   .grab:focus-visible { outline: 3px solid var(--color-brand-amber); outline-offset: 3px; }
-  /* Floats at the right of a backbone card's first line; the title wraps around it, never under it. */
+  /* Over a backbone card's top-right corner, shown on hover or focus. It takes no room from the title,
+     so a long word never splits to fit beside it; while shown it covers the title's corner on a solid
+     button in the card's own colour (--card-bg). */
   .card-menu {
     position: relative;
     float: right;
     margin: -2px -6px 0 6px;
     opacity: 0;
   }
+  .node-head > .card-menu { position: absolute; float: none; margin: 0; top: -2px; right: -6px; z-index: 2; }
+  .editable .node-head > .card-menu { right: 0; }
+  .map-obj { --card-bg: var(--oms-obj-bg); }
+  .map-act { --card-bg: var(--color-base-100); }
+  .map-obj.coloured, .map-act.coloured { --card-bg: var(--node-bg); }
+  .node-head .menu-btn { background: color-mix(in srgb, currentColor 14%, var(--card-bg)); }
+  .node-head .menu-btn:hover, .node-head .menu-btn:focus-visible { background: color-mix(in srgb, currentColor 28%, var(--card-bg)); }
   .node-head:hover .card-menu,
   .node-head:focus-within .card-menu,
   .card-menu.open { opacity: 1; }
@@ -1019,20 +1031,6 @@
   }
   .menu-item:hover, .menu-item:focus-visible { background: var(--oms-cell); }
   .menu-item.danger { color: var(--oms-blocked-text); }
-  /* Renaming: a field that looks like the title it replaces. */
-  .title-input {
-    font: inherit;
-    text-transform: inherit;
-    letter-spacing: inherit;
-    color: inherit;
-    background: color-mix(in srgb, currentColor 8%, transparent);
-    border: 2px dashed currentColor;
-    border-radius: 6px;
-    height: auto;
-    padding: 2px 6px;
-    width: 100%;
-  }
-  .title-input:focus, .title-input:focus-visible { outline: none; box-shadow: none; border-style: solid; }
   .band-input { max-width: 22rem; }
   .icon-btn {
     font-weight: 800;
@@ -1192,6 +1190,8 @@
     width: 100%;
     text-align: left;
     padding: 9px 10px 8px;
+    overflow-wrap: break-word;
+    hyphens: auto;
   }
 
   /* Drag and drop. */
@@ -1535,6 +1535,22 @@
   .select {
     border-color: var(--oms-field-line);
   }
+  /* Renaming: a field that looks like the title it replaces, on whatever the card or band is.
+     In the utilities layer: daisyUI's .input comes later in the components layer and would paint
+     the field in the page's colour under the card's text colour. */
+  .input.title-input {
+    font: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    background: color-mix(in srgb, currentColor 8%, transparent);
+    border: 2px dashed currentColor;
+    border-radius: 6px;
+    height: auto;
+    padding: 2px 6px;
+    width: 100%;
+  }
+  .input.title-input:focus, .input.title-input:focus-visible { outline: none; box-shadow: none; border-style: solid; }
   /* No spinner: it took half the width of a short number field. */
   .estimate-input { appearance: textfield; }
   .estimate-input::-webkit-inner-spin-button,
