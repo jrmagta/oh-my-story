@@ -67,8 +67,9 @@ test('backbone cards take a colour, keep it after a reload, and go back to defau
     'aria-pressed',
     'true',
   )
-  await page.getByRole('group', { name: 'Colours for activity Browse' }).getByRole('button', { name: 'Default' }).click()
-  await expect(activity).not.toHaveClass(/coloured/)
+  // Without a colour of its own, an activity shows its objective's (Buy is green).
+  await page.getByRole('group', { name: 'Colours for activity Browse' }).getByRole('button', { name: 'Objective colour' }).click()
+  await expect(activity).toHaveCSS('background-color', 'rgb(84, 147, 52)')
   const view = (await (await page.request.get(api)).json()) as { nodes: { title: string; colour: string | null }[] }
   expect(view.nodes.map((n) => [n.title, n.colour])).toEqual(
     expect.arrayContaining([
@@ -88,7 +89,8 @@ test('backbone cards take a colour, keep it after a reload, and go back to defau
   expect(buy.x).toBeCloseTo(first.x, 0)
   expect(buy.x + buy.width).toBeCloseTo(last.x + last.width, 0)
 
-  // A new objective takes the colour of the one to its left; its first activity, the activity to its left.
+  // A new objective takes the colour of the one to its left; its first activity has none of its own,
+  // so it shows the objective's.
   await page.locator('.map-obj', { hasText: 'Buy' }).hover()
   await page.getByRole('button', { name: 'Add objective after Buy' }).click()
   await page.getByRole('textbox', { name: 'New objective' }).fill('Return')
@@ -99,7 +101,18 @@ test('backbone cards take a colour, keep it after a reload, and go back to defau
   await page.getByRole('textbox', { name: 'New activity in Return' }).fill('Send back')
   await page.keyboard.press('Enter')
   await page.keyboard.press('Escape')
-  await expect(page.locator('.map-act', { hasText: 'Send back' })).toHaveCSS('background-color', 'rgb(252, 177, 49)')
+  await expect(page.locator('.map-act', { hasText: 'Send back' })).toHaveCSS('background-color', 'rgb(84, 147, 52)')
+  await page.getByRole('button', { name: 'Actions for objective Return' }).click()
+  await page.getByRole('button', { name: 'Colour…' }).click()
+  await page.getByRole('group', { name: 'Colours for objective Return' }).getByRole('button', { name: 'Red' }).click()
+  await expect(page.locator('.map-act', { hasText: 'Send back' })).toHaveCSS('background-color', 'rgb(186, 54, 54)')
+  // The + Add activity placeholder after the last objective adds at its end, in its colour.
+  await page.getByRole('button', { name: 'Add activity to Return' }).click()
+  await page.getByRole('textbox', { name: 'New activity in Return' }).fill('Refund')
+  await page.keyboard.press('Enter')
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.map-act').last()).toContainText('Refund')
+  await expect(page.locator('.map-act', { hasText: 'Refund' })).toHaveCSS('background-color', 'rgb(186, 54, 54)')
 
   // The + after an objective's last activity adds another, in its colour.
   await page.locator('.map-act', { hasText: 'Receipt' }).hover()
@@ -108,7 +121,7 @@ test('backbone cards take a colour, keep it after a reload, and go back to defau
   await page.keyboard.press('Enter')
   await page.keyboard.press('Escape')
   await expect(page.locator('.map-act', { hasText: 'Wish list' })).toHaveCSS('background-color', 'rgb(252, 177, 49)')
-  await expect(page.getByRole('button', { name: /^activity / })).toHaveCount(6)
+  await expect(page.getByRole('button', { name: /^activity / })).toHaveCount(7)
 
   // The + on a card's left edge adds before it.
   await page.locator('.map-act', { hasText: 'Browse' }).hover()

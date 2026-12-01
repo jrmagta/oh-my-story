@@ -45,7 +45,7 @@ Motifs:
 - **Ringed circle:** a colour disc with a black ring and an outer ring in the same colour. Used for step estimates (coloured by status), map status totals and avatars.
 - **Tricolour stripe** under the nav: green 16%, amber 49%, red 35%.
 - **Colour-blocked release bands** with large uppercase names.
-- Soft corners: 8px on buttons and fields, 10–12px on cards, menus and toasts; pills (personas, step keys) fully round. Buttons are sentence case and bold: solid amber for the main action, otherwise a quiet outline (a 1px border and a faint tint of the text colour, a little stronger on hover). Fields and floating controls have a 1px soft border (`#C9C9CF` light, `#4A4A52` dark). Headings, labels and the nav stay uppercase. (Changed from square corners and uppercase 2px-outline buttons, which read as dated and too contrasty.)
+- Soft corners: 8px on buttons and fields, 10–12px on cards, menus and toasts; pills (personas, step keys) fully round. Buttons are sentence case and bold: solid amber for the main action, otherwise a quiet outline (a 1px border and a faint tint of the text colour, a little stronger on hover). Fields and floating controls have a 1px soft border (`#C9C9CF` light, `#4A4A52` dark). Headings, labels, the nav and objective titles stay uppercase; activity and step titles show as typed. (Changed from square corners and uppercase 2px-outline buttons, which read as dated and too contrasty.)
 - Status is never colour alone: every status also has a text label.
 
 Type: bold uppercase grotesk headings. The site uses Akzidenz-Grotesk Next, which is licensed; use self-hosted Archivo (OFL) at 600/700/800, with `word-spacing: .14em` on uppercase text.
@@ -70,7 +70,7 @@ Every map has the same three levels (decided after M1, replacing the choice of 3
 | Level | What it is | Jira Data Center (future sync) |
 |---|---|---|
 | Objective | Top of the backbone; a colour and the personas it serves | Initiative (Advanced Roadmaps) |
-| Activity | One or more under each objective; a colour | Epic |
+| Activity | One or more under each objective; a colour, or its objective's when it has none (and its steps', when they have none) | Epic |
 | Step | A card under an activity, in a release: key (`PREFIX-n`), title, description, status, assignee, estimate | Story |
 
 Objectives and activities are one ordered tree of nodes with a `level`. Steps are separate rows placed in an (activity, release) cell. Each node and step carries a nullable external reference (system, key, URL), so sync can be added later without a migration that changes the data's shape.

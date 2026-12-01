@@ -12,6 +12,7 @@ import { DependencySection } from '../map/Dependencies'
 import { LinkedMaps } from '../map/LinkedMaps'
 import { AttachmentSection } from '../map/Attachments'
 import { nodeStyle } from '../map/colours'
+import { nodeColour } from '../map/layout'
 import { MarkdownEditor } from '../map/MarkdownEditor'
 
 /** The open step, beside the map. Editors change it in place; everyone else reads. */
@@ -304,7 +305,7 @@ export function NodePanel({ nodeId }: { nodeId: string }) {
   const owner = { kind: 'node', id: node.id } as const
   return (
     <aside className="step-panel" aria-label={`${level} ${node.title}`}>
-      <div className={`hd node-hd ${node.colour ? 'coloured' : ''}`} style={nodeStyle(node.colour)}>
+      <div className={`hd node-hd ${nodeColour(view, node) ? 'coloured' : ''}`} style={nodeStyle(nodeColour(view, node))}>
         <div className="flex items-center gap-2">
           <span className="pill">{level}</span>
           {parent && <span className="pill">{parent.title}</span>}
