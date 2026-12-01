@@ -2,6 +2,12 @@
 
 Releases are tags `vX.Y.Z` on `main`. Each one publishes the image `ghcr.io/jrmagta/oh-my-story:X.Y.Z` (also `:X.Y` and `:latest`) and the chart `oci://ghcr.io/jrmagta/charts/oh-my-story` version `X.Y.Z` (`.github/workflows/release.yml`). The tag sets the chart's version and appVersion, so `Chart.yaml` is not bumped by hand. There are no GitHub Release pages; this file is the record.
 
+## v0.2.1 — 2026-12-01
+
+Helm chart only; the app is the same as v0.2.0.
+
+- `caBundle.existingSecret` (or `existingConfigMap`) trusts extra CA certificates from an existing Secret or ConfigMap, for a Keycloak or Postgres with a private CA. It is mounted at `/etc/oms-ca` in the app and the migration Job and added to the image's public roots with `SSL_CERT_DIR` (#62; `docs/DEPLOY-ARGOCD.md`, step 2).
+
 ## v0.2.0 — 2026-11-22
 
 Attachments (M5), details for objectives and activities, and a softer look.
