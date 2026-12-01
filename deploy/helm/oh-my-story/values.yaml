@@ -57,6 +57,16 @@ oidc:
   # query-users, and (Keycloak 26.8+) the kc-admin-api client scope.
   directory: ""
 
+# Extra CA certificates to trust, for a Keycloak or Postgres (or webhook
+# target) with a private CA: an existing Secret or ConfigMap in the release
+# namespace whose keys are PEM certificates. Every key is mounted at
+# /etc/oms-ca in the app and the migration Job, and SSL_CERT_DIR points there,
+# so they are trusted on top of the image's public roots. Set one, not both.
+# Pods read the certificates at start: restart them after the CA changes.
+caBundle:
+  existingSecret: ""
+  existingConfigMap: ""
+
 attachments:
   # The largest file people can attach, in MB (1 to 1024). Files are stored in
   # Postgres, so this also bounds how fast the database and its backups grow.

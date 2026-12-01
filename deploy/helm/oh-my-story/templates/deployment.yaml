@@ -54,10 +54,16 @@ spec:
             tcpSocket:
               port: http
             periodSeconds: 10
+          {{- with include "oms.caVolumeMounts" . }}
+          {{- . | nindent 10 }}
+          {{- end }}
           securityContext:
             {{- include "oms.containerSecurityContext" . | nindent 12 }}
           resources:
             {{- toYaml .Values.resources | nindent 12 }}
+      {{- with include "oms.caVolumes" . }}
+      {{- . | nindent 6 }}
+      {{- end }}
       {{- with .Values.nodeSelector }}
       nodeSelector:
         {{- toYaml . | nindent 8 }}

@@ -13,6 +13,8 @@ oidc:
   name: Example SSO
 attachments:
   maxMB: 25
+caBundle:
+  existingSecret: extra-ca-certs
 ingress:
   enabled: true
   className: nginx
