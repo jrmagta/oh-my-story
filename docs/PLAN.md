@@ -111,9 +111,9 @@ Objectives and activities are one ordered tree of nodes with a `level`. Steps ar
 |---|---|
 | Public REST API + outbound webhooks | in |
 | Jira Data Center sync (mapping above) | later |
-| Azure DevOps, GitHub, Linear, Trello | later |
+| Azure DevOps, GitHub, Linear, Trello | on hold |
 | Mattermost notifications | on hold (`docs/M4.md`) |
-| Slack / Teams notifications | later |
+| Slack / Teams notifications | on hold |
 
 ## Architecture choices driven by scope
 
@@ -132,5 +132,5 @@ Objectives and activities are one ordered tree of nodes with a `level`. Steps ar
 | M4 | Connected | Dependencies, linked maps, REST API with tokens and OpenAPI, webhooks, Mattermost (on hold) |
 | M5 | Attachments | Files on steps, objectives, activities and comments, stored in Postgres (10 MB a file, any type); inline images in descriptions and comments; counts on cards (`docs/M5.md`) |
 | Next | | Link attachments (#71) |
-| On hold | | Figma embeds; Mattermost notifications (M4) |
-| Later | | Jira Data Center sync, other integrations |
+| On hold | | Figma embeds; Mattermost (M4), Slack and Teams notifications; Azure DevOps, GitHub, Linear and Trello |
+| Later | | Jira Data Center sync |
