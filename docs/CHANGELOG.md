@@ -2,6 +2,15 @@
 
 Releases are tags `vX.Y.Z` on `main`. Each one publishes the image `ghcr.io/jrmagta/oh-my-story:X.Y.Z` (also `:X.Y` and `:latest`) and the chart `oci://ghcr.io/jrmagta/charts/oh-my-story` version `X.Y.Z` (`.github/workflows/release.yml`). The tag sets the chart's version and appVersion, so `Chart.yaml` is not bumped by hand. There are no GitHub Release pages; this file is the record.
 
+## v0.4.0 — 2026-12-02
+
+A user guide, for people using maps and workspace admins.
+
+**User guide** (#66, #67)
+- Published on GitHub Pages at https://jrmagta.github.io/oh-my-story/, with screenshots and a Redoc API reference built from `api/openapi.yaml` at `api/`.
+- The server also serves its own copy at `/help/`, matching its version, and a **?** in the top bar opens it. It makes no outside requests, so it works offline and on internal-only networks. It runs under its own Content Security Policy, which allows the inline scripts and styles the guide needs; the app's policy is unchanged.
+- The image builds the guide in two new stages, so the binary grows by about 7 MB. Local builds run `make help` before `make build`; without it, `/help/` says the guide isn't built.
+
 ## v0.3.0 — 2026-12-01
 
 **Map** (#64)
