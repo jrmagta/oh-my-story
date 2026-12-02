@@ -3,9 +3,12 @@
 node_modules/
 **/dist/*
 !web/dist/.gitkeep
+/web/help/*
+!/web/help/.gitkeep
 test-results/
 playwright-report/
 bin/
 deploy/lan/pki/out/
 /site/
 /guide/api/
+.cache/

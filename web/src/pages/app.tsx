@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router'
 import { api, ApiError, type Membership } from '../api'
 import { refreshSession, useMe, useSession } from '../session'
-import { Avatar, ErrorAlert, Field, Loading, Logo, Stripe, ThemeToggle } from '../ui'
+import { Avatar, ErrorAlert, Field, HelpLink, Loading, Logo, Stripe, ThemeToggle } from '../ui'
 import { ProjectKeyField } from './project-key'
 import { SearchPalette } from './search'
 
@@ -86,6 +86,7 @@ export function AppShell() {
         )}
         <div className="flex-1" />
         {current && <SearchPalette slug={current.slug} />}
+        <HelpLink />
         <ThemeToggle />
         <UserMenu />
       </header>

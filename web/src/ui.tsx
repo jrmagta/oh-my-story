@@ -8,6 +8,18 @@ function currentTheme(): Theme {
   return document.documentElement.dataset.theme === 'blink-light' ? 'blink-light' : 'blink-dark'
 }
 
+/** Opens the user guide, which the server embeds at /help/, in a new tab. */
+export function HelpLink() {
+  return (
+    <a className="theme-toggle" href="/help/" target="_blank" rel="noreferrer" aria-label="Help" title="Help">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden>
+        <circle cx="12" cy="12" r="9" />
+        <path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.7M12 17.2v.1" />
+      </svg>
+    </a>
+  )
+}
+
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>(currentTheme)
   const next: Theme = theme === 'blink-dark' ? 'blink-light' : 'blink-dark'

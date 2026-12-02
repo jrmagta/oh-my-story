@@ -5,7 +5,12 @@
 !internal/
 !api/
 !web/
+!guide/
+!mkdocs.yml
+!guide-requirements.txt
 web/node_modules/
 web/dist/
 web/test-results/
 web/playwright-report/
+web/help/
+guide/api/

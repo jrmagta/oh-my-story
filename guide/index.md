@@ -29,3 +29,6 @@ meets its release, or in **Unscheduled** at the bottom.
 - Writing a script or integration? See
   [API tokens and webhooks](admin/integrations.md) and the
   [API reference](api/index.html).
+
+This guide also comes with Oh My Story: the **?** button in the top bar opens
+the copy on your own server, at `/help/`, which matches the version you run.
