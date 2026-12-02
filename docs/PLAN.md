@@ -52,7 +52,7 @@ Type: bold uppercase grotesk headings. The site uses Akzidenz-Grotesk Next, whic
 
 ## Features
 
-Status: **in** (v1), **later**, **out**, **?** (undecided).
+Status: **in** (v1), **next** (planned to build next), **later**, **on hold** (waiting on a decision), **out**, **?** (undecided).
 
 ### Tier 0 — the map
 | Feature | Status |
@@ -102,7 +102,8 @@ Objectives and activities are one ordered tree of nodes with a `level`. Steps ar
 | Saved, shareable filtered views | in |
 | Attachments (steps, objectives, activities, comments; inline images) | done (M5) |
 | Objective and activity details: description, files, comments and their own history; opened by clicking the card | done |
-| Figma embeds, link attachments | later |
+| Link attachments: a URL and optional title on steps, objectives and activities, listed with their files and counted on the card | next |
+| Figma embeds: a live preview in the panel for Figma links. Needs `figma.com` allowed in an iframe CSP; each viewer sees it only if their Figma account can open the file; offline installs and share links show the plain link | on hold |
 | Activity / audit history | in |
 
 ### Tier 3 — integrations
@@ -111,7 +112,7 @@ Objectives and activities are one ordered tree of nodes with a `level`. Steps ar
 | Public REST API + outbound webhooks | in |
 | Jira Data Center sync (mapping above) | later |
 | Azure DevOps, GitHub, Linear, Trello | later |
-| Mattermost notifications | in |
+| Mattermost notifications | on hold (`docs/M4.md`) |
 | Slack / Teams notifications | later |
 
 ## Architecture choices driven by scope
@@ -130,4 +131,6 @@ Objectives and activities are one ordered tree of nodes with a `level`. Steps ar
 | M3 | Sharing | Public share links, PDF/PNG export, roadmap view |
 | M4 | Connected | Dependencies, linked maps, REST API with tokens and OpenAPI, webhooks, Mattermost (on hold) |
 | M5 | Attachments | Files on steps, objectives, activities and comments, stored in Postgres (10 MB a file, any type); inline images in descriptions and comments; counts on cards (`docs/M5.md`) |
-| Later | | Jira Data Center sync, Figma and link attachments, other integrations |
+| Next | | Link attachments (#71) |
+| On hold | | Figma embeds; Mattermost notifications (M4) |
+| Later | | Jira Data Center sync, other integrations |
