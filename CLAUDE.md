@@ -29,6 +29,14 @@ Dev machine: Go is at `~/.local/go/bin` and Node at `~/.nvm/versions/node/v24.14
 
 ## Working in this repo
 
+- **Every requested change starts as a GitHub issue**, for auditability (#69). Before starting work, open an issue (`gh issue create`):
+  - Quote the request in the owner's words, and say what will change.
+  - Label it `bug`, `enhancement` or `documentation`.
+  - Add decisions to the issue as comments as they're made, including answers to questions.
+  - One issue per request. A request that grows into phases keeps one issue, and each phase's PR links it.
+  - Each PR says `Closes #N` in its description, or `Part of #N` for all but the last phase, so merging closes the issue.
+  - After merging, comment on the issue with what shipped: PRs, and the release tag once there is one.
+  - Questions that change nothing (explanations, how-tos) don't need an issue.
 - **Changes ship as PRs.** One PR per phase or feature, merged with a merge commit after CI passes (`gh pr merge N --merge`). Then update the LAN stack: `make lan-app LAN_HOST=jr-pc1.jrmagta.home`, plus `podman restart oh-my-story-lan-proxy-1` if `deploy/lan/Caddyfile` changed.
 - **Stacked PRs:** don't squash, and don't force-push. Before merging the bottom PR, retarget the PRs above it to `main` (`gh pr edit N --base main`). GitHub closes a PR whose base branch is deleted, and a closed PR can't be retargeted until that branch is pushed back.
 - **CI** runs gofmt, `go vet`, staticcheck, the Redocly lint of `api/openapi.yaml`, Go tests, e2e and `helm lint --strict` on each `ci/` values file. `TestOpenAPICoversRoutes` and `TestOpenAPISchemasMatchStructs` fail until a new route or JSON field is in `api/openapi.yaml`.
