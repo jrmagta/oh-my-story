@@ -4,7 +4,7 @@ DATABASE_URL ?= postgres://oms:oms@localhost:5432/oms?sslmode=disable
 
 E2E_DATABASE_URL ?= postgres://oms:oms@localhost:5432/oms_e2e?sslmode=disable
 
-.PHONY: up down ps db-up db-down test migrate run build web e2e lan lan-down lan-certs lan-reset-keycloak lan-services lan-app
+.PHONY: up down ps db-up db-down test migrate run build web e2e lan lan-down lan-certs lan-reset-keycloak lan-services lan-app guide-shots guide
 
 # Full dev stack: postgres, migrate, app, keycloak, mailpit.
 up:
@@ -98,3 +98,19 @@ lan-down:
 lan-reset-keycloak:
 	LAN_HOST=unused OMS_BASE_URL=unused LAN_PKI_DIR='$(LAN_PKI_DIR)' $(LAN_COMPOSE) rm -sf keycloak
 	podman volume rm -f oh-my-story-lan_kcdata
+
+# Screenshots for the user guide (guide/images), from a seeded demo workspace
+# on a fresh database. Needs the dev stack (make up), like make e2e.
+guide-shots: build
+	$(COMPOSE) exec -T postgres psql -q -U oms -d oms -c 'DROP DATABASE IF EXISTS oms_e2e WITH (FORCE)' -c 'CREATE DATABASE oms_e2e'
+	OMS_DATABASE_URL='$(E2E_DATABASE_URL)' bin/oh-my-story migrate
+	cd web && GUIDE_SHOTS=1 E2E_DATABASE_URL='$(E2E_DATABASE_URL)' npx playwright test guide.spec.ts
+
+# The user guide and API reference, built into site/ (see mkdocs.yml). Needs
+# mkdocs-material (guide-requirements.txt) and Node; or run
+#   uvx --with-requirements guide-requirements.txt mkdocs serve
+# after the first build for a live preview.
+MKDOCS ?= mkdocs
+guide:
+	npx --yes @redocly/cli@2.72.1 build-docs api/openapi.yaml -o guide/api/index.html --title "Oh My Story API"
+	$(MKDOCS) build
