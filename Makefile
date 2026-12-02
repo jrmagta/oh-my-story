@@ -4,7 +4,7 @@ DATABASE_URL ?= postgres://oms:oms@localhost:5432/oms?sslmode=disable
 
 E2E_DATABASE_URL ?= postgres://oms:oms@localhost:5432/oms_e2e?sslmode=disable
 
-.PHONY: up down ps db-up db-down test migrate run build web e2e lan lan-down lan-certs lan-reset-keycloak lan-services lan-app guide-shots guide
+.PHONY: up down ps db-up db-down test migrate run build web e2e lan lan-down lan-certs lan-reset-keycloak lan-services lan-app guide-shots guide help
 
 # Full dev stack: postgres, migrate, app, keycloak, mailpit.
 up:
@@ -112,5 +112,14 @@ guide-shots: build
 # after the first build for a live preview.
 MKDOCS ?= mkdocs
 guide:
-	npx --yes @redocly/cli@2.72.1 build-docs api/openapi.yaml -o guide/api/index.html --title "Oh My Story API"
+	npx --yes @redocly/cli@2.72.1 build-docs api/openapi.yaml --inlineBundle -o guide/api/index.html --title "Oh My Story API"
 	$(MKDOCS) build
+
+# The guide for the binary to embed at /help (web/help). Optional for a local
+# build: without it /help says the guide isn't built. The image always has it.
+help: export GUIDE_REPO_URL =
+help: export GUIDE_EDIT_URI =
+help: guide
+	find web/help -mindepth 1 ! -name .gitkeep -delete
+	cp -r site/. web/help/
+	find web/help -name '*.map' -delete

@@ -2,8 +2,11 @@
 # Preview: uvx --with-requirements guide-requirements.txt mkdocs serve
 site_name: Oh My Story
 site_description: User guide for Oh My Story, a self-hosted user story mapping tool.
-repo_url: https://github.com/jrmagta/oh-my-story
-edit_uri: edit/main/guide/
+# The copy embedded at /help sets both of these empty: no repo or edit links,
+# and so no GitHub API calls, which the app's CSP blocks and an offline install
+# can't make.
+repo_url: !ENV [GUIDE_REPO_URL, https://github.com/jrmagta/oh-my-story]
+edit_uri: !ENV [GUIDE_EDIT_URI, edit/main/guide/]
 docs_dir: guide
 site_dir: site
 strict: true
@@ -31,6 +34,14 @@ theme:
     - navigation.indexes
     - search.highlight
     - content.action.edit
+
+# privacy downloads Google Fonts and other external assets at build time, so the
+# copy the server embeds at /help works without internet access.
+plugins:
+  - search
+  - privacy:
+      # Material's bundle names Mermaid, which the guide never uses.
+      assets_exclude: [unpkg.com/mermaid@11/*]
 
 extra_css:
   - stylesheets/extra.css

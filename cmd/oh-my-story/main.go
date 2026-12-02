@@ -112,7 +112,7 @@ func serve(ctx context.Context, cfg config.Config) error {
 
 	srv := &http.Server{
 		Addr:              cfg.HTTPAddr,
-		Handler:           httpapi.New(cfg, pool, sender, sso, hub, web.Handler(web.Dist())),
+		Handler:           httpapi.New(cfg, pool, sender, sso, hub, web.Handler(web.Dist(), web.Help())),
 		ReadHeaderTimeout: 10 * time.Second,
 	}
 	errc := make(chan error, 1)
