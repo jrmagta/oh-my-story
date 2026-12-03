@@ -2,6 +2,17 @@
 
 Releases are tags `vX.Y.Z` on `main`. Each one publishes the image `ghcr.io/jrmagta/oh-my-story:X.Y.Z` (also `:X.Y` and `:latest`) and the chart `oci://ghcr.io/jrmagta/charts/oh-my-story` version `X.Y.Z` (`.github/workflows/release.yml`). The tag sets the chart's version and appVersion, so `Chart.yaml` is not bumped by hand. There are no GitHub Release pages; this file is the record.
 
+## v0.5.0 — 2026-12-04
+
+Link attachments.
+
+**Links** (#75, #76)
+- Steps, objectives and activities take links: a full `http://` or `https://` address (up to 2048 characters) and an optional title. They're listed above files in the Attachments section and open in a new tab. Other kinds of address, such as `javascript:` or `file:`, are refused.
+- The paperclip count on a card includes links as well as files.
+- Delete has Undo. Adding, deleting and restoring a link appear in the history and live in other browsers, and send the webhook events `link.create`, `link.delete` and `link.restore`.
+- Share links show the links of their own map, without saying who added them.
+- API: `GET`/`POST …/steps/{id}/links` and `…/nodes/{id}/links`, `DELETE …/links/{id}` and `POST …/links/{id}/restore`. Steps and nodes have a `linkCount` field. The user guide page is now "Comments, files and links".
+
 ## v0.4.0 — 2026-12-02
 
 A user guide, for people using maps and workspace admins.
