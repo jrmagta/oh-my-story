@@ -133,4 +133,4 @@ Objectives and activities are one ordered tree of nodes with a `level`. Steps ar
 | M5 | Attachments | Files on steps, objectives, activities and comments, stored in Postgres (10 MB a file, any type); inline images in descriptions and comments; counts on cards (`docs/M5.md`) |
 | Next | | Link attachments (#71) |
 | On hold | | Figma embeds; Mattermost (M4), Slack and Teams notifications; Azure DevOps, GitHub, Linear and Trello |
-| Later | | Jira Data Center sync |
+| Later | | Jira Data Center sync (planned as M6: `docs/M6.md`, #73) |
