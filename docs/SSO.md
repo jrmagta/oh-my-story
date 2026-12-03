@@ -8,7 +8,7 @@ In the Keycloak admin console, in the realm your people use:
 
 1. **Clients → Create client.** Client type *OpenID Connect*, client ID e.g. `oh-my-story`.
 2. **Capability config.** Turn on *Client authentication*. Keep *Standard flow*. For Members' "Add from Keycloak", also turn on *Service accounts roles*.
-3. **Login settings.** *Valid redirect URIs*: `<OMS_BASE_URL>/auth/oidc/callback`, e.g. `http://jr-pc1.jrmagta.home/auth/oidc/callback`.
+3. **Login settings.** *Valid redirect URIs*: `<OMS_BASE_URL>/auth/oidc/callback`, e.g. `http://toodee.jrmagta.home/auth/oidc/callback`.
 4. **Credentials.** Copy the client secret.
 
 For "Add from Keycloak" (optional):
