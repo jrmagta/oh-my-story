@@ -1,11 +1,11 @@
 # The LAN try-out stack
 
-`make lan LAN_HOST=jr-pc1.jrmagta.home` runs oh-my-story for a home network, separate from the dev stack. Everything is built from the working tree:
+`make lan LAN_HOST=toodee.jrmagta.home` runs oh-my-story for a home network, separate from the dev stack. Everything is built from the working tree:
 
 | Service | People reach it at | On this machine |
 |---|---|---|
-| oh-my-story, over HTTPS (Caddy in front of the app) | `https://jr-pc1.jrmagta.home` | `127.0.0.1:8443` (and `:8090`, which redirects to HTTPS) |
-| Keycloak, realm `oms` | `https://jr-pc1.jrmagta.home:8444` (admin console at `/admin`) | `127.0.0.1:18444` |
+| oh-my-story, over HTTPS (Caddy in front of the app) | `https://toodee.jrmagta.home` | `127.0.0.1:8443` (and `:8090`, which redirects to HTTPS) |
+| Keycloak, realm `oms` | `https://toodee.jrmagta.home:8444` (admin console at `/admin`) | `127.0.0.1:18444` |
 | Mailpit, where invite emails land | not exposed | `http://127.0.0.1:8026` |
 
 Its database and Keycloak data live in podman volumes and survive restarts. `make lan-down` stops it.
@@ -16,9 +16,9 @@ Its database and Keycloak data live in podman volumes and survive restarts. `mak
 
 | Command | What it does | Typical time |
 |---|---|---|
-| `make lan-services LAN_HOST=jr-pc1.jrmagta.home` | Starts Postgres, Keycloak, Mailpit and the HTTPS proxy, and leaves them running. Running it again leaves running services alone | under a minute the first time; seconds after |
-| `make lan-app LAN_HOST=jr-pc1.jrmagta.home` | Rebuilds oh-my-story from this checkout, runs its migrations, and replaces only the app container | about half a minute |
-| `make lan LAN_HOST=jr-pc1.jrmagta.home` | Both | |
+| `make lan-services LAN_HOST=toodee.jrmagta.home` | Starts Postgres, Keycloak, Mailpit and the HTTPS proxy, and leaves them running. Running it again leaves running services alone | under a minute the first time; seconds after |
+| `make lan-app LAN_HOST=toodee.jrmagta.home` | Rebuilds oh-my-story from this checkout, runs its migrations, and replaces only the app container | about half a minute |
+| `make lan LAN_HOST=toodee.jrmagta.home` | Both | |
 
 While `lan-app` swaps the container, the proxy answers 502 for a few seconds.
 
@@ -84,7 +84,7 @@ Or double-click the `.p12` file. Other devices need the CA and, to sign in with 
 
 ## Signing in with your certificate
 
-1. Open `https://jr-pc1.jrmagta.home` and choose **Sign in with Keycloak**.
+1. Open `https://toodee.jrmagta.home` and choose **Sign in with Keycloak**.
 2. The browser asks which certificate to use. Choose **Jonathan Magtalas (OMS LAN)**.
 3. Keycloak shows the certificate and "You will be logged in as: jonathan". Choose **Sign in**.
 
@@ -95,3 +95,16 @@ Signing up stays invite-only, so the first time, give that account access. Sign 
 ## Starting over with Keycloak
 
 The realm is imported once, the first time Keycloak starts. After changing `LAN_HOST`, `LAN_HTTPS_PORT` or `deploy/lan/keycloak/oms-realm.json`, run `make lan-reset-keycloak`, then `make lan`. That forgets anything changed in Keycloak's admin console; oh-my-story's own data is kept.
+
+To change only `LAN_HOST` and keep Keycloak's data (#77), run `make lan-services` and `make lan-app` with the new name, then `podman restart oh-my-story-lan-proxy-1` so the proxy loads the new certificate. Then point the app's client at the new address:
+
+```sh
+kc() { podman exec oh-my-story-lan-keycloak-1 /opt/keycloak/bin/kcadm.sh "$@"; }
+kc config credentials --server http://localhost:8080 --realm master --user admin \
+  --password "$(grep '^KC_BOOTSTRAP_ADMIN_PASSWORD=' ~/.local/share/oh-my-story/lan-pki/secrets.env | cut -d= -f2-)"
+id=$(kc get clients -r oms -q clientId=oh-my-story --fields id --format csv --noquotes)
+kc update clients/$id -r oms -s 'redirectUris=["https://NEW_HOST/*"]' -s 'webOrigins=["https://NEW_HOST"]' \
+  -s 'attributes."post.logout.redirect.uris"=https://NEW_HOST/*'
+```
+
+People keep their oh-my-story accounts: a sign-in through the new address is matched to them by email.
