@@ -1,4 +1,4 @@
-# Comments and files
+# Comments, files and links
 
 ## Comments
 
@@ -36,3 +36,20 @@ Each file can be up to 10 MB unless your administrator has changed the limit.
 Images (PNG, JPEG, GIF, WebP) open in the browser; other files download.
 
 Deleting a file shows **Undo** for a few seconds.
+
+## Links
+
+Steps, objectives and activities can also carry links, such as a spec, a
+design or a pull request.
+
+![Two links in a step's Attachments section](../images/step-links.png)
+
+- In the panel's **Attachments** section, choose **+ Add link**, paste the
+  address, and give it a title if you like. Without one, the address is shown.
+- Links open in a new tab. Under each one is the site it points to, who added
+  it and when.
+- Only full `http://` and `https://` addresses are accepted.
+- Deleting a link shows **Undo** for a few seconds.
+
+The paperclip on a card counts its files and links together; hover over it to
+see how many of each.

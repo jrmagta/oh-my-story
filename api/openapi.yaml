@@ -385,6 +385,52 @@ paths:
                   $ref: "#/components/schemas/Attachment"
         "404":
           $ref: "#/components/responses/NotFound"
+  /api/shared/{token}/steps/{id}/links:
+    get:
+      tags: ["Share links"]
+      summary: "The links of a step on a share link's map"
+      operationId: getSharedTokenStepsIdLinks
+      description: >-
+        No sign-in needed. It must be on the link's map. Oldest first; addedBy
+        is null and adderName empty, since share links show no people.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/token"
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/Link"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/shared/{token}/nodes/{id}/links:
+    get:
+      tags: ["Share links"]
+      summary: "The links of an objective or activity on a share link's map"
+      operationId: getSharedTokenNodesIdLinks
+      description: >-
+        No sign-in needed. It must be on the link's map. Oldest first; addedBy
+        is null and adderName empty, since share links show no people.
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/token"
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/Link"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /api/shared/{token}/attachments/{id}:
     get:
       tags: ["Share links"]
@@ -2861,6 +2907,170 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /api/workspaces/{slug}/maps/{mapId}/steps/{id}/links:
+    get:
+      tags: ["Attachments"]
+      summary: "A step's links, oldest first"
+      operationId: getWorkspacesSlugMapsMapidStepsIdLinks
+      description: "Viewer or above, or any API token."
+      parameters:
+        - $ref: "#/components/parameters/slug"
+        - $ref: "#/components/parameters/mapId"
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/Link"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags: ["Attachments"]
+      summary: "Add a link to a step"
+      operationId: postWorkspacesSlugMapsMapidStepsIdLinks
+      description: "Editor or above, or a write token. The url must be a full http:// or https:// address."
+      parameters:
+        - $ref: "#/components/parameters/slug"
+        - $ref: "#/components/parameters/mapId"
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                url:
+                  type: "string"
+                  maxLength: 2048
+                title:
+                  type: "string"
+                  maxLength: 200
+                  description: "Optional; line breaks become spaces"
+              required: ["url"]
+              additionalProperties: false
+      responses:
+        "201":
+          description: "Created"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Link"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/workspaces/{slug}/maps/{mapId}/nodes/{id}/links:
+    get:
+      tags: ["Attachments"]
+      summary: "An objective's or activity's links, oldest first"
+      operationId: getWorkspacesSlugMapsMapidNodesIdLinks
+      description: "Viewer or above, or any API token."
+      parameters:
+        - $ref: "#/components/parameters/slug"
+        - $ref: "#/components/parameters/mapId"
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: "array"
+                items:
+                  $ref: "#/components/schemas/Link"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    post:
+      tags: ["Attachments"]
+      summary: "Add a link to an objective or activity"
+      operationId: postWorkspacesSlugMapsMapidNodesIdLinks
+      description: "Editor or above, or a write token. The url must be a full http:// or https:// address."
+      parameters:
+        - $ref: "#/components/parameters/slug"
+        - $ref: "#/components/parameters/mapId"
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                url:
+                  type: "string"
+                  maxLength: 2048
+                title:
+                  type: "string"
+                  maxLength: 200
+                  description: "Optional; line breaks become spaces"
+              required: ["url"]
+              additionalProperties: false
+      responses:
+        "201":
+          description: "Created"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Link"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/workspaces/{slug}/maps/{mapId}/links/{id}:
+    delete:
+      tags: ["Attachments"]
+      summary: "Delete a link (restore undoes it)"
+      operationId: deleteWorkspacesSlugMapsMapidLinksId
+      description: "Editor or above, or a write token. The link's step or node must be on this map."
+      parameters:
+        - $ref: "#/components/parameters/slug"
+        - $ref: "#/components/parameters/mapId"
+        - $ref: "#/components/parameters/id"
+      responses:
+        "204":
+          description: "Done"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/workspaces/{slug}/maps/{mapId}/links/{id}/restore:
+    post:
+      tags: ["Attachments"]
+      summary: "Bring back a deleted link"
+      operationId: postWorkspacesSlugMapsMapidLinksIdRestore
+      description: "Editor or above, or a write token."
+      parameters:
+        - $ref: "#/components/parameters/slug"
+        - $ref: "#/components/parameters/mapId"
+        - $ref: "#/components/parameters/id"
+      responses:
+        "204":
+          description: "Done"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /api/workspaces/{slug}/attachments/{id}:
     get:
       tags: ["Attachments"]
@@ -3109,7 +3319,7 @@ paths:
       tags: ["History"]
       summary: "A step's events, newest first"
       operationId: getWorkspacesSlugMapsMapidStepsIdHistory
-      description: "Viewer or above, or any API token. The step's changes, placement moves, links, files and comments."
+      description: "Viewer or above, or any API token. The step's changes, placement moves, dependencies, files, links and comments."
       parameters:
         - $ref: "#/components/parameters/slug"
         - $ref: "#/components/parameters/mapId"
@@ -3133,8 +3343,8 @@ paths:
       summary: "An objective's or activity's events, newest first"
       operationId: getWorkspacesSlugMapsMapidNodesIdHistory
       description: >-
-        Viewer or above, or any API token. The node's own changes, files and
-        comments; its steps' changes are in their own history.
+        Viewer or above, or any API token. The node's own changes, files, links
+        and comments; its steps' changes are in their own history.
       parameters:
         - $ref: "#/components/parameters/slug"
         - $ref: "#/components/parameters/mapId"
@@ -3493,10 +3703,13 @@ components:
         attachmentCount:
           type: "integer"
           description: "How many live files the node has"
+        linkCount:
+          type: "integer"
+          description: "How many live links the node has"
         commentCount:
           type: "integer"
           description: "Its live comments, replies included; not its steps'. 0 on share links"
-      required: ["id", "parentId", "level", "title", "description", "colour", "personaIds", "rank", "version", "attachmentCount", "commentCount"]
+      required: ["id", "parentId", "level", "title", "description", "colour", "personaIds", "rank", "version", "attachmentCount", "linkCount", "commentCount"]
       additionalProperties: false
     Release:
       type: "object"
@@ -3546,9 +3759,11 @@ components:
           type: "integer"
         attachmentCount:
           type: "integer"
+        linkCount:
+          type: "integer"
         version:
           type: "integer"
-      required: ["id", "key", "title", "descriptionMd", "statusId", "assigneeId", "estimate", "colour", "labelIds", "commentCount", "attachmentCount", "version"]
+      required: ["id", "key", "title", "descriptionMd", "statusId", "assigneeId", "estimate", "colour", "labelIds", "commentCount", "attachmentCount", "linkCount", "version"]
       additionalProperties: false
     Placement:
       type: "object"
@@ -3718,6 +3933,37 @@ components:
           type: "string"
           format: "date-time"
       required: ["id", "stepId", "nodeId", "commentId", "name", "contentType", "size", "uploadedBy", "uploaderName", "createdAt"]
+      additionalProperties: false
+    Link:
+      type: "object"
+      properties:
+        id:
+          type: "string"
+          format: "uuid"
+        stepId:
+          type: ["string", "null"]
+          format: "uuid"
+          description: "The step, for a step's link"
+        nodeId:
+          type: ["string", "null"]
+          format: "uuid"
+          description: "The objective or activity, for a node's link"
+        url:
+          type: "string"
+          description: "An http or https address"
+        title:
+          type: "string"
+          description: "Empty when none was given"
+        addedBy:
+          type: ["string", "null"]
+          format: "uuid"
+        adderName:
+          type: "string"
+          description: "Empty when that account no longer exists, and on share links"
+        createdAt:
+          type: "string"
+          format: "date-time"
+      required: ["id", "stepId", "nodeId", "url", "title", "addedBy", "adderName", "createdAt"]
       additionalProperties: false
     Comment:
       type: "object"

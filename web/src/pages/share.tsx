@@ -153,6 +153,7 @@ export function SharedMapPage() {
       toggleDepLines,
       files: {
         list: (owner) => api.sharedAttachments(token, owner),
+        links: (owner) => api.sharedLinks(token, owner),
         url: (id) => api.sharedAttachmentURL(token, id),
       },
     }

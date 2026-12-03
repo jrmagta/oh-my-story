@@ -112,8 +112,9 @@ export interface MapNode {
   personaIds: string[]
   rank: string
   version: number
-  /** How many live files it has, and comments (replies included; not its steps'). */
+  /** How many live files and links it has, and comments (replies included; not its steps'). */
   attachmentCount: number
+  linkCount: number
   commentCount: number
 }
 
@@ -148,8 +149,9 @@ export interface Step {
   labelIds: string[]
   /** Live comments, replies included. */
   commentCount: number
-  /** Live files on the step itself. */
+  /** Live files and links on the step itself. */
   attachmentCount: number
+  linkCount: number
   version: number
 }
 
@@ -158,6 +160,21 @@ export interface Step {
 export interface FileOwner {
   kind: 'step' | 'node'
   id: string
+}
+
+/** A link on a step, or on an objective or activity. */
+export interface Link {
+  id: string
+  stepId: string | null
+  nodeId: string | null
+  /** Always http or https. */
+  url: string
+  /** Empty when none was given. */
+  title: string
+  addedBy: string | null
+  /** Empty when that account no longer exists, and on share links. */
+  adderName: string
+  createdAt: string
 }
 
 export interface Attachment {
@@ -524,6 +541,11 @@ export const api = {
   deleteAttachment: (slug: string, mapId: string, id: string) => request<void>('DELETE', `${mp(slug, mapId)}/attachments/${id}`),
   restoreAttachment: (slug: string, mapId: string, id: string) => request<void>('POST', `${mp(slug, mapId)}/attachments/${id}/restore`),
   /** Where a file is downloaded (or, for an image, shown) from. */
+  links: (slug: string, mapId: string, owner: FileOwner) => request<Link[]>('GET', `${mp(slug, mapId)}/${owner.kind}s/${owner.id}/links`),
+  addLink: (slug: string, mapId: string, owner: FileOwner, b: { url: string; title?: string }) =>
+    request<Link>('POST', `${mp(slug, mapId)}/${owner.kind}s/${owner.id}/links`, b),
+  deleteLink: (slug: string, mapId: string, id: string) => request<void>('DELETE', `${mp(slug, mapId)}/links/${id}`),
+  restoreLink: (slug: string, mapId: string, id: string) => request<void>('POST', `${mp(slug, mapId)}/links/${id}/restore`),
   attachmentURL: (slug: string, id: string) => `${ws(slug)}/attachments/${encodeURIComponent(id)}`,
   /** Commenter and up; each newly mentioned member is emailed once. */
   /** attachmentIds: drafts from uploadDraftAttachment, which become the comment's files. */
@@ -556,6 +578,8 @@ export const api = {
   sharedMap: (token: string) => request<SharedMap>('GET', `/api/shared/${encodeURIComponent(token)}`),
   sharedAttachments: (token: string, owner: FileOwner) =>
     request<Attachment[]>('GET', `/api/shared/${encodeURIComponent(token)}/${owner.kind}s/${encodeURIComponent(owner.id)}/attachments`),
+  sharedLinks: (token: string, owner: FileOwner) =>
+    request<Link[]>('GET', `/api/shared/${encodeURIComponent(token)}/${owner.kind}s/${encodeURIComponent(owner.id)}/links`),
   sharedAttachmentURL: (token: string, id: string) => `/api/shared/${encodeURIComponent(token)}/attachments/${encodeURIComponent(id)}`,
   views: (slug: string, mapId: string) => request<SavedView[]>('GET', `${mp(slug, mapId)}/views`),
   /** shared: true needs editor. */

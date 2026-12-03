@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useOutletContext, useParams, useSearchParams } from 'react-router'
-import { api, ApiError, atLeast, type Category, type Level, type MapNode, type MapView, type Membership, type Release, type Status, type Step, type Attachment, type FileOwner } from '../api'
+import { api, ApiError, atLeast, type Category, type Level, type MapNode, type MapView, type Membership, type Release, type Status, type Step, type Attachment, type FileOwner, type Link as CardLink } from '../api'
 import { MapDnd, refs, useDrag, useDrop } from '../map/dnd'
 import { HistoryList } from '../map/HistoryList'
 import { liveLabel, useLiveMap, type LiveState, type PresentUser } from '../map/live'
@@ -61,18 +61,25 @@ export interface MapCtx {
   /** Steps whose dependency lines are drawn, picked with the mark on their card. */
   depLines: ReadonlySet<string>
   toggleDepLines: (stepId: string) => void
-  /** A step's files and a file's URL: through the workspace, or through the share link. */
+  /** A card's files and links, and a file's URL: through the workspace, or through the share link. */
   files: Files
 }
 
 export interface Files {
   list: (owner: FileOwner) => Promise<Attachment[]>
+  links: (owner: FileOwner) => Promise<CardLink[]>
   url: (id: string) => string
 }
 
 const Ctx = createContext<MapCtx | null>(null)
 
 /** MapCtx.depLines and its toggle, for this visit only. */
+/** "2 files", "1 link", "2 files and 1 link": what a card's paperclip counts. */
+export function attachedLabel({ attachmentCount: f, linkCount: l }: { attachmentCount: number; linkCount: number }): string {
+  const parts = [f > 0 && `${f} file${f === 1 ? '' : 's'}`, l > 0 && `${l} link${l === 1 ? '' : 's'}`].filter(Boolean)
+  return parts.join(' and ')
+}
+
 export function useDepLines(): [ReadonlySet<string>, (stepId: string) => void] {
   const [shown, setShown] = useState<ReadonlySet<string>>(new Set())
   const toggle = useCallback((id: string) => {
@@ -269,6 +276,7 @@ export function MapPage() {
       toggleDepLines,
       files: {
         list: (owner) => api.attachments(ws.slug, query.data.map.id, owner),
+        links: (owner) => api.links(ws.slug, query.data.map.id, owner),
         url: (id) => api.attachmentURL(ws.slug, id),
       },
     }
@@ -776,7 +784,7 @@ function NodeHead({ node, bold }: { node: MapNode; bold?: boolean }) {
           {sum}
         </span>
       )}
-      {(node.commentCount > 0 || node.attachmentCount > 0) && (
+      {(node.commentCount > 0 || node.attachmentCount + node.linkCount > 0) && (
         <span className="node-counts">
           {node.commentCount > 0 && (
             <button
@@ -791,17 +799,17 @@ function NodeHead({ node, bold }: { node: MapNode; bold?: boolean }) {
               {node.commentCount}
             </button>
           )}
-          {node.attachmentCount > 0 && (
+          {node.attachmentCount + node.linkCount > 0 && (
             <button
               type="button"
               className="node-files"
-              title={`${node.attachmentCount} file${node.attachmentCount === 1 ? '' : 's'}`}
-              aria-label={`${node.attachmentCount} file${node.attachmentCount === 1 ? '' : 's'} on ${label}`}
+              title={attachedLabel(node)}
+              aria-label={`${attachedLabel(node)} on ${label}`}
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => openNode(node.id)}
             >
               <Paperclip />
-              {node.attachmentCount}
+              {node.attachmentCount + node.linkCount}
             </button>
           )}
         </span>
@@ -1414,11 +1422,11 @@ function StepCard({ card, dimmed }: { card: Card; dimmed: boolean }) {
               {step.commentCount}
             </span>
           )}
-          {step.attachmentCount > 0 && (
-            <span className="comment-count" title={`${step.attachmentCount} file${step.attachmentCount === 1 ? '' : 's'}`}>
+          {step.attachmentCount + step.linkCount > 0 && (
+            <span className="comment-count" title={attachedLabel(step)}>
               <Paperclip />
-              {step.attachmentCount}
-              <span className="sr-only"> files</span>
+              {step.attachmentCount + step.linkCount}
+              <span className="sr-only"> {step.linkCount > 0 ? 'files and links' : 'files'}</span>
             </span>
           )}
           {elsewhere.length > 0 && (

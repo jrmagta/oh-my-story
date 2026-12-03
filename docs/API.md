@@ -189,6 +189,19 @@ A file is `{id, stepId, nodeId, commentId, name, contentType, size, uploadedBy, 
 
 Markdown (descriptions, comments) refers to a file as `attachment:<id>`: `![name](attachment:<id>)` shows an image inline and `[name](attachment:<id>)` links to a file. The app turns the id into the download URL, the workspace's or a share link's, so the text never holds a workspace slug or token. Other clients reading descriptions should do the same.
 
+### Links
+
+Steps, objectives and activities take links (#75). A link is `{id, stepId, nodeId, url, title, addedBy, adderName, createdAt}`: one of `stepId` and `nodeId` is set. `url` is a full `http://` or `https://` address of at most 2048 characters (other schemes, such as `javascript:`, are refused with `400`); `title` is optional, at most 200 characters, and kept on one line. Links are map events (entity `link`, carrying `stepId` or `nodeId`, `url` and `title`; webhooks `link.create`, `link.delete`, `link.restore`); a step's are echoed to every map the step is on. Steps and nodes carry `linkCount`. Like files, a link is hidden while its step or node is deleted and comes back with it.
+
+| Endpoint | Role | |
+|---|---|---|
+| `GET /maps/{mapId}/steps/{id}/links` | viewer | → `[link]`, oldest first |
+| `GET /maps/{mapId}/nodes/{id}/links` | viewer | → an objective's or activity's `[link]` |
+| `POST /maps/{mapId}/steps/{id}/links` | editor | `{url, title?}` → `201` link |
+| `POST /maps/{mapId}/nodes/{id}/links` | editor | as for a step |
+| `DELETE /maps/{mapId}/links/{id}` | editor | → `204`. The link's step or node must be on this map |
+| `POST /maps/{mapId}/links/{id}/restore` | editor | → `204` |
+
 From a script: `curl --data-binary @spec.pdf -H 'Content-Type: application/octet-stream' -H 'Authorization: Bearer oms_…' '…/maps/{mapId}/steps/{id}/attachments?name=spec.pdf'`. A process handles at most four uploads or downloads at once; more wait their turn.
 
 ### API tokens
@@ -232,6 +245,8 @@ A share link shows a map read-only to anyone who has it, without an account. Its
 | `GET /api/shared/{token}` | none | → `{workspaceName, estimateUnit, view}`, `view` being the map payload with every step's `assigneeId` null and `commentCount` 0. `404` when the link is unknown, revoked or expired, or its map deleted. Records when the link was last used; sends `X-Robots-Tag: noindex` |
 | `GET /api/shared/{token}/steps/{id}/attachments` | none | → `[attachment]` of a step on the link's map, with `uploadedBy` null and `uploaderName` empty. `404` for a step not on that map |
 | `GET /api/shared/{token}/nodes/{id}/attachments` | none | → the same for an objective or activity of the link's map |
+| `GET /api/shared/{token}/steps/{id}/links` | none | → `[link]` of a step on the link's map, with `addedBy` null and `adderName` empty |
+| `GET /api/shared/{token}/nodes/{id}/links` | none | → the same for an objective or activity of the link's map |
 | `GET /api/shared/{token}/attachments/{id}` | none | → the bytes of a file of a live step on the link's map, with the workspace download's headers; any other file is `404`. Does not count as a use of the link |
 
 ### Search
