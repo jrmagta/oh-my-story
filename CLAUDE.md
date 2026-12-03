@@ -21,7 +21,7 @@ Since M5:
 - Objectives and activities open a details panel when clicked, as steps do (`?node=` in the URL). It has a description, files, comments and its own history; counts show on the card. Comments belong to a step or a node.
 - Step history includes the step's comments.
 
-Next: link attachments (`docs/PLAN.md`, #71). On hold: Figma embeds, notifications (Mattermost, Slack, Teams) and integrations other than Jira. Later: Jira Data Center sync.
+Next: link attachments (`docs/PLAN.md`, #71). On hold: Figma embeds, notifications (Mattermost, Slack, Teams) and integrations other than Jira. Later: Jira Data Center sync, planned as M6 in `docs/M6.md` (#73): activities ↔ Initiatives and steps ↔ Epics, started from the map.
 
 The map model is objectives › activities › steps. Objectives and activities are backbone `nodes` (title, description, colour; files, comments and history like steps); steps are cards (key, title, description, status, assignee, estimate, colour) placed in an (activity, release) cell. M0/M1 docs predate this and call steps "stories" (see the remodel note in `docs/M2.md`).
 

@@ -69,9 +69,9 @@ Every map has the same three levels (decided after M1, replacing the choice of 3
 
 | Level | What it is | Jira Data Center (future sync) |
 |---|---|---|
-| Objective | Top of the backbone; a colour and the personas it serves | Initiative (Advanced Roadmaps) |
-| Activity | One or more under each objective; a colour, or its objective's when it has none (and its steps', when they have none) | Epic |
-| Step | A card under an activity, in a release: key (`PREFIX-n`), title, description, status, assignee, estimate | Story |
+| Objective | Top of the backbone; a colour and the personas it serves | Not synced |
+| Activity | One or more under each objective; a colour, or its objective's when it has none (and its steps', when they have none) | Initiative (Advanced Roadmaps) |
+| Step | A card under an activity, in a release: key (`PREFIX-n`), title, description, status, assignee, estimate | Epic, with the activity's Initiative as its Parent Link |
 
 Objectives and activities are one ordered tree of nodes with a `level`. Steps are separate rows placed in an (activity, release) cell. Each node and step carries a nullable external reference (system, key, URL), so sync can be added later without a migration that changes the data's shape.
 
@@ -110,7 +110,7 @@ Objectives and activities are one ordered tree of nodes with a `level`. Steps ar
 | Feature | Status |
 |---|---|
 | Public REST API + outbound webhooks | in |
-| Jira Data Center sync (mapping above) | later |
+| Jira Data Center sync (mapping above; plan in `docs/M6.md`, #73) | later |
 | Azure DevOps, GitHub, Linear, Trello | on hold |
 | Mattermost notifications | on hold (`docs/M4.md`) |
 | Slack / Teams notifications | on hold |
@@ -133,4 +133,4 @@ Objectives and activities are one ordered tree of nodes with a `level`. Steps ar
 | M5 | Attachments | Files on steps, objectives, activities and comments, stored in Postgres (10 MB a file, any type); inline images in descriptions and comments; counts on cards (`docs/M5.md`) |
 | Next | | Link attachments (#71) |
 | On hold | | Figma embeds; Mattermost (M4), Slack and Teams notifications; Azure DevOps, GitHub, Linear and Trello |
-| Later | | Jira Data Center sync |
+| Later | | Jira Data Center sync (planned as M6: `docs/M6.md`, #73) |
