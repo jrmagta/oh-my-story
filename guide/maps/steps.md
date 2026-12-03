@@ -17,7 +17,7 @@ the step, so you can send someone a link straight to it.
 - **Labels** tag the step. Type to find a label, or to create a new one.
 - **Placed in** says which release and activity the step is in.
 - **Description** is Markdown. Choose **Edit**, then **Save**. You can paste or
-  drop images straight into it; see [Comments and files](comments-and-files.md).
+  drop images straight into it; see [Comments, files and links](comments-and-files.md).
 - **Attachments** lists the step's files.
 
 Editors change the step's title by clicking it in the panel header, and its
@@ -49,7 +49,7 @@ takes it off this map only.
 ## Comments and history
 
 **Comments** holds the step's discussion; see
-[Comments and files](comments-and-files.md).
+[Comments, files and links](comments-and-files.md).
 
 **History** lists every change to the step and its comments: who did what, and
 when.

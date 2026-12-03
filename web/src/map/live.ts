@@ -91,6 +91,17 @@ export function applyEvent(view: MapView, ev: LiveEvent): MapView | null {
         x.id === id ? { ...x, commentCount: Math.max(0, x.commentCount + by) } : x
       return { ...view, steps: view.steps.map((s) => count(s, stepId)), nodes: view.nodes.map((n) => count(n, nodeId)) }
     }
+    case 'link:create':
+    case 'link:delete':
+    case 'link:restore': {
+      const fields = ev.action === 'delete' ? (ev.before ?? {}) : after
+      const stepId = typeof fields.stepId === 'string' ? fields.stepId : null
+      const nodeId = typeof fields.nodeId === 'string' ? fields.nodeId : null
+      const by = ev.action === 'delete' ? -1 : 1
+      const count = <T extends { id: string; linkCount: number }>(x: T, id: string | null) =>
+        x.id === id ? { ...x, linkCount: Math.max(0, x.linkCount + by) } : x
+      return { ...view, steps: view.steps.map((s) => count(s, stepId)), nodes: view.nodes.map((n) => count(n, nodeId)) }
+    }
     case 'comment:update':
       return view
     case 'attachment:create':
@@ -205,6 +216,7 @@ export function useLiveMap(slug: string, mapId: string, key: QueryKey): { users:
       void qc.invalidateQueries({ queryKey: [...key, 'history'] })
       if (evs.some((e) => e.entity === 'comment')) void qc.invalidateQueries({ queryKey: [...key, 'comments'] })
       if (evs.some((e) => e.entity === 'attachment')) void qc.invalidateQueries({ queryKey: [...key, 'attachments'] })
+      if (evs.some((e) => e.entity === 'link')) void qc.invalidateQueries({ queryKey: [...key, 'links'] })
     }
 
     // When a fetched snapshot is older than events already applied, re-apply them.

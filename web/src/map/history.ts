@@ -25,6 +25,8 @@ export interface Names {
 }
 
 const q = (s: unknown) => `“${String(s)}”`
+/** A link by its title, or by its address when it has none. */
+const linkName = (f: Record<string, unknown>) => (typeof f.title === 'string' && f.title ? f.title : f.url)
 
 function stepName(n: Names, id: string, fields?: Record<string, unknown> | null): string {
   const key = fields?.key ?? n.view.steps.find((s) => s.id === id)?.key
@@ -123,6 +125,12 @@ export function describe(e: HistoryEntry, n: Names): string | null {
       return `removed ${q(b.name)} from ${ownerName(n, b)}`
     case 'attachment:restore':
       return `restored ${q(a.name)} on ${ownerName(n, a)}`
+    case 'link:create':
+      return `added the link ${q(linkName(a))} to ${ownerName(n, a)}`
+    case 'link:delete':
+      return `removed the link ${q(linkName(b))} from ${ownerName(n, b)}`
+    case 'link:restore':
+      return `restored the link ${q(linkName(a))} on ${ownerName(n, a)}`
     case 'step:delete':
       return `deleted ${stepName(n, e.entityId, b)} ${b.title !== undefined ? q(b.title) : ''}`.trim()
     case 'step:restore':

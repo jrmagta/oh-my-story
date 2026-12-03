@@ -21,6 +21,7 @@ var WebhookEvents = []string{
 	"dependency.create", "dependency.delete",
 	"comment.create", "comment.update", "comment.delete",
 	"attachment.create", "attachment.delete", "attachment.restore",
+	"link.create", "link.delete", "link.restore",
 	"label.create", "label.update", "label.delete",
 	"persona.create", "persona.update", "persona.delete",
 	"workflow.create", "workflow.update", "status.create", "status.update", "status.move", "status.delete",

@@ -532,6 +532,7 @@
   a.att-name:hover { text-decoration: underline; }
   .att-meta { display: block; font-size: 12px; font-weight: 600; color: var(--oms-muted); }
   .att-error { color: var(--oms-blocked-text); }
+  .link-form { display: grid; gap: 8px; margin-bottom: 10px; }
   .att-x {
     flex: none;
     width: 26px;

@@ -124,6 +124,8 @@ test('seed a demo workspace', async () => {
   const c = await call('post', `${api}/steps/${card.id}/comments`, { bodyMd: 'Blocked until the provider account is approved; they said Friday.' })
   await call('post', `${api}/steps/${card.id}/comments`, { bodyMd: 'Thanks. I will pick it up on Monday.', parentId: c.id })
   await call('post', `${api}/nodes/${pay.id}/comments`, { bodyMd: 'Do we need invoices for business customers in the MVP?' })
+  await call('post', `${api}/steps/${card.id}/links`, { url: 'https://wiki.example.com/payments/card-checkout', title: 'Card checkout spec' })
+  await call('post', `${api}/steps/${card.id}/links`, { url: 'https://git.example.com/shop/pull/218' })
   const people: Record<string, string> = {}
   for (const [q, role] of [['alice', 'editor'], ['bob', 'commenter']] as const) {
     const [hit] = (await (await page.request.get(`${ws}/directory?q=${q}`)).json()) as { id: string }[]
@@ -161,6 +163,10 @@ test('a step and its panel', async () => {
   const panel = page.getByRole('complementary', { name: 'Step SHOP-9' })
   await expect(panel.getByRole('region', { name: 'Description' })).toContainText('3-D Secure')
   await shot('step-details')
+  const attached = panel.getByRole('region', { name: 'Attachments' })
+  await attached.scrollIntoViewIfNeeded()
+  await expect(attached.getByRole('list', { name: 'Links' }).getByRole('listitem')).toHaveCount(2)
+  await shot('step-links', attached)
   await panel.getByRole('tab', { name: /^Comments/ }).click()
   await expect(panel.getByRole('article').first()).toBeVisible()
   await shot('step-comments')

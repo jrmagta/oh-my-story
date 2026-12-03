@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { api, type Attachment, type FileOwner } from '../api'
+import { api, type Attachment, type FileOwner, type Link } from '../api'
 import { errorMessage } from '../ui'
 import { mapKey, useMap } from '../pages/map'
 import { ago } from './history'
@@ -25,9 +25,10 @@ interface Upload {
 }
 
 /**
- * A step's files, in the Details tab. Editors drop files anywhere on the
- * section or pick them with Add files; each uploads at once with its own
- * progress bar. Images show a thumbnail that opens full size.
+ * A card's links and files, in the Details tab. Editors add a link with Add
+ * link, and drop files anywhere on the section or pick them with Add files;
+ * each uploads at once with its own progress bar. Images show a thumbnail
+ * that opens full size.
  */
 export function AttachmentSection({ owner }: { owner: FileOwner }) {
   const { ws, view, canEdit, run, files: source } = useMap()
@@ -36,6 +37,11 @@ export function AttachmentSection({ owner }: { owner: FileOwner }) {
     queryKey: [...mapKey(ws.slug, view.map.id), 'attachments', owner.id],
     queryFn: () => source.list(owner),
   })
+  const links = useQuery({
+    queryKey: [...mapKey(ws.slug, view.map.id), 'links', owner.id],
+    queryFn: () => source.links(owner),
+  })
+  const [addingLink, setAddingLink] = useState(false)
   const [uploads, setUploads] = useState<Upload[]>([])
   const [over, setOver] = useState(false)
   const input = useRef<HTMLInputElement>(null)
@@ -59,6 +65,8 @@ export function AttachmentSection({ owner }: { owner: FileOwner }) {
   const hasFiles = (e: React.DragEvent) => canEdit && e.dataTransfer.types.includes('Files')
 
   const list = files.data ?? []
+  const linkList = links.data ?? []
+  const total = list.length + linkList.length
   return (
     <section
       className={`border-line border-b px-5 py-4 attachments ${over ? 'drop-over' : ''}`}
@@ -79,9 +87,14 @@ export function AttachmentSection({ owner }: { owner: FileOwner }) {
       }}
     >
       <div className="mb-2 flex items-center">
-        <h3 className="label-up flex-1">Attachments{list.length > 0 && ` (${list.length})`}</h3>
+        <h3 className="label-up flex-1">Attachments{total > 0 && ` (${total})`}</h3>
         {canEdit && (
           <>
+            {!addingLink && (
+              <button type="button" className="btn btn-xs btn-ol mr-2" onClick={() => setAddingLink(true)}>
+                + Add link
+              </button>
+            )}
             <button type="button" className="btn btn-xs btn-ol" onClick={() => input.current?.click()}>
               + Add files
             </button>
@@ -99,6 +112,19 @@ export function AttachmentSection({ owner }: { owner: FileOwner }) {
           </>
         )}
       </div>
+      {addingLink && <AddLinkForm owner={owner} onDone={() => setAddingLink(false)} />}
+      <LinkList
+        links={linkList}
+        onRemove={
+          canEdit
+            ? (l) =>
+                run(() => api.deleteLink(ws.slug, view.map.id, l.id), {
+                  done: `Deleted ${l.title || l.url}`,
+                  undo: () => api.restoreLink(ws.slug, view.map.id, l.id),
+                })
+            : undefined
+        }
+      />
       <FileList
         files={list}
         removeLabel="Delete"
@@ -135,10 +161,137 @@ export function AttachmentSection({ owner }: { owner: FileOwner }) {
           ))}
         </ul>
       )}
-      {files.isSuccess && list.length === 0 && uploads.length === 0 && (
-        <p className="text-muted font-medium">{canEdit ? 'Drop files here, or use Add files.' : 'No files.'}</p>
+      {files.isSuccess && links.isSuccess && total === 0 && uploads.length === 0 && !addingLink && (
+        <p className="text-muted font-medium">{canEdit ? 'Drop files here, or use Add files.' : 'No files or links.'}</p>
       )}
     </section>
+  )
+}
+
+/** The address and optional title of a new link; Enter adds it, Escape cancels. */
+function AddLinkForm({ owner, onDone }: { owner: FileOwner; onDone: () => void }) {
+  const { ws, view } = useMap()
+  const qc = useQueryClient()
+  const [url, setUrl] = useState('')
+  const [title, setTitle] = useState('')
+  const [error, setError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const submit = async () => {
+    setSaving(true)
+    setError(null)
+    try {
+      await api.addLink(ws.slug, view.map.id, owner, { url: url.trim(), title: title.trim() })
+      // The list and the card's count both come from the map's queries.
+      await qc.invalidateQueries({ queryKey: mapKey(ws.slug, view.map.id) })
+      onDone()
+    } catch (e) {
+      setError(errorMessage(e))
+      setSaving(false)
+    }
+  }
+  return (
+    <form
+      className="link-form"
+      aria-label="Add link"
+      onSubmit={(e) => {
+        e.preventDefault()
+        void submit()
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') {
+          e.stopPropagation()
+          onDone()
+        }
+      }}
+    >
+      <input
+        className="input input-sm w-full"
+        type="url"
+        required
+        autoFocus
+        placeholder="https://…"
+        aria-label="Link address"
+        value={url}
+        onChange={(e) => setUrl(e.target.value)}
+      />
+      <input
+        className="input input-sm w-full"
+        placeholder="Title (optional)"
+        aria-label="Link title"
+        maxLength={200}
+        value={title}
+        onChange={(e) => setTitle(e.target.value)}
+      />
+      {error && (
+        <p className="att-error text-sm font-semibold" role="alert">
+          {error}
+        </p>
+      )}
+      <div className="flex gap-2">
+        <button type="submit" className="btn btn-xs btn-primary" disabled={saving || !url.trim()}>
+          Add link
+        </button>
+        <button type="button" className="btn btn-xs btn-ol" onClick={onDone}>
+          Cancel
+        </button>
+      </div>
+    </form>
+  )
+}
+
+/** The host a link points at, without "www.", for the line under its title. */
+function linkHost(url: string): string {
+  try {
+    return new URL(url).host.replace(/^www\./, '')
+  } catch {
+    return url
+  }
+}
+
+/** Links as a list: the title (or address) opens it in a new tab, then host, who added it and age. */
+export function LinkList({ links, onRemove }: { links: Link[]; onRemove?: (l: Link) => void }) {
+  const { shared } = useMap()
+  if (links.length === 0) return null
+  return (
+    <ul className="att-list" aria-label="Links">
+      {links.map((l) => {
+        const name = l.title || l.url
+        return (
+          <li key={l.id}>
+            <span className="att-icon" aria-hidden>
+              <LinkIcon />
+            </span>
+            <span className="min-w-0 flex-1">
+              <a className="att-name" href={l.url} target="_blank" rel="noopener noreferrer">
+                {name}
+              </a>
+              <span className="att-meta">
+                {[linkHost(l.url), ...(shared ? [] : [l.adderName || 'Removed user']), ago(l.createdAt)].join(' · ')}
+              </span>
+            </span>
+            {onRemove && (
+              <button type="button" className="att-x" aria-label={`Delete ${name}`} onClick={() => onRemove(l)}>
+                ✕
+              </button>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}
+
+export function LinkIcon({ size = 18 }: { size?: number }) {
+  return (
+    <svg viewBox="0 0 16 16" width={size} height={size}>
+      <path
+        d="M6.5 9.5l3-3M7 4.5l1-1a2.8 2.8 0 0 1 4 4l-1 1M9 11.5l-1 1a2.8 2.8 0 0 1-4-4l1-1"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+    </svg>
   )
 }
 

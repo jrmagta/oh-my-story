@@ -95,6 +95,13 @@ func (s *Server) mapRoutes(mux *http.ServeMux) {
 		{"DELETE " + m + "/attachments/{id}", role.Edit, s.deleteAttachment},
 		{"POST " + m + "/attachments/{id}/restore", role.Edit, s.restoreAttachment},
 
+		{"GET " + m + "/steps/{id}/links", role.View, s.listLinks(store.StepOwner)},
+		{"POST " + m + "/steps/{id}/links", role.Edit, s.addLink(store.StepOwner)},
+		{"GET " + m + "/nodes/{id}/links", role.View, s.listLinks(store.NodeOwner)},
+		{"POST " + m + "/nodes/{id}/links", role.Edit, s.addLink(store.NodeOwner)},
+		{"DELETE " + m + "/links/{id}", role.Edit, s.deleteLink},
+		{"POST " + m + "/links/{id}/restore", role.Edit, s.restoreLink},
+
 		{"GET " + m + "/share-links", role.Edit, s.listShareLinks},
 		{"POST " + m + "/share-links", role.Edit, s.createShareLink},
 		{"DELETE " + m + "/share-links/{id}", role.Edit, s.revokeShareLink},

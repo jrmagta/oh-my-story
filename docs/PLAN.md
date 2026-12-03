@@ -102,7 +102,7 @@ Objectives and activities are one ordered tree of nodes with a `level`. Steps ar
 | Saved, shareable filtered views | in |
 | Attachments (steps, objectives, activities, comments; inline images) | done (M5) |
 | Objective and activity details: description, files, comments and their own history; opened by clicking the card | done |
-| Link attachments: a URL and optional title on steps, objectives and activities, listed with their files and counted on the card | next |
+| Link attachments: a URL and optional title on steps, objectives and activities, listed with their files and counted on the card | done (#75) |
 | Figma embeds: a live preview in the panel for Figma links. Needs `figma.com` allowed in an iframe CSP; each viewer sees it only if their Figma account can open the file; offline installs and share links show the plain link | on hold |
 | Activity / audit history | in |
 
@@ -131,6 +131,6 @@ Objectives and activities are one ordered tree of nodes with a `level`. Steps ar
 | M3 | Sharing | Public share links, PDF/PNG export, roadmap view |
 | M4 | Connected | Dependencies, linked maps, REST API with tokens and OpenAPI, webhooks, Mattermost (on hold) |
 | M5 | Attachments | Files on steps, objectives, activities and comments, stored in Postgres (10 MB a file, any type); inline images in descriptions and comments; counts on cards (`docs/M5.md`) |
-| Next | | Link attachments (#71) |
+| Link attachments | | Done (#75) |
 | On hold | | Figma embeds; Mattermost (M4), Slack and Teams notifications; Azure DevOps, GitHub, Linear and Trello |
 | Later | | Jira Data Center sync (planned as M6: `docs/M6.md`, #73) |
