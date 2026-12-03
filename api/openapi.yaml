@@ -926,6 +926,111 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /api/workspaces/{slug}/jira:
+    get:
+      tags: ["Jira"]
+      summary: "The workspace's Jira connection, if any"
+      operationId: getWorkspacesSlugJira
+      description: "Admin or above (not API tokens). The token is never returned."
+      parameters:
+        - $ref: "#/components/parameters/slug"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JiraSettings"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+    put:
+      tags: ["Jira"]
+      summary: "Connect to Jira, or change the connection, and test it"
+      operationId: putWorkspacesSlugJira
+      description: "Admin or above (not API tokens). Saves the settings and runs Test connection; a failed test is saved with its error. The token is sealed with OMS_JIRA_ENCRYPTION_KEY. Leave it out to keep the saved one, except when baseUrl changes. Leave fieldOverrides out to keep them. 409 when the server has no OMS_JIRA_ENCRYPTION_KEY."
+      parameters:
+        - $ref: "#/components/parameters/slug"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              properties:
+                baseUrl:
+                  type: "string"
+                  format: "uri"
+                  description: "Jira's base URL, with any context path. https, except on a loopback host."
+                token:
+                  type: "string"
+                  description: "A personal access token for Jira's service account."
+                fieldOverrides:
+                  $ref: "#/components/schemas/JiraFieldIds"
+              required: ["baseUrl"]
+              additionalProperties: false
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JiraSettings"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "409":
+          $ref: "#/components/responses/Conflict"
+    delete:
+      tags: ["Jira"]
+      summary: "Disconnect from Jira, forgetting the token"
+      operationId: deleteWorkspacesSlugJira
+      description: "Admin or above (not API tokens)."
+      parameters:
+        - $ref: "#/components/parameters/slug"
+      responses:
+        "204":
+          description: "Done"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/workspaces/{slug}/jira/test:
+    post:
+      tags: ["Jira"]
+      summary: "Test the saved Jira connection again"
+      operationId: postWorkspacesSlugJiraTest
+      description: "Admin or above (not API tokens). The result is saved as lastCheck. 409 when the server has no OMS_JIRA_ENCRYPTION_KEY."
+      parameters:
+        - $ref: "#/components/parameters/slug"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              additionalProperties: false
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/JiraSettings"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
   /api/workspaces/{slug}/webhooks:
     get:
       tags: ["Webhooks"]
@@ -4048,6 +4153,130 @@ components:
           type: "boolean"
           description: "Already a member of this workspace."
       required: ["id", "email", "firstName", "lastName", "name", "member"]
+      additionalProperties: false
+    JiraSettings:
+      type: "object"
+      properties:
+        available:
+          type: "boolean"
+          description: "Whether this server has OMS_JIRA_ENCRYPTION_KEY, needed to connect."
+        connection:
+          oneOf:
+            - $ref: "#/components/schemas/JiraConnection"
+            - type: "null"
+      required: ["available", "connection"]
+      additionalProperties: false
+    JiraConnection:
+      type: "object"
+      description: "A workspace's connection to Jira Data Center. The token is not included."
+      properties:
+        baseUrl:
+          type: "string"
+        fieldOverrides:
+          $ref: "#/components/schemas/JiraFieldIds"
+        lastCheck:
+          oneOf:
+            - $ref: "#/components/schemas/JiraCheck"
+            - type: "null"
+        updatedByName:
+          type: "string"
+        updatedAt:
+          type: "string"
+          format: "date-time"
+      required: ["baseUrl", "fieldOverrides", "lastCheck", "updatedByName", "updatedAt"]
+      additionalProperties: false
+    JiraFieldIds:
+      type: "object"
+      description: "Custom field ids (customfield_NNNNN) chosen over the ones found; empty for none."
+      properties:
+        epicName:
+          type: "string"
+        parentLink:
+          type: "string"
+        storyPoints:
+          type: "string"
+      additionalProperties: false
+    JiraFieldRef:
+      type: "object"
+      properties:
+        id:
+          type: "string"
+        name:
+          type: "string"
+          description: "Empty when an override names a field Jira doesn't have."
+        overridden:
+          type: "boolean"
+      required: ["id", "name", "overridden"]
+      additionalProperties: false
+    JiraCheck:
+      type: "object"
+      description: "The outcome of Test connection. ok means Jira accepted the token; warnings list what later sync features need and Jira lacks. server, user, fields and issueTypes are null when it failed."
+      properties:
+        checkedAt:
+          type: "string"
+          format: "date-time"
+        ok:
+          type: "boolean"
+        error:
+          type: "string"
+        server:
+          oneOf:
+            - type: "object"
+              properties:
+                version:
+                  type: "string"
+                serverTitle:
+                  type: "string"
+                deploymentType:
+                  type: "string"
+              required: ["version", "serverTitle", "deploymentType"]
+            - type: "null"
+        user:
+          oneOf:
+            - type: "object"
+              description: "The account the token belongs to."
+              properties:
+                name:
+                  type: "string"
+                displayName:
+                  type: "string"
+                emailAddress:
+                  type: "string"
+              required: ["name", "displayName", "emailAddress"]
+            - type: "null"
+        fields:
+          oneOf:
+            - type: "object"
+              properties:
+                epicName:
+                  oneOf:
+                    - $ref: "#/components/schemas/JiraFieldRef"
+                    - type: "null"
+                parentLink:
+                  oneOf:
+                    - $ref: "#/components/schemas/JiraFieldRef"
+                    - type: "null"
+                storyPoints:
+                  oneOf:
+                    - $ref: "#/components/schemas/JiraFieldRef"
+                    - type: "null"
+              required: ["epicName", "parentLink", "storyPoints"]
+            - type: "null"
+        issueTypes:
+          oneOf:
+            - type: "object"
+              properties:
+                initiative:
+                  type: "boolean"
+                epic:
+                  type: "boolean"
+              required: ["initiative", "epic"]
+            - type: "null"
+        warnings:
+          type: "array"
+          items:
+            type: "string"
+      required: ["checkedAt", "ok", "error", "server", "user", "fields", "issueTypes", "warnings"]
       additionalProperties: false
     Webhook:
       type: "object"

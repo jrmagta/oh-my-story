@@ -11,6 +11,7 @@ import (
 
 	"github.com/jrmagta/oh-my-story/api"
 	"github.com/jrmagta/oh-my-story/internal/httpapi"
+	"github.com/jrmagta/oh-my-story/internal/jira"
 	"github.com/jrmagta/oh-my-story/internal/store"
 )
 
@@ -143,7 +144,8 @@ func TestOpenAPISchemasMatchStructs(t *testing.T) {
 		"ApiToken": store.APIToken{}, "SearchHit": store.SearchHit{}, "SavedView": store.SavedView{},
 		"HistoryEntry": store.HistoryEntry{}, "History": store.History{},
 		"Webhook": store.Webhook{}, "Delivery": store.Delivery{}, "Attachment": store.Attachment{},
-		"DirectoryUser": httpapi.DirectoryUser{},
+		"DirectoryUser":  httpapi.DirectoryUser{},
+		"JiraConnection": store.JiraConnection{}, "JiraCheck": jira.Check{}, "JiraFieldIds": jira.FieldIDs{}, "JiraFieldRef": jira.FieldRef{},
 	}
 	for name, v := range structs {
 		got, ok := schemas[name]

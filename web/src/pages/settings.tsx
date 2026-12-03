@@ -8,6 +8,7 @@ import { PageBand } from './app'
 import { ProjectKeyField } from './project-key'
 import { ApiTokens } from './api-tokens'
 import { Webhooks } from './webhooks'
+import { Jira } from './jira'
 
 /** Workspace name, step key prefix and estimate unit. Admins change them; everyone else reads. */
 export function SettingsPage() {
@@ -71,6 +72,7 @@ export function SettingsPage() {
         </form>
         {canManage && <ApiTokens ws={ws} />}
         {canManage && <Webhooks ws={ws} />}
+        {canManage && <Jira ws={ws} />}
       </main>
     </>
   )

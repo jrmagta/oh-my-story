@@ -233,6 +233,19 @@ Each change a webhook asks for is queued in the same transaction as its event, s
 
 Addresses are checked when a webhook is saved and again when connecting, after DNS: link-local addresses (including the cloud metadata address `169.254.169.254`) and `fd00:ec2::254` are always refused; `OMS_WEBHOOK_BLOCK_PRIVATE=true` also refuses loopback and private ranges. Proxies from the environment are not used, since they would connect on the server's behalf.
 
+### Jira
+
+Admins connect the workspace to Jira Data Center (M6, `docs/M6.md`). The server needs `OMS_JIRA_ENCRYPTION_KEY` to keep the token; without it `PUT` and `POST …/test` answer `409`. The token is sealed with AES-256-GCM, bound to the workspace, and never sent back or logged. API tokens can't use these endpoints.
+
+| Endpoint | Notes |
+|---|---|
+| `GET /jira` | → `{available, connection}`: `available` says whether the server has the key; `connection` is null, or `{baseUrl, fieldOverrides, lastCheck, updatedByName, updatedAt}` |
+| `PUT /jira` | `{baseUrl, token?, fieldOverrides?}` → the same, after testing the connection. A failed test is saved with its error. `baseUrl` is https (http only on a loopback host) and may have a context path. Leave `token` out to keep the saved one, except when `baseUrl` changes: a saved token only goes to the server it was given for. `fieldOverrides` is `{epicName, parentLink, storyPoints}`, each a `customfield_NNNNN` id or `""` for the one found; left out, the saved overrides stay |
+| `POST /jira/test` | `{}` → the same, after testing the saved connection again |
+| `DELETE /jira` | → `204`. Forgets the connection and token |
+
+`lastCheck` is `{checkedAt, ok, error, server, user, fields, issueTypes, warnings}`. A test reads `/rest/api/2/serverInfo`, `/myself`, `/field` and `/issuetype`. `ok` means Jira accepted the token; `server` is `{version, serverTitle, deploymentType}`, `user` the token's account. `fields` gives each role's field, `{id, name, overridden}` or null: Epic Name and Parent Link are found by their plugin types, Story Points by name. `issueTypes` is `{initiative, epic}`. `warnings` lists what later sync features need and this Jira lacks. Requests to Jira keep to 5 a second per workspace in each server; a `429` or `503` waits for `Retry-After` (at most a minute) and is retried up to 3 times. Redirects are not followed.
+
 ### Share links
 
 A share link shows a map read-only to anyone who has it, without an account. Its token is returned once, in the `url` when the link is made, and only its hash is stored. A link is `{id, creatorName, expiresAt, lastUsedAt, createdAt}`.
@@ -317,6 +330,7 @@ The upgrade needs the session cookie and an `Origin` equal to `OMS_BASE_URL`'s h
 | `OMS_OIDC_DIRECTORY` | empty | `keycloak`: admins add people from the realm in Members (see `docs/SSO.md`) |
 | `OMS_WEBHOOK_BLOCK_PRIVATE` | empty (off) | `true` stops webhooks posting to loopback and private addresses |
 | `OMS_ATTACHMENT_MAX_MB` | `10` | largest file an upload may carry, 1 to 1024 |
+| `OMS_JIRA_ENCRYPTION_KEY` | empty: Jira can't be connected | 32 random bytes in base64 (`openssl rand -base64 32`) that seal Jira tokens. With another key, saved tokens must be entered again |
 
 ## Password reset
 

@@ -70,6 +70,7 @@ func TestFromEnvRejects(t *testing.T) {
 		"OIDC issuer without creds":     {"OMS_DATABASE_URL": dbURL, "OMS_OIDC_ISSUER": "https://idp"},
 		"attachment limit zero":         {"OMS_DATABASE_URL": dbURL, "OMS_ATTACHMENT_MAX_MB": "0"},
 		"attachment limit not a number": {"OMS_DATABASE_URL": dbURL, "OMS_ATTACHMENT_MAX_MB": "10MB"},
+		"Jira key too short":            {"OMS_DATABASE_URL": dbURL, "OMS_JIRA_ENCRYPTION_KEY": "c2hvcnQ="},
 	} {
 		if _, err := FromEnv(env(m)); err == nil {
 			t.Errorf("%s: want error, got nil", name)
@@ -81,5 +82,16 @@ func TestAttachmentLimit(t *testing.T) {
 	c, err := FromEnv(env(map[string]string{"OMS_DATABASE_URL": dbURL, "OMS_ATTACHMENT_MAX_MB": "25"}))
 	if err != nil || c.AttachmentMaxBytes != 25<<20 {
 		t.Errorf("AttachmentMaxBytes = %d, %v", c.AttachmentMaxBytes, err)
+	}
+}
+
+func TestJiraKey(t *testing.T) {
+	c, err := FromEnv(env(map[string]string{"OMS_DATABASE_URL": dbURL}))
+	if err != nil || c.JiraKey != nil {
+		t.Errorf("no key: %v, %v", c.JiraKey, err)
+	}
+	c, err = FromEnv(env(map[string]string{"OMS_DATABASE_URL": dbURL, "OMS_JIRA_ENCRYPTION_KEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="}))
+	if err != nil || len(c.JiraKey) != 32 || c.JiraKey[31] != 31 {
+		t.Errorf("key: %v, %v", c.JiraKey, err)
 	}
 }

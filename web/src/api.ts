@@ -315,6 +315,46 @@ export interface Delivery {
   deliveredAt: string | null
 }
 
+/** Custom field ids chosen over the ones found; '' for none. */
+export interface JiraFieldIds {
+  epicName: string
+  parentLink: string
+  storyPoints: string
+}
+
+export interface JiraFieldRef {
+  id: string
+  name: string
+  overridden: boolean
+}
+
+/** The outcome of Test connection. ok means Jira accepted the token. */
+export interface JiraCheck {
+  checkedAt: string
+  ok: boolean
+  error: string
+  server: { version: string; serverTitle: string; deploymentType: string } | null
+  user: { name: string; displayName: string; emailAddress: string } | null
+  fields: { epicName: JiraFieldRef | null; parentLink: JiraFieldRef | null; storyPoints: JiraFieldRef | null } | null
+  issueTypes: { initiative: boolean; epic: boolean } | null
+  warnings: string[]
+}
+
+/** A workspace's Jira connection; the token never comes back. */
+export interface JiraConnection {
+  baseUrl: string
+  fieldOverrides: JiraFieldIds
+  lastCheck: JiraCheck | null
+  updatedByName: string
+  updatedAt: string
+}
+
+export interface JiraSettings {
+  /** Whether the server has OMS_JIRA_ENCRYPTION_KEY. */
+  available: boolean
+  connection: JiraConnection | null
+}
+
 export interface ShareLink {
   id: string
   creatorName: string
@@ -356,7 +396,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(method: 'GET' | 'POST' | 'PATCH' | 'DELETE', path: string, body?: unknown): Promise<T> {
+async function request<T>(method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown): Promise<T> {
   const init: RequestInit = { method, credentials: 'same-origin' }
   if (method !== 'GET') {
     // The server's CSRF guard requires JSON on every write, even an empty one.
@@ -556,6 +596,11 @@ export const api = {
     request<Comment>('PATCH', `${mp(slug, mapId)}/comments/${id}`, b),
   /** The author, or an admin. */
   deleteComment: (slug: string, mapId: string, id: string) => request<void>('DELETE', `${mp(slug, mapId)}/comments/${id}`),
+  jira: (slug: string) => request<JiraSettings>('GET', `${ws(slug)}/jira`),
+  putJira: (slug: string, b: { baseUrl: string; token?: string; fieldOverrides?: JiraFieldIds }) =>
+    request<JiraSettings>('PUT', `${ws(slug)}/jira`, b),
+  testJira: (slug: string) => request<JiraSettings>('POST', `${ws(slug)}/jira/test`, {}),
+  deleteJira: (slug: string) => request<void>('DELETE', `${ws(slug)}/jira`),
   webhooks: (slug: string) => request<Webhook[]>('GET', `${ws(slug)}/webhooks`),
   /** Admins. events: entity.action names, or ['*'] for all. The secret is in this reply only. */
   createWebhook: (slug: string, b: { url: string; events: string[] }) => request<Webhook & { secret: string }>('POST', `${ws(slug)}/webhooks`, b),
