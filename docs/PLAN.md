@@ -69,9 +69,9 @@ Every map has the same three levels (decided after M1, replacing the choice of 3
 
 | Level | What it is | Jira Data Center (future sync) |
 |---|---|---|
-| Objective | Top of the backbone; a colour and the personas it serves | Initiative (Advanced Roadmaps) |
-| Activity | One or more under each objective; a colour, or its objective's when it has none (and its steps', when they have none) | Epic |
-| Step | A card under an activity, in a release: key (`PREFIX-n`), title, description, status, assignee, estimate | Story |
+| Objective | Top of the backbone; a colour and the personas it serves | Not synced |
+| Activity | One or more under each objective; a colour, or its objective's when it has none (and its steps', when they have none) | Initiative (Advanced Roadmaps) |
+| Step | A card under an activity, in a release: key (`PREFIX-n`), title, description, status, assignee, estimate | Epic, with the activity's Initiative as its Parent Link |
 
 Objectives and activities are one ordered tree of nodes with a `level`. Steps are separate rows placed in an (activity, release) cell. Each node and step carries a nullable external reference (system, key, URL), so sync can be added later without a migration that changes the data's shape.
 
@@ -109,7 +109,7 @@ Objectives and activities are one ordered tree of nodes with a `level`. Steps ar
 | Feature | Status |
 |---|---|
 | Public REST API + outbound webhooks | in |
-| Jira Data Center sync (mapping above) | later |
+| Jira Data Center sync (mapping above; plan in `docs/M6.md`, #73) | later |
 | Azure DevOps, GitHub, Linear, Trello | later |
 | Mattermost notifications | in |
 | Slack / Teams notifications | later |
