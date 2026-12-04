@@ -49,6 +49,11 @@ func (s *Server) mapRoutes(mux *http.ServeMux) {
 		{"GET " + ws + "/webhooks/{id}/deliveries", role.ManageSettings, s.listDeliveries},
 		{"POST " + ws + "/webhooks/{id}/test", role.ManageSettings, s.testWebhook},
 
+		{"GET " + ws + "/jira", role.ManageSettings, s.getJira},
+		{"PUT " + ws + "/jira", role.ManageSettings, s.putJira},
+		{"DELETE " + ws + "/jira", role.ManageSettings, s.deleteJira},
+		{"POST " + ws + "/jira/test", role.ManageSettings, s.testJira},
+
 		{"GET " + ws + "/search", role.View, s.search},
 		{"GET " + ws + "/maps", role.View, s.listMaps},
 		{"POST " + ws + "/maps", role.Edit, s.createMap},

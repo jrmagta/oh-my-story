@@ -9,7 +9,7 @@
 #   users/<name>.p12       a client certificate per user for signing in to
 #                          Keycloak with a certificate; its email (in the
 #                          subject and SAN) is how Keycloak finds the account
-#   secrets.env            Keycloak admin password, the app's client secret
+#   secrets.env            Keycloak admin password, the app's client secret, the Jira token key
 #                          and each user's password, all random
 #   users.txt              who is who, with passwords, for you to read
 #
@@ -65,6 +65,8 @@ secret() { # secret NAME: print the saved value, making one the first time
 }
 secret KC_BOOTSTRAP_ADMIN_PASSWORD >/dev/null
 secret OMS_OIDC_CLIENT_SECRET >/dev/null
+# The app's Jira token key is 32 bytes in base64, not a password.
+grep -qE '^OMS_JIRA_ENCRYPTION_KEY=.' "$out/secrets.env" || echo "OMS_JIRA_ENCRYPTION_KEY=$(openssl rand -base64 32)" >> "$out/secrets.env"
 
 {
   echo "# LAN Keycloak people. Passwords also work; certificates are in users/<name>.p12"

@@ -33,7 +33,7 @@ The first `make lan` runs `deploy/lan/pki/make-certs.sh`, which writes a test PK
 - `ca.crt`: the test CA, **OMS LAN Test CA**. Devices that trust it see the sites as secure.
 - `server.crt` / `server.key`: HTTPS for both sites, for `LAN_HOST`, `localhost` and the container names.
 - `users/<name>.p12`: a client certificate per person, for signing in to Keycloak without a password. The person's email is in the certificate, which is how Keycloak finds their account.
-- `users.txt`: the people, their passwords, and each `.p12` file's password. `secrets.env`: the same, plus the Keycloak admin password and the app's client secret.
+- `users.txt`: the people, their passwords, and each `.p12` file's password. `secrets.env`: the same, plus the Keycloak admin password, the app's client secret, and `OMS_JIRA_ENCRYPTION_KEY`, which lets Settings → Jira connect to a Jira server reachable from this machine.
 
 Running it again keeps what exists, so certificates you have imported stay valid. Delete that folder to start over; then reset Keycloak too (below).
 

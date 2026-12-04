@@ -51,6 +51,7 @@ build: web
 # Browser tests: the built binary on localhost:18080 with a fresh database,
 # against the compose Keycloak and Mailpit (make up).
 e2e: build
+	CGO_ENABLED=0 $(GO) build -o bin/fake-jira ./cmd/fake-jira
 	$(COMPOSE) exec -T postgres psql -q -U oms -d oms -c 'DROP DATABASE IF EXISTS oms_e2e WITH (FORCE)' -c 'CREATE DATABASE oms_e2e'
 	OMS_DATABASE_URL='$(E2E_DATABASE_URL)' bin/oh-my-story migrate
 	cd web && E2E_DATABASE_URL='$(E2E_DATABASE_URL)' npx playwright test

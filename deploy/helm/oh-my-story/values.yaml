@@ -18,6 +18,7 @@ replicaCount: 2
 #   database-url        unless cloudnativepg.enabled
 #   oidc-client-secret  when oidc.issuer is set
 #   smtp-password       optional
+#   jira-encryption-key optional; needed to connect Jira
 existingSecret: ""
 
 database:
@@ -66,6 +67,14 @@ oidc:
 caBundle:
   existingSecret: ""
   existingConfigMap: ""
+
+jira:
+  # Encrypts the Jira tokens workspaces connect with (OMS_JIRA_ENCRYPTION_KEY):
+  # 32 random bytes in base64, from `openssl rand -base64 32`. Empty: Jira
+  # can't be connected. Keep it: with a different key, saved tokens can't be
+  # read and must be entered again. With existingSecret, put it there as
+  # jira-encryption-key instead.
+  encryptionKey: ""
 
 attachments:
   # The largest file people can attach, in MB (1 to 1024). Files are stored in

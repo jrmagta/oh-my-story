@@ -9,6 +9,7 @@ import (
 	"log/slog"
 	"net/http"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/jackc/pgx/v5/pgxpool"
@@ -16,6 +17,7 @@ import (
 	"github.com/jrmagta/oh-my-story/api"
 	"github.com/jrmagta/oh-my-story/internal/auth"
 	"github.com/jrmagta/oh-my-story/internal/config"
+	"github.com/jrmagta/oh-my-story/internal/jira"
 	"github.com/jrmagta/oh-my-story/internal/live"
 	"github.com/jrmagta/oh-my-story/internal/mail"
 	"github.com/jrmagta/oh-my-story/internal/role"
@@ -40,12 +42,22 @@ type Server struct {
 	routes []string
 	// transfers holds a slot for each file upload or download in progress.
 	transfers chan struct{}
+	// sealer keeps Jira tokens encrypted; nil without OMS_JIRA_ENCRYPTION_KEY.
+	sealer *jira.Sealer
+	// jiraLimits holds each workspace's *jira.Limiter.
+	jiraLimits sync.Map
 }
 
 // New returns the server's handler. hub must be started. ui serves the web
 // app for every other GET; nil leaves those paths 404 (the API tests run without it).
 func New(cfg config.Config, pool *pgxpool.Pool, sender mail.Sender, oidc *OIDC, hub *live.Hub, ui http.Handler) http.Handler {
 	s := &Server{cfg: cfg, pool: pool, store: store.New(pool), mail: sender, oidc: oidc, hub: hub, transfers: make(chan struct{}, maxTransfers)}
+	if cfg.JiraKey != nil {
+		var err error
+		if s.sealer, err = jira.NewSealer(cfg.JiraKey); err != nil {
+			panic(err) // config.FromEnv has checked the key's length
+		}
+	}
 	mux := http.NewServeMux()
 	s.register(mux, ui)
 	return s.csrf(mux)

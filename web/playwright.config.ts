@@ -20,22 +20,32 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
-  webServer: {
-    command: '../bin/oh-my-story serve',
-    url: `${baseURL}/healthz`,
-    reuseExistingServer: false,
-    stdout: 'pipe',
-    env: {
-      OMS_DATABASE_URL: process.env.E2E_DATABASE_URL ?? 'postgres://oms:oms@localhost:5432/oms_e2e?sslmode=disable',
-      OMS_HTTP_ADDR: `127.0.0.1:${port}`,
-      OMS_BASE_URL: baseURL,
-      OMS_SMTP_ADDR: 'localhost:1025',
-      OMS_MAIL_FROM: 'oh-my-story <no-reply@oh-my-story.local>',
-      OMS_OIDC_ISSUER: 'http://localhost:8180/realms/oms',
-      OMS_OIDC_CLIENT_ID: 'oh-my-story',
-      OMS_OIDC_CLIENT_SECRET: 'dev-only-client-secret',
-      OMS_OIDC_NAME: 'Keycloak',
-      OMS_OIDC_DIRECTORY: 'keycloak',
+  webServer: [
+    {
+      // A fake Jira Data Center for Settings → Jira (internal/jira/jiratest).
+      command: '../bin/fake-jira 127.0.0.1:18090',
+      url: 'http://127.0.0.1:18090/healthz',
+      reuseExistingServer: false,
     },
-  },
+    {
+      command: '../bin/oh-my-story serve',
+      url: `${baseURL}/healthz`,
+      reuseExistingServer: false,
+      stdout: 'pipe',
+      env: {
+        OMS_DATABASE_URL: process.env.E2E_DATABASE_URL ?? 'postgres://oms:oms@localhost:5432/oms_e2e?sslmode=disable',
+        OMS_HTTP_ADDR: `127.0.0.1:${port}`,
+        OMS_BASE_URL: baseURL,
+        OMS_SMTP_ADDR: 'localhost:1025',
+        OMS_MAIL_FROM: 'oh-my-story <no-reply@oh-my-story.local>',
+        OMS_OIDC_ISSUER: 'http://localhost:8180/realms/oms',
+        OMS_OIDC_CLIENT_ID: 'oh-my-story',
+        OMS_OIDC_CLIENT_SECRET: 'dev-only-client-secret',
+        OMS_OIDC_NAME: 'Keycloak',
+        OMS_OIDC_DIRECTORY: 'keycloak',
+        // Test-only key; any 32 bytes in base64 will do.
+        OMS_JIRA_ENCRYPTION_KEY: 'ZTJlLW9ubHktamlyYS1rZXktMzItYnl0ZXMtbG9uZyE=',
+      },
+    },
+  ],
 })

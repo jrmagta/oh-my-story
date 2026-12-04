@@ -42,6 +42,9 @@ oidc-client-secret: {{ required "oidc.clientSecret is required when oidc.issuer 
 {{- if .Values.smtp.password }}
 smtp-password: {{ .Values.smtp.password | b64enc }}
 {{- end }}
+{{- if .Values.jira.encryptionKey }}
+jira-encryption-key: {{ .Values.jira.encryptionKey | b64enc }}
+{{- end }}
 {{- end -}}
 {{- end -}}
 
@@ -87,6 +90,14 @@ smtp-password: {{ .Values.smtp.password | b64enc }}
     secretKeyRef:
       name: {{ include "oms.secretName" . }}
       key: smtp-password
+      optional: true
+{{- end }}
+{{- if or .Values.jira.encryptionKey .Values.existingSecret }}
+- name: OMS_JIRA_ENCRYPTION_KEY
+  valueFrom:
+    secretKeyRef:
+      name: {{ include "oms.secretName" . }}
+      key: jira-encryption-key
       optional: true
 {{- end }}
 {{- with .Values.oidc }}

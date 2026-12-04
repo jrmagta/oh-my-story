@@ -7,6 +7,8 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+
+	"github.com/jrmagta/oh-my-story/internal/jira"
 )
 
 type Config struct {
@@ -24,6 +26,10 @@ type Config struct {
 
 	// AttachmentMaxBytes is the largest file an upload may carry.
 	AttachmentMaxBytes int64
+
+	// JiraKey encrypts Jira tokens at rest (OMS_JIRA_ENCRYPTION_KEY). Nil:
+	// Jira can't be connected.
+	JiraKey []byte
 }
 
 // DefaultAttachmentMaxBytes is 10 MB, Jira Data Center's default.
@@ -89,6 +95,11 @@ func FromEnv(getenv func(string) string) (Config, error) {
 			return Config{}, errors.New("OMS_ATTACHMENT_MAX_MB must be a whole number of megabytes from 1 to 1024")
 		}
 		c.AttachmentMaxBytes = int64(mb) << 20
+	}
+	if v := getenv("OMS_JIRA_ENCRYPTION_KEY"); v != "" {
+		if c.JiraKey, err = jira.ParseKey(v); err != nil {
+			return Config{}, err
+		}
 	}
 	if issuer := getenv("OMS_OIDC_ISSUER"); issuer != "" {
 		o := &OIDC{

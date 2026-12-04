@@ -77,6 +77,7 @@ type harnessOpts struct {
 	oidc     *config.OIDC
 	database string // share another harness's database, like a second app replica
 	maxFile  int64  // attachment size limit; 0 for the default
+	jiraKey  []byte // OMS_JIRA_ENCRYPTION_KEY, decoded; nil for none
 }
 
 func newHarness(t *testing.T, opts harnessOpts) *harness {
@@ -106,7 +107,7 @@ func newHarness(t *testing.T, opts harnessOpts) *harness {
 	if base == "" {
 		base = "http://" + srv.Listener.Addr().String()
 	}
-	cfg := config.Config{BaseURL: base, AttachmentMaxBytes: opts.maxFile}
+	cfg := config.Config{BaseURL: base, AttachmentMaxBytes: opts.maxFile, JiraKey: opts.jiraKey}
 
 	var sso *httpapi.OIDC
 	if opts.oidc != nil {
