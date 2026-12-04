@@ -2,6 +2,22 @@
 
 Releases are tags `vX.Y.Z` on `main`. Each one publishes the image `ghcr.io/jrmagta/oh-my-story:X.Y.Z` (also `:X.Y` and `:latest`) and the chart `oci://ghcr.io/jrmagta/charts/oh-my-story` version `X.Y.Z` (`.github/workflows/release.yml`). The tag sets the chart's version and appVersion, so `Chart.yaml` is not bumped by hand. There are no GitHub Release pages; this file is the record.
 
+## v0.6.0 — 2026-12-04
+
+Jira Data Center: connecting a workspace, the first phase of the sync (M6, `docs/M6.md`).
+
+**Jira connection** (#73, #81)
+- Workspace admins connect the workspace to Jira Data Center in Settings → Jira, with the Jira URL and a service account's personal access token. The URL must be `https://` and can include a context path such as `/jira`.
+- Saving tests the connection. The check shows the Jira version, the account the token belongs to, and the fields and issue types the sync will use: Epic Name, Parent Link and Story Points, and the Initiative and Epic issue types. Anything missing shows as a warning. **Test connection** runs the check again. **Field overrides** pick a different custom field id when the one found is wrong.
+- The token is stored encrypted (AES-256-GCM) and is never shown or returned again. Changing the URL means entering the token again.
+- Requests to Jira are limited to 5 a second for each workspace. When Jira answers 429 or 503, the request waits for Retry-After and tries again.
+- No sync yet: that comes in later phases.
+
+**Deploying**
+- The server only keeps a Jira token when `OMS_JIRA_ENCRYPTION_KEY` is set to 32 random bytes in base64 (`openssl rand -base64 32`). In the chart, set `jira.encryptionKey`, or add `jira-encryption-key` to `existingSecret`. Without the key, Settings → Jira says the server isn't set up for it. If the key changes, the token has to be entered again.
+- If Jira's certificate comes from a private CA, `caBundle.existingSecret` already covers it.
+- API: `GET`/`PUT`/`DELETE /api/workspaces/{slug}/jira` and `POST …/jira/test`, for admins signed in with a session.
+
 ## v0.5.0 — 2026-12-04
 
 Link attachments.
