@@ -5,6 +5,7 @@ import { mapKey, useMap } from '../pages/map'
 import { useSession } from '../session'
 import { errorMessage } from '../ui'
 import { isActive, writeFilter, type Filter } from './filter'
+import { Bookmark } from 'lucide-react'
 
 /** Two filters are the same view when they write the same URL query. */
 const sameFilter = (a: Filter, b: Filter) => writeFilter(new URLSearchParams(), a).toString() === writeFilter(new URLSearchParams(), b).toString()
@@ -95,7 +96,8 @@ export function SavedViews() {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
       }}
     >
-      <button type="button" className="btn btn-sm btn-ol" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <button type="button" className="btn btn-sm btn-ghost" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <Bookmark size={16} strokeWidth={1.75} aria-hidden />
         {current ? `View: ${current.name}` : 'Views'}
       </button>
       {open && (

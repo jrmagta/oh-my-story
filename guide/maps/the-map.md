@@ -34,27 +34,32 @@ details panel.
 
 ## Releases
 
-Each release is a coloured band across the map, with its name, target date,
-step count, total estimate and a progress bar.
+Each release is a lane across the map. Its header shows the name, the target
+date, and how much is done ("13 of 26 points done", or steps when nothing is
+estimated) with a progress bar. The first release with work left is marked
+**Current release**. Steps with no release sit in **Unscheduled**, marked
+**Not planned**.
 
-- **+ Add release**, below the last band, adds one.
+- **Add release**, below the last lane, adds one.
 - Click the date to set or clear the target date.
 - The band's **⋯** menu has **Rename** and **Delete**. Deleting a release moves
   its steps to **Unscheduled**.
-- **▾** folds a band away. **Focus** shows only that release; **Show all**
+- The arrow before the name folds a lane away. **Focus** shows only that release; **Show all**
   brings the rest back.
 
 ## Steps
 
-**+ Step** in a cell adds a step to that activity and release. Type a title
+**Add step** in a cell (it shows when you point at the cell) adds a step to that activity and release. Type a title
 and press ++enter++ to add it and start the next; ++escape++ stops.
 
-A step card shows its title, labels, status, key and estimate. The ringed
-circle is the estimate, coloured by status. Small marks show comments and
-files, and a red mark means it has dependencies (see
-[Steps](steps.md#dependencies)).
+A step card shows its key and estimate along the top, then its title and
+labels, then its status, counts of files and comments, and its assignee. The
+estimate is ringed in the status colour, and filled in once the step is done.
+A count next to the estimate means the step has dependencies; it is red while
+the step is blocked (see [Steps](steps.md#dependencies)).
 
-Click a step to open its panel; see [Steps](steps.md).
+Click a step to open its panel; see [Steps](steps.md). A click on the title
+renames the step instead, if you can edit the map.
 
 ## Moving things
 
@@ -68,9 +73,9 @@ you can check their change.
 
 ## Getting around
 
-The controls in the bottom-right corner zoom the map (**−**, **+**, the
-percentage resets to 100%), **Fit** the whole map on screen, and show or hide
-the **Minimap**. Click or drag on the minimap to move around.
+The controls in the bottom-right corner zoom the map out and in (the
+percentage between them resets to 100%), fit the whole map on screen, and show
+or hide the minimap. Click or drag on the minimap to move around.
 
 - ++ctrl+plus++, ++ctrl+minus++ and ++ctrl+0++ zoom; so does ++ctrl++ with the
   mouse wheel.
@@ -79,7 +84,7 @@ the **Minimap**. Click or drag on the minimap to move around.
   each card shows.
 - **Lines** draws an arrow from each step to the steps it blocks.
 
-These settings, and which bands and activities are folded, are remembered in
+These settings, and which lanes and activities are folded, are remembered in
 your browser for each map. They don't change the map for anyone else.
 
 ## Working together

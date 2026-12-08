@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { useMap } from '../pages/map'
+import { Map as MapIcon, Maximize, ZoomIn, ZoomOut } from 'lucide-react'
 
 /** Zoom levels the controls, Ctrl+scroll and Ctrl+plus/minus step through. */
 export const zoomLevels = [0.5, 0.6, 0.75, 0.9, 1, 1.1, 1.25, 1.5]
@@ -156,25 +157,28 @@ export function MapViewport({ panelOpen, children }: { panelOpen: boolean; child
       <div className={`map-nav ${panelOpen ? 'with-panel' : ''}`}>
         {prefs.minimap && <Minimap scroller={ref} />}
         <div className="map-nav-bar" role="group" aria-label="Zoom and overview">
-          <button type="button" aria-label="Zoom out" disabled={zoom <= minZoom} onClick={() => setZoom(stepZoom(zoom, -1))}>
-            −
+          <button type="button" className="iconbtn iconbtn-sm" aria-label="Zoom out" title="Zoom out" disabled={zoom <= minZoom} onClick={() => setZoom(stepZoom(zoom, -1))}>
+            <ZoomOut size={16} strokeWidth={1.75} aria-hidden />
           </button>
           <button type="button" className="pct" aria-label={`Zoom ${Math.round(zoom * 100)}%, reset to 100%`} title="Reset to 100%" onClick={() => setZoom(1)}>
             {Math.round(zoom * 100)}%
           </button>
-          <button type="button" aria-label="Zoom in" disabled={zoom >= maxZoom} onClick={() => setZoom(stepZoom(zoom, 1))}>
-            +
+          <button type="button" className="iconbtn iconbtn-sm" aria-label="Zoom in" title="Zoom in" disabled={zoom >= maxZoom} onClick={() => setZoom(stepZoom(zoom, 1))}>
+            <ZoomIn size={16} strokeWidth={1.75} aria-hidden />
           </button>
-          <button type="button" title="Zoom to fit the whole map" onClick={fit}>
-            Fit
+          <span className="sep" aria-hidden />
+          <button type="button" className="iconbtn iconbtn-sm" aria-label="Fit" title="Zoom to fit the whole map" onClick={fit}>
+            <Maximize size={16} strokeWidth={1.75} aria-hidden />
           </button>
           <button
             type="button"
+            className="iconbtn iconbtn-sm"
+            aria-label="Minimap"
             aria-pressed={prefs.minimap}
             title="Show an overview of the whole map"
             onClick={() => setPrefs({ ...prefs, minimap: !prefs.minimap })}
           >
-            Minimap
+            <MapIcon size={16} strokeWidth={1.75} aria-hidden />
           </button>
         </div>
       </div>
@@ -232,9 +236,12 @@ function Minimap({ scroller }: { scroller: React.RefObject<HTMLDivElement | null
     el.querySelectorAll<HTMLElement>('.map-obj, .map-act, .band-row, .rm-release, .step-card').forEach((n) => {
       const b = n.getBoundingClientRect()
       const pinned = n.closest('.backbone') ? shift : 0
-      let bg = getComputedStyle(n).backgroundColor
-      if (n.matches('.step-card')) bg = 'var(--oms-ink-muted)'
-      else if (bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') bg = 'var(--color-base-content)'
+      // Cards are white on white, so each is drawn in its colour (backbone) or a grey that reads on the map.
+      const bg = n.matches('.step-card')
+        ? 'var(--oms-ink-faint)'
+        : n.matches('.band-row, .rm-release')
+          ? 'var(--oms-line)'
+          : n.style.getPropertyValue('--node-bg') || 'var(--oms-ink-muted)'
       // A band is pinned to the left of the view and as wide as it; draw it across the whole map.
       const band = n.matches('.band-row') && gridBox
       out.push({ x: toX(band ? gridBox.left : b.left), y: toY(b.top) - pinned, w: band ? gridBox.width : b.width, h: b.height, fill: bg })

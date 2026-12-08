@@ -152,7 +152,7 @@ export function MapDnd({ view, onMove, children }: { view: MapView; onMove: (m: 
       <DragOverlay dropAnimation={null}>
         {dragging &&
           (ghost ? (
-            // A smaller, see-through copy of the card being moved; inert and hidden from assistive tech.
+            // A copy of the card being moved, tilted and lifted; inert and hidden from assistive tech.
             <div
               className="drag-ghost"
               aria-hidden
@@ -163,7 +163,9 @@ export function MapDnd({ view, onMove, children }: { view: MapView; onMove: (m: 
               }}
             />
           ) : (
-            <div className="drag-ghost plain">{dragging.label}</div>
+            <div className="drag-ghost plain">
+              <span>{dragging.label}</span>
+            </div>
           ))}
       </DragOverlay>
     </DndContext>

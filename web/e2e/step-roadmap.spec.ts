@@ -51,7 +51,8 @@ test('the roadmap lays releases across, flags late ones, follows live changes, a
   await call('patch', `${api}/steps/${s1.step.id}`, { statusId: done })
   await call('patch', `${api}/steps/${s2.step.id}`, { statusId: done })
   await expect(roadmap.getByRole('heading', { name: 'Release Past' })).toBeVisible()
-  await expect(roadmap.getByRole('heading', { name: 'Release Past' }).getByRole('img')).toHaveAccessibleName(/^2 of 2 done/)
+  await expect(roadmap.getByRole('heading', { name: 'Release Past' })).toContainText('2 of 2 steps done')
+  await expect(roadmap.getByRole('progressbar', { name: 'Past progress' })).toHaveAttribute('aria-valuenow', '100')
 
   // Moving a step to the earlier release on the roadmap moves it on the map too.
   await roadmap.getByRole('button', { name: /^ROA-3 / }).focus()

@@ -55,8 +55,8 @@ test('files attach to a step, show on its card, open full size, and delete with 
   await expect(list.getByRole('listitem')).toHaveCount(2)
   await expect(list.getByRole('link', { name: 'terms.pdf' })).toBeVisible()
   await expect(list).toContainText(`${pdf.length} B · Olive Owner · just now`)
-  await expect(card.locator('.comment-count', { hasText: '2' })).toHaveAttribute('title', '2 files')
-  await expect(otherCard.locator('.comment-count', { hasText: '2' })).toBeVisible()
+  await expect(card.locator('.count', { hasText: '2' })).toHaveAttribute('title', '2 files')
+  await expect(otherCard.locator('.count', { hasText: '2' })).toBeVisible()
 
   // Dropping a file on the section uploads it too.
   const drop = await page.evaluateHandle(() => {
@@ -87,10 +87,10 @@ test('files attach to a step, show on its card, open full size, and delete with 
   // Deleting offers Undo; both browsers follow.
   await list.getByRole('button', { name: 'Delete terms.pdf' }).click()
   await expect(list.getByRole('link', { name: 'terms.pdf' })).toHaveCount(0)
-  await expect(otherCard.locator('.comment-count', { hasText: '2' })).toBeVisible()
+  await expect(otherCard.locator('.count', { hasText: '2' })).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(list.getByRole('link', { name: 'terms.pdf' })).toBeVisible()
-  await expect(otherCard.locator('.comment-count', { hasText: '3' })).toBeVisible()
+  await expect(otherCard.locator('.count', { hasText: '3' })).toBeVisible()
 
   // The other browser's open panel follows a change made here.
   await otherCard.getByRole('button', { name: `${step.key} Card form`, exact: true }).press('Enter')

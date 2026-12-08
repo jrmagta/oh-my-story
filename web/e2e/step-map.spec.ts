@@ -65,7 +65,7 @@ test('an editor builds a map of an objective, its activities, a release and step
   await page.getByRole('textbox', { name: 'New objective' }).press('Escape')
   await expect(addObjective).toBeVisible()
 
-  await page.getByRole('button', { name: '+ Add release' }).click()
+  await page.getByRole('button', { name: 'Add release' }).click()
   await typeEach(page, 'New release name', ['MVP'])
   await expect(page.getByRole('heading', { name: 'Release MVP' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Release Unscheduled' })).toBeVisible()
@@ -82,7 +82,8 @@ test('an editor builds a map of an objective, its activities, a release and step
 test('the step panel edits the description and status, and they survive a reload', async ({ page }) => {
   await signIn(page)
   await page.goto(mapUrl)
-  await card(page, 'MAP-1 Register with email').click()
+  // The top row (the key): a click on the title renames it.
+  await card(page, 'MAP-1 Register with email').click({ position: { x: 12, y: 10 } })
   await expect(panel(page)).toBeVisible()
 
   await panel(page).getByRole('button', { name: 'Edit' }).click()
@@ -238,7 +239,7 @@ test('reordering with the keyboard: a step in its cell, an activity, a release',
   await keyboardMove(page, 'activity Check inbox', 'ArrowLeft')
   await expect.poll(() => activityOrder(page)).toEqual(['Check inbox', 'Create account'])
 
-  await page.getByRole('button', { name: '+ Add release' }).click()
+  await page.getByRole('button', { name: 'Add release' }).click()
   await typeEach(page, 'New release name', ['Later'])
   await keyboardMove(page, 'Move release Later', 'ArrowUp')
   const bands = () => page.getByRole('heading', { name: /^Release / }).evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')))
@@ -296,7 +297,7 @@ test('a viewer sees the map without edit controls', async ({ page, browser }) =>
   await expect(v.getByRole('button', { name: /^Rename / })).toHaveCount(0)
   await expect(v.getByRole('button', { name: /^Delete / })).toHaveCount(0)
   await expect(v.getByRole('button', { name: /^Move / })).toHaveCount(0)
-  await expect(v.getByRole('button', { name: '+ Add release' })).toHaveCount(0)
+  await expect(v.getByRole('button', { name: 'Add release' })).toHaveCount(0)
 
   await card(v, 'MAP-1 Register with email').click()
   await expect(panel(v)).toContainText('In progress')
@@ -349,7 +350,8 @@ test('two people on one map see each other and each other’s edits live', async
 test('the step history and the map activity say who changed what', async ({ page }) => {
   await signIn(page)
   await page.goto(mapUrl)
-  await card(page, 'MAP-1 Register with email').click()
+  // The top row (the key): a click on the title renames it.
+  await card(page, 'MAP-1 Register with email').click({ position: { x: 12, y: 10 } })
   const step = panel(page)
   await step.getByLabel('Status').selectOption({ label: 'Blocked' })
   await expect(card(page, 'MAP-1 Register with email')).toContainText('Blocked')
