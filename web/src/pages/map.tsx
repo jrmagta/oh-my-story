@@ -629,7 +629,7 @@ export function MapGrid() {
       {bb.objectives.map((o) => (
         <div
           key={o.node.id}
-          className={`map-obj up ${o.node.colour ? 'coloured' : ''} ${canEdit ? 'editable' : ''}`}
+          className={`map-obj ${o.node.colour ? 'coloured' : ''} ${canEdit ? 'editable' : ''}`}
           // The full title (and description) on hover, for when the title is scrolled under the row labels.
           title={o.node.description ? `${o.node.title}\n\n${o.node.description}` : o.node.title}
           // As wide as its activities (and the field for a new one while adding).

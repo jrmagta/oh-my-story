@@ -14,7 +14,7 @@ M5 is attachments (`docs/M5.md`): files on steps, objectives, activities and com
 
 Since M5:
 - Step cards take their own colour (default: their activity's), set like objective and activity colours. An activity without a colour of its own shows its objective's (`nodeColour` in `web/src/map/layout.ts`).
-- Activity titles show as typed; objective titles stay uppercase. A backbone card's ⋯ menu sits over its corner rather than taking room from the title, and an "+ Add activity" placeholder sits under "+ Add objective".
+- Objective and activity titles show as typed (objectives were uppercase until #87). A backbone card's ⋯ menu sits over its corner rather than taking room from the title, and an "+ Add activity" placeholder sits under "+ Add objective".
 - Dependencies show as a small mark on the card that toggles that step's lines, instead of a "Blocked by" label.
 - Labels have no colour (grey chips).
 - The UI is softer: rounded buttons and fields, 1px borders, and sentence-case outline buttons. The design rule in `docs/PLAN.md` was changed to match.
