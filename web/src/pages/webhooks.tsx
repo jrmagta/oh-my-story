@@ -44,7 +44,7 @@ export function Webhooks({ ws }: { ws: Membership }) {
       <h2 id="webhooks" className="up text-xl">
         Webhooks
       </h2>
-      <p className="text-muted mt-1 mb-4 text-sm font-medium">
+      <p className="text-ink-muted mt-1 mb-4 text-sm font-medium">
         Send this workspace's changes to another system as they happen: a signed JSON <code>POST</code> per change, retried for
         about a day if it fails. Check the <code>X-OMS-Signature</code> header (<code>sha256=</code> HMAC of the body) with the
         webhook's secret.
@@ -92,12 +92,12 @@ export function Webhooks({ ws }: { ws: Membership }) {
           <button type="button" className="btn btn-sm btn-ol" onClick={() => void navigator.clipboard?.writeText(made.secret)}>
             Copy
           </button>
-          <p className="text-muted col-span-2 text-[13px] font-medium">
+          <p className="text-ink-muted col-span-2 text-[13px] font-medium">
             The secret for {made.url}. Copy it now: it is shown only once.
           </p>
         </div>
       )}
-      {hooks.data?.length === 0 && <p className="text-muted mt-4 text-sm font-medium">No webhooks yet.</p>}
+      {hooks.data?.length === 0 && <p className="text-ink-muted mt-4 text-sm font-medium">No webhooks yet.</p>}
       <ul className="mt-4 flex flex-col gap-3" aria-label="Webhooks">
         {hooks.data?.map((w) => <WebhookRow key={w.id} ws={ws} hook={w} />)}
       </ul>
@@ -110,7 +110,7 @@ function EventPicker({ value, onChange }: { value: string[]; onChange: (v: strin
     <div className="hook-events">
       {groups.map(([name, types]) => (
         <div key={name} role="group" aria-label={name}>
-          <span className="text-muted text-xs font-extrabold uppercase">{name}</span>
+          <span className="text-ink-muted text-xs font-extrabold uppercase">{name}</span>
           {types.map((t) => (
             <label key={t} className="flex items-center gap-2 text-[13px] font-semibold">
               <input
@@ -174,7 +174,7 @@ function WebhookRow({ ws, hook }: { ws: Membership; hook: Webhook }) {
           Active
         </label>
       </div>
-      <p className="text-muted text-[12px] font-medium">
+      <p className="text-ink-muted text-[12px] font-medium">
         {hook.events.includes('*') ? 'Everything' : hook.events.join(', ')} · added {ago(hook.createdAt)}
       </p>
       <div className="mt-2 flex gap-2">
@@ -200,7 +200,7 @@ function WebhookRow({ ws, hook }: { ws: Membership; hook: Webhook }) {
           <tbody>
             {deliveries.data?.length === 0 && (
               <tr>
-                <td colSpan={5} className="text-muted">
+                <td colSpan={5} className="text-ink-muted">
                   Nothing sent yet.
                 </td>
               </tr>
@@ -220,7 +220,7 @@ function WebhookRow({ ws, hook }: { ws: Membership; hook: Webhook }) {
                 <td title={d.createdAt}>
                   {ago(d.createdAt)}
                   {d.status === 'pending' && d.nextAttemptAt && d.attempts > 0 && (
-                    <span className="text-muted block text-[11px]">next {new Date(d.nextAttemptAt).toLocaleTimeString()}</span>
+                    <span className="text-ink-muted block text-[11px]">next {new Date(d.nextAttemptAt).toLocaleTimeString()}</span>
                   )}
                 </td>
               </tr>

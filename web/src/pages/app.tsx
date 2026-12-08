@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router'
 import { api, ApiError, type Membership } from '../api'
 import { refreshSession, useMe, useSession } from '../session'
-import { Avatar, ErrorAlert, Field, HelpLink, Loading, Logo, Stripe, ThemeToggle } from '../ui'
+import { Avatar, ErrorAlert, Field, HelpLink, Loading, Logo, ThemeToggle } from '../ui'
 import { ProjectKeyField } from './project-key'
 import { SearchPalette } from './search'
 
@@ -39,9 +39,9 @@ function UserMenu() {
       <button type="button" tabIndex={0} className="flex items-center gap-3" aria-label={`Account: ${user.displayName}`}>
         <Avatar id={user.id} name={user.displayName} size={34} />
       </button>
-      <div tabIndex={0} className="dropdown-content bg-base-100 text-base-content border-card-line z-10 mt-3 w-64 border-2 p-4">
+      <div tabIndex={0} className="dropdown-content bg-base-100 text-base-content border-line z-10 mt-3 w-64 border-2 p-4">
         <p className="font-extrabold">{user.displayName}</p>
-        <p className="text-muted mb-4 text-sm font-medium break-all">{user.email}</p>
+        <p className="text-ink-muted mb-4 text-sm font-medium break-all">{user.email}</p>
         <button type="button" className="btn btn-sm btn-ol w-full" onClick={signOut}>
           Sign out
         </button>
@@ -61,7 +61,7 @@ export function AppShell() {
         <Logo />
         {current && (
           <nav className="flex items-center gap-7" aria-label="Workspace">
-            <Link to="/" className="navlink text-[#A1A1AA]">
+            <Link to="/" className="navlink text-ink-muted">
               {current.name}
             </Link>
             <NavLink to={`/w/${current.slug}/maps`} className="navlink">
@@ -90,7 +90,6 @@ export function AppShell() {
         <ThemeToggle />
         <UserMenu />
       </header>
-      <Stripe />
       <Outlet />
     </>
   )
@@ -132,7 +131,7 @@ export function WorkspacesPage() {
             Your workspaces
           </h2>
           {workspaces.length === 0 ? (
-            <p className="text-muted font-medium">
+            <p className="text-ink-muted font-medium">
               You're not in any workspace yet. Create one, or ask an admin to invite you to theirs.
             </p>
           ) : (
@@ -156,7 +155,7 @@ function WorkspaceRow({ w }: { w: Membership }) {
         <Link to={`/w/${w.slug}/maps`} className="up block truncate text-2xl hover:underline">
           {w.name}
         </Link>
-        <span className="text-muted text-sm font-medium">/{w.slug}</span>
+        <span className="text-ink-muted text-sm font-medium">/{w.slug}</span>
       </div>
       <span className="label-up">{w.role}</span>
       <Link to={`/w/${w.slug}/maps`} className="btn btn-sm btn-ol" aria-label={`Open ${w.name}`}>
@@ -187,7 +186,7 @@ function CreateWorkspace() {
     },
   })
   return (
-    <section aria-labelledby="ws-create" className="bg-base-200 border-line self-start border p-6">
+    <section aria-labelledby="ws-create" className="bg-surface border-line self-start border p-6">
       <h2 id="ws-create" className="up mb-5 text-xl">
         New workspace
       </h2>
@@ -243,7 +242,7 @@ export function WorkspaceRoute() {
         <PageBand kicker="Workspace" title={notFound ? 'Not found' : 'Error'} />
         <main className="mx-auto max-w-5xl px-7 py-10">
           {notFound ? (
-            <p className="text-muted mb-6 font-medium">This workspace doesn't exist, or you're not a member.</p>
+            <p className="text-ink-muted mb-6 font-medium">This workspace doesn't exist, or you're not a member.</p>
           ) : (
             <ErrorAlert error={ws.error} />
           )}

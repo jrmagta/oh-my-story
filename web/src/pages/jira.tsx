@@ -68,7 +68,7 @@ export function Jira({ ws }: { ws: Membership }) {
       <h2 id="jira" className="up text-xl">
         Jira
       </h2>
-      <p className="text-muted mt-1 mb-4 text-sm font-medium">
+      <p className="text-ink-muted mt-1 mb-4 text-sm font-medium">
         Connect this workspace to Jira Data Center, so maps can sync activities to Initiatives and steps to Epics. Use a personal access
         token of a service account that can create issues in the projects you'll sync with.
       </p>
@@ -113,7 +113,7 @@ export function Jira({ ws }: { ws: Membership }) {
               </label>
               <details className="jira-overrides">
                 <summary className="label-up cursor-pointer">Field overrides</summary>
-                <p className="text-muted my-2 text-[13px] font-medium">
+                <p className="text-ink-muted my-2 text-[13px] font-medium">
                   The fields are found by type when the connection is tested. Enter a custom field id, such as{' '}
                   <code>customfield_10102</code>, only to use a different one.
                 </p>
@@ -147,7 +147,7 @@ export function Jira({ ws }: { ws: Membership }) {
             {conn && (
               <div className="jira-status mt-5" role="region" aria-label="Jira connection status">
                 {conn.lastCheck ? <CheckResult check={conn.lastCheck} /> : <p className="text-sm font-medium">Not tested yet.</p>}
-                <p className="text-muted mt-2 text-[12px] font-medium">
+                <p className="text-ink-muted mt-2 text-[12px] font-medium">
                   {conn.lastCheck && <>Tested {ago(conn.lastCheck.checkedAt)} · </>}
                   Saved {conn.updatedByName ? `by ${conn.updatedByName} ` : ''}
                   {ago(conn.updatedAt)}
@@ -217,10 +217,10 @@ function FieldRow({ label, field }: { label: string; field: JiraFieldRef | null 
           <>
             <code>{field.id}</code>
             {field.name && field.name !== label && ` "${field.name}"`}
-            {field.overridden && <span className="text-muted"> · override</span>}
+            {field.overridden && <span className="text-ink-muted"> · override</span>}
           </>
         ) : (
-          <span className="text-muted">not found</span>
+          <span className="text-ink-muted">not found</span>
         )}
       </dd>
     </>

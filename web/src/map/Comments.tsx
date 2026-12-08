@@ -30,8 +30,8 @@ export function Comments({ owner }: { owner: FileOwner }) {
 
   return (
     <section className="comments" aria-label="Comments">
-      {comments.isPending && <p className="text-muted px-5 py-4 font-medium">Loading…</p>}
-      {comments.isSuccess && threads.length === 0 && <p className="text-muted px-5 py-4 font-medium">No comments yet.</p>}
+      {comments.isPending && <p className="text-ink-muted px-5 py-4 font-medium">Loading…</p>}
+      {comments.isSuccess && threads.length === 0 && <p className="text-ink-muted px-5 py-4 font-medium">No comments yet.</p>}
       <ol className="threads">
         {threads.map((t) => (
           <li key={t.id} className={`thread ${t.resolved ? 'resolved' : ''}`} aria-label={`Thread by ${t.authorName}`}>
@@ -73,7 +73,7 @@ function CommentView({ c, me, members }: { c: Comment; me: string; members: Memb
     <article className="comment" aria-label={`Comment by ${c.authorName}`}>
       <header>
         <strong>{c.authorName || 'A former member'}</strong>
-        <span className="text-muted">
+        <span className="text-ink-muted">
           {ago(c.createdAt)}
           {c.edited && ' · edited'}
         </span>
@@ -253,7 +253,7 @@ function Composer(props: {
         <ul className="mention-list" role="listbox" aria-label="Mention someone">
           {matches.map((m, i) => (
             <li key={m.userId} role="option" aria-selected={i === pick} onMouseDown={(e) => e.preventDefault()} onClick={() => choose(m)}>
-              <strong>{m.displayName}</strong> <span className="text-muted">{m.email}</span>
+              <strong>{m.displayName}</strong> <span className="text-ink-muted">{m.email}</span>
             </li>
           ))}
         </ul>

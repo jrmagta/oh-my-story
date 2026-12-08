@@ -261,7 +261,7 @@ export function Description({
             <Markdown>{text}</Markdown>
           </div>
         ) : (
-          <p className="text-muted font-medium">No description.</p>
+          <p className="text-ink-muted font-medium">No description.</p>
         )}
       </section>
     )

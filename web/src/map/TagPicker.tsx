@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { palette } from './colours'
+import { neutralSwatch, palette } from './colours'
 
 /** Something a picker offers: a label, or a persona with its colour. */
 export interface Tag {
@@ -12,7 +12,7 @@ export interface Tag {
 export function colourFor(name: string): string {
   let h = 0
   for (const ch of name.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0
-  return palette[h % palette.length]?.hex ?? '#8A8A93'
+  return palette[h % palette.length]?.hex ?? neutralSwatch
 }
 
 interface ChooserProps {
@@ -77,7 +77,7 @@ export function TagChooser(props: ChooserProps) {
           Create “{q}”
         </button>
       )}
-      {!q && props.tags.length === 0 && <p className="text-muted text-sm font-medium">No {props.noun}s yet. Type a name to create one.</p>}
+      {!q && props.tags.length === 0 && <p className="text-ink-muted text-sm font-medium">No {props.noun}s yet. Type a name to create one.</p>}
     </div>
   )
 }

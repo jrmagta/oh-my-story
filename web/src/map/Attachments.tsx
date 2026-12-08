@@ -162,7 +162,7 @@ export function AttachmentSection({ owner }: { owner: FileOwner }) {
         </ul>
       )}
       {files.isSuccess && links.isSuccess && total === 0 && uploads.length === 0 && !addingLink && (
-        <p className="text-muted font-medium">{canEdit ? 'Drop files here, or use Add files.' : 'No files or links.'}</p>
+        <p className="text-ink-muted font-medium">{canEdit ? 'Drop files here, or use Add files.' : 'No files or links.'}</p>
       )}
     </section>
   )

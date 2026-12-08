@@ -29,10 +29,20 @@ The app is paper-white and ink, with one warm colour, marigold, kept for the mai
 
 | # | Phase | Input state | Proof |
 |---|---|---|---|
-| 1 | **Foundations.** Tokens, `oms-light`/`oms-dark` themes, Figtree and JetBrains Mono, the theme-name migration, logo and favicon, the swatch palette and `textOn()`. Layout unchanged | main | e2e unchanged and green; screenshots of the map, a settings page and sign-in in both themes; a stored `blink-dark` opens dark |
+| 1 ✅ | **Foundations.** Tokens, `oms-light`/`oms-dark` themes, Figtree and JetBrains Mono, the theme-name migration, logo and favicon, the swatch palette and `textOn()`. Layout unchanged | main | e2e unchanged and green; screenshots of the map, a settings page and sign-in in both themes; a stored `blink-dark` opens dark |
 | 2 | **Chrome.** Top bar (logo, breadcrumb, Map / Roadmap / History tabs, search, help, theme, avatar) replacing the black nav and stripe; buttons (outline, primary, quiet, danger); fields; menus and pickers; toasts; settings, members, labels, personas, workflows, webhooks, Jira and API token pages as one 720px column; sign-in, invite and reset; avatars | 1 | e2e green; screenshots of every changed screen in both themes; keyboard focus ring visible on each control; menus close with Escape and return focus |
 | 3 | **Map.** Backbone cards, step cards (key pill, estimate pill, status chip, footer counts), release lanes and headers, dependency lines, selection and drag states, placeholders, zoom controls and minimap, the "13 of 26 points done" total | 2 | e2e green; map screenshots in both themes with coloured and plain cards, a selected card, a drag in progress and dependency lines shown |
 | 4 | **Panels.** Details panel for steps and nodes (header, property list, sections), comments, attachments, history; roadmap | 3 | e2e green; panel and roadmap screenshots in both themes |
 | 5 | **Guide and docs.** `make guide-shots`, guide wording checked against new labels, `PLAN.md`'s Design section rewritten to summarise the tokens and link the design system | 4 | `make guide` builds; `/help/` shows the new screenshots offline |
 
 Each phase checks, before its PR: no raw hex outside `colours.ts` and the token block; text 4.5:1 on its ground in both themes, control borders and focus rings 3:1.
+
+Phase 1 notes:
+- `web/src/app.css` holds every token as `--oms-<name>` (copied from the design system's `tokens.json`), with the light values also on `:root`. Tailwind sees the colours as `bg-surface`, `text-ink-muted`, `border-line`, `bg-status-done-soft` and so on, and the shadows as `shadow-card`, `shadow-lift` and `shadow-pop`. daisyUI's slots point at the same variables, so `oms-light` and `oms-dark` are defined once.
+- The old names are gone rather than aliased: `--oms-muted`, `--oms-cell`, `--oms-card` and the rest were renamed at each use, and amber was sorted by meaning: the brand where it marked an action or selection, `status-progress` where it meant in progress, `focus` for focus outlines, and `brand-strong` where it was text.
+- With no saved choice and no system preference, the app now opens light (it opened dark). A saved `blink-light` or `blink-dark` becomes `oms-light` or `oms-dark` on the next visit.
+- The nav keeps its layout but sits on `surface` with a hairline, since the new logo's ink tiles need a light or dark ground that follows the theme; the tricolour stripe is gone. Phase 2 rebuilds the bar.
+- Pages sit on `canvas` (daisyUI's root colour is set to it too), so the "new map", "new label" and similar boxes moved from `base-200` to `surface` to stand out from it.
+- Body text is 14px at weight 400 (it was 15px at 600).
+- `textOn()` picks ink (`#17181C`) or white by the better contrast, so some mid-tones now take ink where they took white (the old blue `#3B82C4`, the new green and teal).
+- Workflow status colours are left as they are: the seeded ones are stored data, and the map colours status by category.

@@ -30,7 +30,7 @@ export function WorkflowsPage() {
       <PageBand kicker={`${ws.name} › Workflows`} title="Workflows" />
       <main className="mx-auto grid max-w-5xl gap-12 px-7 py-10 lg:grid-cols-[1fr_340px]">
         <section aria-label="Workflows">
-          <p className="text-muted mb-8 font-medium">
+          <p className="text-ink-muted mb-8 font-medium">
             Each map uses one workflow, chosen when the map is created. A status's category decides how it counts: to do,
             in progress, blocked or done.
             {!canEdit && ' Admins can change workflows.'}
@@ -182,7 +182,7 @@ function StatusRow(props: {
       )}
       {deleting && (
         <form
-          className="bg-base-200 border-line flex w-full items-end gap-3 border p-3"
+          className="bg-surface border-line flex w-full items-end gap-3 border p-3"
           aria-label={`Delete ${st.name}`}
           onSubmit={(e) => {
             e.preventDefault()
@@ -255,7 +255,7 @@ function CreateWorkflow({ ws }: { ws: Membership }) {
     },
   })
   return (
-    <section aria-labelledby="wf-create" className="bg-base-200 border-line self-start border p-6">
+    <section aria-labelledby="wf-create" className="bg-surface border-line self-start border p-6">
       <h2 id="wf-create" className="up mb-5 text-xl">
         New workflow
       </h2>

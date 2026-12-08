@@ -29,7 +29,7 @@ export function LabelsPage() {
           <h2 id="labels-h" className="label-up mb-3">
             Labels
           </h2>
-          <p className="text-muted mb-6 font-medium">
+          <p className="text-ink-muted mb-6 font-medium">
             Labels are shared by every map in this workspace.
             {!canManage && ' Admins can rename and delete them.'}
           </p>
@@ -39,7 +39,7 @@ export function LabelsPage() {
           ) : labels.isError ? (
             <ErrorAlert error={labels.error} />
           ) : labels.data.length === 0 ? (
-            <p className="text-muted font-medium">No labels yet.</p>
+            <p className="text-ink-muted font-medium">No labels yet.</p>
           ) : (
             <ul className="rows" aria-label="Labels">
               {labels.data.map((l) => (
@@ -83,7 +83,7 @@ function LabelRow(props: { ws: Membership; label: Label; canManage: boolean; bus
 function CreateLabel({ ws, write }: { ws: Membership; write: (w: () => Promise<unknown>) => Promise<unknown> }) {
   const [name, setName] = useState('')
   return (
-    <section aria-labelledby="label-create" className="bg-base-200 border-line self-start border p-6">
+    <section aria-labelledby="label-create" className="bg-surface border-line self-start border p-6">
       <h2 id="label-create" className="up mb-5 text-xl">
         New label
       </h2>

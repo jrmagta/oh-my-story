@@ -26,7 +26,7 @@ export function SsoButton({ next }: { next: string }) {
   if (!oidc?.enabled) return null
   return (
     <>
-      <div className="divider text-muted text-xs font-extrabold uppercase">or</div>
+      <div className="divider text-ink-muted text-xs font-extrabold uppercase">or</div>
       {/* A full navigation, not a fetch: the identity provider's pages take over. */}
       <a className="btn btn-ol w-full" href={ssoHref(next)}>
         Sign in with {oidc.name}
@@ -82,7 +82,7 @@ export function LoginPage() {
         </Link>
       </p>
       <SsoButton next={next} />
-      <p className="text-muted mt-8 text-sm font-medium">New here? Accounts are by invitation: ask a workspace admin to invite you.</p>
+      <p className="text-ink-muted mt-8 text-sm font-medium">New here? Accounts are by invitation: ask a workspace admin to invite you.</p>
     </AuthShell>
   )
 }
@@ -108,7 +108,7 @@ export function SetupPage() {
   const set = (k: keyof typeof form) => (e: { target: { value: string } }) => setForm({ ...form, [k]: e.target.value })
   return (
     <AuthShell kicker="First run" title="Create the owner account">
-      <p className="text-muted mb-6 font-medium">
+      <p className="text-ink-muted mb-6 font-medium">
         This instance has no users yet. The account you create here can create workspaces and invite everyone else.
       </p>
       <ErrorAlert error={bootstrap.error} />

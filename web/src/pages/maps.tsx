@@ -25,7 +25,7 @@ export function MapsPage() {
           ) : maps.isError ? (
             <ErrorAlert error={maps.error} />
           ) : maps.data.length === 0 ? (
-            <p className="text-muted font-medium">
+            <p className="text-ink-muted font-medium">
               No maps yet.{canEdit ? ' Create the first one.' : ' An editor can create the first one.'}
             </p>
           ) : (
@@ -55,7 +55,7 @@ function MapRow({ ws, m, canEdit }: { ws: Membership; m: StoryMap; canEdit: bool
         <Link to={to} className="up block truncate text-2xl hover:underline">
           {m.name}
         </Link>
-        {m.description && <span className="text-muted block truncate text-sm font-medium">{m.description}</span>}
+        {m.description && <span className="text-ink-muted block truncate text-sm font-medium">{m.description}</span>}
       </div>
       {canEdit && (
         <ConfirmButton
@@ -87,7 +87,7 @@ function CreateMap({ ws }: { ws: Membership }) {
     },
   })
   return (
-    <section aria-labelledby="map-create" className="bg-base-200 border-line self-start border p-6">
+    <section aria-labelledby="map-create" className="bg-surface border-line self-start border p-6">
       <h2 id="map-create" className="up mb-5 text-xl">
         New map
       </h2>

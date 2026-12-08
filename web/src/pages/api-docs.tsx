@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
-import { Logo, Stripe, ThemeToggle } from '../ui'
+import { Logo, ThemeToggle } from '../ui'
 
 /**
  * The API's description (/api/openapi.yaml) in Swagger UI. Served by the app
@@ -51,7 +51,6 @@ export function ApiDocsPage() {
         <div className="flex-1" />
         <ThemeToggle />
       </header>
-      <Stripe />
       <main className="api-docs" aria-label="API documentation">
         <p className="api-docs-note">
           Every request below goes to this server. Signed in, "Try it out" acts as you; a script uses an API token instead

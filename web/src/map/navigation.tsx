@@ -233,7 +233,7 @@ function Minimap({ scroller }: { scroller: React.RefObject<HTMLDivElement | null
       const b = n.getBoundingClientRect()
       const pinned = n.closest('.backbone') ? shift : 0
       let bg = getComputedStyle(n).backgroundColor
-      if (n.matches('.step-card')) bg = 'var(--oms-muted)'
+      if (n.matches('.step-card')) bg = 'var(--oms-ink-muted)'
       else if (bg === 'rgba(0, 0, 0, 0)' || bg === 'transparent') bg = 'var(--color-base-content)'
       // A band is pinned to the left of the view and as wide as it; draw it across the whole map.
       const band = n.matches('.band-row') && gridBox

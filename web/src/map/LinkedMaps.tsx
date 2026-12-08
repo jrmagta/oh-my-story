@@ -73,7 +73,7 @@ function PlaceOnMap({ step, exclude, onClose }: { step: Step; exclude: string[];
   return (
     <div className="dep-finder flex flex-col gap-2" role="group" aria-label={`Add ${step.key} to a map`}>
       {maps.data && choices.length === 0 ? (
-        <p className="text-muted text-sm font-medium">It is on every map that uses this workflow already.</p>
+        <p className="text-ink-muted text-sm font-medium">It is on every map that uses this workflow already.</p>
       ) : (
         <select
           className="select select-sm w-full font-bold"
@@ -95,7 +95,7 @@ function PlaceOnMap({ step, exclude, onClose }: { step: Step; exclude: string[];
       )}
       {target.data &&
         (activities.length === 0 ? (
-          <p className="text-muted text-sm font-medium">That map has no activities yet.</p>
+          <p className="text-ink-muted text-sm font-medium">That map has no activities yet.</p>
         ) : (
           <>
             <select
