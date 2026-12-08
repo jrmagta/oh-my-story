@@ -32,15 +32,15 @@ export function HistoryList(props: {
   return (
     <div>
       {rows.length === 0 ? (
-        <p className="text-ink-muted px-5 py-4 font-medium">Nothing yet.</p>
+        <p className="panel-empty">Nothing yet.</p>
       ) : (
         <ol aria-label={props.label}>
           {rows.map(({ e, text }) => (
-            <li key={e.id} className="border-line border-b px-5 py-3">
-              <p className="font-medium">
-                <b className="font-extrabold">{e.actorName || 'Someone'}</b> {text}
+            <li key={e.id} className="history-item">
+              <p>
+                <b className="font-semibold">{e.actorName || 'Someone'}</b> {text}
               </p>
-              <p className="text-ink-muted mt-0.5 flex gap-3 text-[12px] font-semibold">
+              <p className="history-meta">
                 <time dateTime={e.at} title={new Date(e.at).toLocaleString()}>
                   {ago(e.at)}
                 </time>
@@ -55,7 +55,7 @@ export function HistoryList(props: {
         </ol>
       )}
       {pages.hasNextPage && (
-        <div className="p-5">
+        <div className="panel-section">
           <button type="button" className="btn btn-sm btn-ol w-full" disabled={pages.isFetchingNextPage} onClick={() => pages.fetchNextPage()}>
             Show older
           </button>

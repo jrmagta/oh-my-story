@@ -10,6 +10,7 @@ import { ErrorAlert, Loading, Logo, ThemeToggle } from '../ui'
 import { deriveMap, mapKey, MapCanvas, MapHeader, MapProvider, ModeSwitch, useDepLines, useMap, useMapSearch, type MapCtx } from './map'
 import { MapViewport } from '../map/navigation'
 import { NodePanel, StepPanel } from './step-panel'
+import { X } from 'lucide-react'
 
 const expiries: [number | null, string][] = [
   [7, '7 days'],
@@ -52,8 +53,8 @@ export function ShareDialog({ close }: { close: () => void }) {
       >
         <div className="flex items-center gap-3">
           <h2 className="box-title flex-1">Share read-only</h2>
-          <button type="button" className="icon-btn" aria-label="Close" onClick={close}>
-            <span>✕</span>
+          <button type="button" className="iconbtn iconbtn-sm" aria-label="Close" onClick={close}>
+            <X size={16} strokeWidth={1.75} aria-hidden />
           </button>
         </div>
         <p className="text-ink-muted text-sm font-medium">

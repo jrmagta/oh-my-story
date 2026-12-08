@@ -7,6 +7,8 @@ import { HistoryList } from '../map/HistoryList'
 import { Comments } from '../map/Comments'
 import { amount, formatEstimate } from '../map/estimates'
 import { LabelChips, mapKey, StatusLabel, useMap } from './map'
+import { StatusChip } from '../map/StepBits'
+import { X } from 'lucide-react'
 import { TagPicker } from '../map/TagPicker'
 import { DependencySection } from '../map/Dependencies'
 import { LinkedMaps } from '../map/LinkedMaps'
@@ -27,22 +29,24 @@ export function StepPanel({ stepId }: { stepId: string }) {
   const activity = view.nodes.find((n) => n.id === placement?.activityId)
   const release = view.releases.find((r) => r.id === placement?.releaseId)
   const assignee = members.data?.find((m) => m.userId === step.assigneeId)
+  // Its own colour, else its activity's, as on its card.
+  const colour = step.colour ?? (activity ? nodeColour(view, activity) : null)
   // Delete takes a step off every map it is on, so the confirmation says how many.
   const onMaps = 1 + view.elsewhere.filter((e) => e.stepId === step.id).length
   const patch = (b: Parameters<typeof api.patchStep>[3]) => run(() => api.patchStep(ws.slug, view.map.id, step.id, b))
 
   return (
-    <aside className="step-panel" aria-label={`Step ${step.key}`}>
-      <div className={`hd ${status?.category ?? 'todo'}`}>
-        <div className="flex items-center gap-2">
-          <span className="pill">{step.key}</span>
-          <span className="pill">{status?.name ?? 'No status'}</span>
+    <aside className={`step-panel ${colour ? 'coloured' : ''}`} aria-label={`Step ${step.key}`} style={nodeStyle(colour)}>
+      <div className="panel-top">
+        <div className="panel-head">
+          <span className="step-key">{step.key}</span>
+          <StatusChip category={status?.category ?? 'todo'} name={status?.name ?? 'No status'} />
           <span className="flex-1" />
-          <button type="button" className="icon-btn" aria-label="Close step" onClick={() => openStep(null)}>
-            <span>✕</span>
+          <button type="button" className="iconbtn iconbtn-sm" aria-label="Close step" onClick={() => openStep(null)}>
+            <X size={16} strokeWidth={1.75} aria-hidden />
           </button>
         </div>
-        <h2 aria-label={step.title}>
+        <h2 className="panel-title" aria-label={step.title}>
           <InlineText value={step.title} label="step" editable={canEdit} onSave={(title) => patch({ title })} />
         </h2>
       </div>
@@ -69,7 +73,7 @@ export function StepPanel({ stepId }: { stepId: string }) {
               <dd>
                 {canEdit ? (
                   <select
-                    className="select select-sm w-44"
+                    className="select select-sm w-full"
                     aria-label="Status"
                     value={step.statusId}
                     onChange={(e) => patch({ statusId: e.target.value })}
@@ -91,7 +95,7 @@ export function StepPanel({ stepId }: { stepId: string }) {
               <dd>
                 {canEdit ? (
                   <select
-                    className="select select-sm w-44"
+                    className="select select-sm w-full"
                     aria-label="Assignee"
                     value={step.assigneeId ?? ''}
                     onChange={(e) => patch({ assigneeId: e.target.value || null })}
@@ -154,7 +158,7 @@ export function StepPanel({ stepId }: { stepId: string }) {
             </div>
             <div className="row">
               <dt>Placed in</dt>
-              <dd className="text-right">
+              <dd>
                 {release?.name ?? 'Unscheduled'} · {activity?.title}
               </dd>
             </div>
@@ -164,7 +168,7 @@ export function StepPanel({ stepId }: { stepId: string }) {
           <DependencySection key={`deps:${step.id}`} stepId={step.id} stepKey={step.key} />
           <LinkedMaps key={`maps:${step.id}`} step={step} />
           {canEdit && (
-            <div className="p-5">
+            <div className="panel-section">
               <ConfirmButton
                 label="Delete step"
                 confirm={onMaps > 1 ? `Delete from all ${onMaps} maps` : 'Confirm delete'}
@@ -209,10 +213,10 @@ function EstimateInput({ value, unit, onSave }: { value: number | null; unit: st
     if (v !== value && !Number.isNaN(v)) onSave(v)
   }
   return (
-    <span className="flex items-center justify-end gap-2 font-bold">
+    <span className="flex items-center gap-2">
       <input
         type="number"
-        className="input input-sm estimate-input w-16 text-right font-bold"
+        className="input input-sm estimate-input w-20 font-mono"
         aria-label={`Estimate (${unit})`}
         min={0}
         max={9999.99}
@@ -247,8 +251,8 @@ export function Description({
   const [preview, setPreview] = useState(false)
   if (draft === null) {
     return (
-      <section className="border-line border-b px-5 py-4" aria-label="Description">
-        <div className="mb-2 flex items-center">
+      <section className="panel-section" aria-label="Description">
+        <div className="section-head">
           <h3 className="label-up flex-1">Description</h3>
           {editable && (
             <button type="button" className="btn btn-xs btn-ol" onClick={() => setDraft(text)}>
@@ -261,7 +265,7 @@ export function Description({
             <Markdown>{text}</Markdown>
           </div>
         ) : (
-          <p className="text-ink-muted font-medium">No description.</p>
+          <p className="text-ink-muted">No description.</p>
         )}
       </section>
     )
@@ -271,8 +275,8 @@ export function Description({
     setPreview(false)
   }
   return (
-    <section className="border-line border-b px-5 py-4" aria-label="Description">
-      <div className="mb-2 flex items-center gap-2">
+    <section className="panel-section" aria-label="Description">
+      <div className="section-head">
         <h3 className="label-up flex-1">Description</h3>
         <button type="button" className="btn btn-xs btn-ol" aria-pressed={preview} onClick={() => setPreview((p) => !p)}>
           {preview ? 'Write' : 'Preview'}
@@ -301,20 +305,21 @@ export function NodePanel({ nodeId }: { nodeId: string }) {
   if (!node) return null
   const level = node.level === 'objective' ? 'Objective' : 'Activity'
   const parent = view.nodes.find((n) => n.id === node.parentId)
+  const colour = nodeColour(view, node)
   const patch = (b: Parameters<typeof api.patchNode>[3]) => run(() => api.patchNode(ws.slug, view.map.id, node.id, b))
   const owner = { kind: 'node', id: node.id } as const
   return (
-    <aside className="step-panel" aria-label={`${level} ${node.title}`}>
-      <div className={`hd node-hd ${nodeColour(view, node) ? 'coloured' : ''}`} style={nodeStyle(nodeColour(view, node))}>
-        <div className="flex items-center gap-2">
-          <span className="pill">{level}</span>
-          {parent && <span className="pill">{parent.title}</span>}
+    <aside className={`step-panel ${colour ? 'coloured' : ''}`} aria-label={`${level} ${node.title}`} style={nodeStyle(colour)}>
+      <div className="panel-top">
+        <div className="panel-head">
+          <span className="label-up">{level}</span>
+          {parent && <span className="panel-parent">in {parent.title}</span>}
           <span className="flex-1" />
-          <button type="button" className="icon-btn" aria-label={`Close ${level.toLowerCase()}`} onClick={() => openNode(null)}>
-            <span>✕</span>
+          <button type="button" className="iconbtn iconbtn-sm" aria-label={`Close ${level.toLowerCase()}`} onClick={() => openNode(null)}>
+            <X size={16} strokeWidth={1.75} aria-hidden />
           </button>
         </div>
-        <h2 aria-label={node.title}>
+        <h2 className="panel-title" aria-label={node.title}>
           <InlineText value={node.title} label={level.toLowerCase()} editable={canEdit} onSave={(title) => patch({ title })} />
         </h2>
       </div>

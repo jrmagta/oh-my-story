@@ -7,6 +7,7 @@ import { useSession } from '../session'
 import { ago } from './history'
 import { FileList } from './Attachments'
 import { FileErrors, useInlineFiles } from './MarkdownEditor'
+import { Avatar } from '../ui'
 
 /**
  * A step's or node's comments: threads (a first comment and its replies), oldest
@@ -30,8 +31,8 @@ export function Comments({ owner }: { owner: FileOwner }) {
 
   return (
     <section className="comments" aria-label="Comments">
-      {comments.isPending && <p className="text-ink-muted px-5 py-4 font-medium">Loading…</p>}
-      {comments.isSuccess && threads.length === 0 && <p className="text-ink-muted px-5 py-4 font-medium">No comments yet.</p>}
+      {comments.isPending && <p className="panel-empty">Loading…</p>}
+      {comments.isSuccess && threads.length === 0 && <p className="panel-empty">No comments yet.</p>}
       <ol className="threads">
         {threads.map((t) => (
           <li key={t.id} className={`thread ${t.resolved ? 'resolved' : ''}`} aria-label={`Thread by ${t.authorName}`}>
@@ -71,57 +72,60 @@ function CommentView({ c, me, members }: { c: Comment; me: string; members: Memb
   if (c.deleted) return <p className="comment deleted">Comment deleted</p>
   return (
     <article className="comment" aria-label={`Comment by ${c.authorName}`}>
-      <header>
-        <strong>{c.authorName || 'A former member'}</strong>
-        <span className="text-ink-muted">
-          {ago(c.createdAt)}
-          {c.edited && ' · edited'}
-        </span>
-        {c.resolved && <span className="pill resolved-pill">Resolved</span>}
-      </header>
-      {editing ? (
-        <Composer
-          owner={c.nodeId ? { kind: 'node', id: c.nodeId } : { kind: 'step', id: c.stepId ?? '' }}
-          members={members}
-          label="Edit comment"
-          action="Save"
-          initial={c.bodyMd}
-          initialFiles={c.attachments}
-          onCancel={() => setEditing(false)}
-          onPost={async (bodyMd, mentionIds, attachmentIds) => {
-            const ok = await run(() => api.patchComment(ws.slug, view.map.id, c.id, { bodyMd, mentionIds, attachmentIds }))
-            if (ok) setEditing(false)
-            return ok
-          }}
-        />
-      ) : (
-        <>
-          <div className="markdown">
-            <Markdown>{c.bodyMd}</Markdown>
-          </div>
-          {/* Files shown in the text are not listed again. */}
-          <FileList files={c.attachments.filter((a) => !c.bodyMd.includes(`attachment:${a.id}`))} label={`Files of the comment by ${c.authorName}`} />
-        </>
-      )}
-      {!editing && (
-        <footer>
-          {canResolve && (
-            <button type="button" onClick={() => run(() => api.patchComment(ws.slug, view.map.id, c.id, { resolved: !c.resolved }))}>
-              {c.resolved ? 'Reopen' : 'Resolve'}
-            </button>
-          )}
-          {mine && (
-            <button type="button" onClick={() => setEditing(true)}>
-              Edit
-            </button>
-          )}
-          {(mine || atLeast(ws.role, 'admin')) && (
-            <button type="button" className="danger" onClick={() => run(() => api.deleteComment(ws.slug, view.map.id, c.id))}>
-              Delete
-            </button>
-          )}
-        </footer>
-      )}
+      <Avatar id={c.authorId ?? c.id} name={c.authorName || '?'} size={c.parentId ? 24 : 32} />
+      <div className="comment-body">
+        <header>
+          <strong>{c.authorName || 'A former member'}</strong>
+          <span className="text-ink-muted">
+            {ago(c.createdAt)}
+            {c.edited && ' · edited'}
+          </span>
+          {c.resolved && <span className="status-chip done resolved-pill">Resolved</span>}
+        </header>
+        {editing ? (
+          <Composer
+            owner={c.nodeId ? { kind: 'node', id: c.nodeId } : { kind: 'step', id: c.stepId ?? '' }}
+            members={members}
+            label="Edit comment"
+            action="Save"
+            initial={c.bodyMd}
+            initialFiles={c.attachments}
+            onCancel={() => setEditing(false)}
+            onPost={async (bodyMd, mentionIds, attachmentIds) => {
+              const ok = await run(() => api.patchComment(ws.slug, view.map.id, c.id, { bodyMd, mentionIds, attachmentIds }))
+              if (ok) setEditing(false)
+              return ok
+            }}
+          />
+        ) : (
+          <>
+            <div className="markdown">
+              <Markdown>{c.bodyMd}</Markdown>
+            </div>
+            {/* Files shown in the text are not listed again. */}
+            <FileList files={c.attachments.filter((a) => !c.bodyMd.includes(`attachment:${a.id}`))} label={`Files of the comment by ${c.authorName}`} />
+          </>
+        )}
+        {!editing && (
+          <footer>
+            {canResolve && (
+              <button type="button" onClick={() => run(() => api.patchComment(ws.slug, view.map.id, c.id, { resolved: !c.resolved }))}>
+                {c.resolved ? 'Reopen' : 'Resolve'}
+              </button>
+            )}
+            {mine && (
+              <button type="button" onClick={() => setEditing(true)}>
+                Edit
+              </button>
+            )}
+            {(mine || atLeast(ws.role, 'admin')) && (
+              <button type="button" className="danger" onClick={() => run(() => api.deleteComment(ws.slug, view.map.id, c.id))}>
+                Delete
+              </button>
+            )}
+          </footer>
+        )}
+      </div>
     </article>
   )
 }

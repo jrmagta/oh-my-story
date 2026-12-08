@@ -10,8 +10,8 @@ the step, so you can send someone a link straight to it.
 
 ## Details
 
-- **Status** comes from the map's [workflow](../admin/workflows.md). The
-  header turns red while a step is blocked.
+- **Status** comes from the map's [workflow](../admin/workflows.md). It also
+  shows at the top of the panel, next to the step's key.
 - **Assignee** is any member of the workspace.
 - **Estimate** is a number in the workspace's unit, such as points or days.
   Estimates add up on activities, objectives and releases, and in the map
@@ -22,9 +22,10 @@ the step, so you can send someone a link straight to it.
   drop images straight into it; see [Comments, files and links](comments-and-files.md).
 - **Attachments** lists the step's files.
 
-Editors change the step's title by clicking it in the panel header, and its
+Editors change the step's title by clicking it at the top of the panel, and its
 colour from the **⋯** menu on its card. A step takes its activity's colour
-unless it has its own.
+unless it has its own; the colour runs along the top of the card and of the
+panel.
 
 **Delete step** is at the bottom of the panel. Deleting shows **Undo** for a
 few seconds.

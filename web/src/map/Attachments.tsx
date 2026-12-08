@@ -69,7 +69,7 @@ export function AttachmentSection({ owner }: { owner: FileOwner }) {
   const total = list.length + linkList.length
   return (
     <section
-      className={`border-line border-b px-5 py-4 attachments ${over ? 'drop-over' : ''}`}
+      className={`panel-section attachments ${over ? 'drop-over' : ''}`}
       aria-label="Attachments"
       onDragOver={(e) => {
         if (!hasFiles(e)) return
@@ -86,7 +86,7 @@ export function AttachmentSection({ owner }: { owner: FileOwner }) {
         add(e.dataTransfer.files)
       }}
     >
-      <div className="mb-2 flex items-center">
+      <div className="section-head">
         <h3 className="label-up flex-1">Attachments{total > 0 && ` (${total})`}</h3>
         {canEdit && (
           <>
