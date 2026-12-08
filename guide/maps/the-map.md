@@ -87,7 +87,8 @@ your browser for each map. They don't change the map for anyone else.
 Changes appear for everyone with the map open, as they happen. The avatars in
 the header show who else is looking at the map.
 
-The map's **⋯** menu has **Activity**, a feed of recent changes to the map.
+**History**, after **Map** and **Roadmap** in the top bar, opens a feed of
+recent changes to the map beside it; click it again to close the feed.
 Each step, objective and activity also has its own **History** tab.
 
 ![The map in the dark theme](../images/map-dark.png)

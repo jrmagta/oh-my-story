@@ -46,7 +46,7 @@ test('a read-only link shows the map to someone without an account, until it is 
   const anon = await ctx.newPage()
   await anon.goto(new URL(url).pathname)
   await expect(anon.getByRole('heading', { name: 'Launch plan' })).toBeVisible()
-  await expect(anon.getByText('Share › Read-only link')).toBeVisible()
+  await expect(anon.locator('header .crumbs')).toHaveText('Share›Launch planRead-only')
   await anon.getByRole('button', { name: 'SHA-1 Write the blog post', exact: true }).click()
   const panel = anon.getByRole('complementary', { name: 'Step SHA-1' })
   await expect(panel.locator('strong')).toHaveText('Friday')

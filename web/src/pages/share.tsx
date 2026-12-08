@@ -7,7 +7,7 @@ import { FilterBar } from '../map/FilterBar'
 import { useViewPrefs } from '../map/viewPrefs'
 import { ago } from '../map/history'
 import { ErrorAlert, Loading, Logo, ThemeToggle } from '../ui'
-import { deriveMap, mapKey, MapCanvas, MapHeader, MapProvider, useDepLines, useMap, useMapSearch, type MapCtx } from './map'
+import { deriveMap, mapKey, MapCanvas, MapHeader, MapProvider, ModeSwitch, useDepLines, useMap, useMapSearch, type MapCtx } from './map'
 import { MapViewport } from '../map/navigation'
 import { NodePanel, StepPanel } from './step-panel'
 
@@ -51,7 +51,7 @@ export function ShareDialog({ close }: { close: () => void }) {
         }}
       >
         <div className="flex items-center gap-3">
-          <h2 className="up flex-1 text-xl">Share read-only</h2>
+          <h2 className="box-title flex-1">Share read-only</h2>
           <button type="button" className="icon-btn" aria-label="Close" onClick={close}>
             <span>✕</span>
           </button>
@@ -63,7 +63,7 @@ export function ShareDialog({ close }: { close: () => void }) {
         <ErrorAlert error={create.error ?? revoke.error} />
         <div className="flex items-end gap-3">
           <label className="flex-1">
-            <span className="label-up mb-1 block">Link expires</span>
+            <span className="field-label">Link expires</span>
             <select className="select select-sm w-full" value={String(days)} onChange={(e) => setDays(e.target.value === 'null' ? null : Number(e.target.value))}>
               {expiries.map(([d, name]) => (
                 <option key={name} value={String(d)}>
@@ -164,8 +164,21 @@ export function SharedMapPage() {
   const panelOpen = stepOpen || nodeOpen
   return (
     <>
-      <header className="topnav">
+      <header className="topbar">
         <Logo />
+        {ctx && (
+          <div className="crumbs">
+            <span>{ctx.ws.name}</span>
+            <span className="sep">›</span>
+            <span aria-current="page">{ctx.view.map.name}</span>
+            <span className="label-up ml-2">Read-only</span>
+          </div>
+        )}
+        {ctx && (
+          <MapProvider value={ctx}>
+            <ModeSwitch />
+          </MapProvider>
+        )}
         <div className="flex-1" />
         <ThemeToggle />
       </header>
@@ -175,7 +188,7 @@ export function SharedMapPage() {
         <main className="mx-auto max-w-xl px-7 py-16">
           {shared.error instanceof ApiError && shared.error.status === 404 ? (
             <>
-              <h1 className="up mb-3 text-3xl">Link not available</h1>
+              <h1 className="mb-3 text-2xl font-bold">Link not available</h1>
               <p className="text-ink-muted font-medium">This link was revoked or has expired. Ask whoever sent it for a new one.</p>
             </>
           ) : (

@@ -15,15 +15,18 @@ If you forget a password, use **Forgot your password?** on the sign-in page.
 ## Workspaces
 
 A workspace holds a team's maps, members, workflows, personas and labels. You
-can belong to several. The workspace name in the top bar goes back to the list
-of your workspaces.
+can belong to several. The logo in the top bar goes back to the list of your
+workspaces.
 
 ![The workspace list](../images/workspaces.png)
 
-The top bar has the workspace's pages: **Maps**, **Members**, **Workflows**,
-**Personas**, **Labels** and **Settings**. On the right are **Search** (see
-[Filter, views and search](finding.md#search)), the light and dark theme toggle,
-and your avatar, whose menu has **Sign out**.
+The top bar has the workspace's name, then its pages: **Maps**, **Members**,
+**Workflows**, **Personas**, **Labels** and **Settings**. On a map it shows the
+map's name after the workspace's instead, and the map's views (see
+[The map](the-map.md)); the workspace's name takes you back to its pages. On the
+right are **Search** (see [Filter, views and search](finding.md#search)), help
+(**?**), the light and dark theme toggle, and your avatar, whose menu has
+**Sign out**.
 
 ## Maps
 

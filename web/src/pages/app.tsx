@@ -1,9 +1,12 @@
-import { useCallback, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
+import { LogOut } from 'lucide-react'
+import { createPortal } from 'react-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router'
 import { api, ApiError, type Membership } from '../api'
 import { refreshSession, useMe, useSession } from '../session'
 import { Avatar, ErrorAlert, Field, HelpLink, Loading, Logo, ThemeToggle } from '../ui'
+import { menuKeys } from '../map/CardMenu'
 import { ProjectKeyField } from './project-key'
 import { SearchPalette } from './search'
 
@@ -28,6 +31,8 @@ function UserMenu() {
   const { user } = useSession()
   const qc = useQueryClient()
   const navigate = useNavigate()
+  const [open, setOpen] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
   const signOut = async () => {
     await api.logout()
     qc.clear()
@@ -35,78 +40,116 @@ function UserMenu() {
     navigate('/login', { replace: true })
   }
   return (
-    <div className="dropdown dropdown-end">
-      <button type="button" tabIndex={0} className="flex items-center gap-3" aria-label={`Account: ${user.displayName}`}>
-        <Avatar id={user.id} name={user.displayName} size={34} />
+    <div
+      className="relative"
+      onKeyDown={(e) => open && menuKeys(e, () => setOpen(false), button.current)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
+      }}
+    >
+      <button
+        ref={button}
+        type="button"
+        className="iconbtn"
+        aria-label={`Account: ${user.displayName}`}
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+      >
+        <Avatar id={user.id} name={user.displayName} size={28} />
       </button>
-      <div tabIndex={0} className="dropdown-content bg-base-100 text-base-content border-line z-10 mt-3 w-64 border-2 p-4">
-        <p className="font-extrabold">{user.displayName}</p>
-        <p className="text-ink-muted mb-4 text-sm font-medium break-all">{user.email}</p>
-        <button type="button" className="btn btn-sm btn-ol w-full" onClick={signOut}>
-          Sign out
-        </button>
-      </div>
+      {open && (
+        <div className="menu-pop w-64">
+          <div className="px-2.5 pt-1.5 pb-2">
+            <p className="font-semibold">{user.displayName}</p>
+            <p className="text-ink-muted text-[13px] break-all">{user.email}</p>
+          </div>
+          <div className="menu-sep" />
+          <button type="button" className="menu-item" onClick={signOut}>
+            <LogOut size={16} strokeWidth={1.75} aria-hidden className="text-ink-muted" />
+            Sign out
+          </button>
+        </div>
+      )}
     </div>
   )
 }
 
-/** Nav, stripe and page for signed-in screens. Inside a workspace the nav shows its sections. */
+interface Slots {
+  crumb: HTMLElement | null
+  tabs: HTMLElement | null
+}
+const TopBarSlots = createContext<Slots>({ crumb: null, tabs: null })
+
+/** Puts its children in the top bar: at the end of the breadcrumb, or where the tabs go. */
+export function InTopBar({ where, children }: { where: keyof Slots; children: ReactNode }) {
+  const slot = useContext(TopBarSlots)[where]
+  return slot ? createPortal(children, slot) : null
+}
+
+const sections = [
+  ['maps', 'Maps'],
+  ['members', 'Members'],
+  ['workflows', 'Workflows'],
+  ['personas', 'Personas'],
+  ['labels', 'Labels'],
+  ['settings', 'Settings'],
+] as const
+
+/**
+ * The top bar and page for signed-in screens. Inside a workspace the bar shows its name and
+ * sections; on a map, the map fills the slot after the name with its own name and views.
+ */
 export function AppShell() {
-  const { slug } = useParams()
+  const { slug, mapId } = useParams()
   const { workspaces } = useSession()
   const current = slug ? workspaces.find((w) => w.slug === slug) : undefined
+  const [crumb, setCrumb] = useState<HTMLElement | null>(null)
+  const [tabs, setTabs] = useState<HTMLElement | null>(null)
+  const slots = useMemo(() => ({ crumb, tabs }), [crumb, tabs])
   return (
-    <>
-      <header className="topnav">
+    <TopBarSlots.Provider value={slots}>
+      <header className="topbar">
         <Logo />
         {current && (
-          <nav className="flex items-center gap-7" aria-label="Workspace">
-            <Link to="/" className="navlink text-ink-muted">
-              {current.name}
-            </Link>
-            <NavLink to={`/w/${current.slug}/maps`} className="navlink">
-              Maps
-            </NavLink>
-            <NavLink to={`/w/${current.slug}/members`} className="navlink">
-              Members
-            </NavLink>
-            <NavLink to={`/w/${current.slug}/workflows`} className="navlink">
-              Workflows
-            </NavLink>
-            <NavLink to={`/w/${current.slug}/personas`} className="navlink">
-              Personas
-            </NavLink>
-            <NavLink to={`/w/${current.slug}/labels`} className="navlink">
-              Labels
-            </NavLink>
-            <NavLink to={`/w/${current.slug}/settings`} className="navlink">
-              Settings
-            </NavLink>
+          <div className="crumbs">
+            {mapId ? (
+              <Link to={`/w/${current.slug}/maps`}>{current.name}</Link>
+            ) : (
+              <span aria-current="page">{current.name}</span>
+            )}
+            <span ref={setCrumb} className="contents" />
+          </div>
+        )}
+        {current && !mapId && (
+          <nav className="tabs" aria-label="Workspace">
+            {sections.map(([path, label]) => (
+              <NavLink key={path} to={`/w/${current.slug}/${path}`} className="tab">
+                {label}
+              </NavLink>
+            ))}
           </nav>
         )}
+        <span ref={setTabs} className="contents" />
         <div className="flex-1" />
         {current && <SearchPalette slug={current.slug} />}
-        <HelpLink />
-        <ThemeToggle />
-        <UserMenu />
+        <div className="flex items-center gap-1">
+          <HelpLink />
+          <ThemeToggle />
+          <UserMenu />
+        </div>
       </header>
       <Outlet />
-    </>
+    </TopBarSlots.Provider>
   )
 }
 
-/** A page's title band. wide matches pages whose content uses the wider max-w-7xl column. */
-export function PageBand({ kicker, title, wide, children }: { kicker: string; title: string; wide?: boolean; children?: ReactNode }) {
+/** A page's title on the canvas, with the page's actions or facts to its right. */
+export function PageHead({ title, children }: { title: string; children?: ReactNode }) {
   return (
-    <section className="band">
-      <div className={`mx-auto flex ${wide ? 'max-w-7xl' : 'max-w-5xl'} items-end gap-6 px-7`}>
-        <div className="flex-1">
-          <p className="label-up">{kicker}</p>
-          <h1 className="mt-1">{title}</h1>
-        </div>
-        {children}
-      </div>
-    </section>
+    <div className="page-head">
+      <h1 className="flex-1">{title}</h1>
+      {children}
+    </div>
   )
 }
 
@@ -121,13 +164,13 @@ function slugify(name: string): string {
 }
 
 export function WorkspacesPage() {
-  const { user, workspaces } = useSession()
+  const { workspaces } = useSession()
   return (
     <>
-      <PageBand kicker={`Signed in as ${user.displayName}`} title="Workspaces" />
-      <main className="mx-auto grid max-w-5xl gap-12 px-7 py-10 lg:grid-cols-[1fr_340px]">
-        <section aria-labelledby="ws-list">
-          <h2 id="ws-list" className="label-up mb-3">
+      <main className="page">
+        <PageHead title="Workspaces" />
+        <section className="box" aria-labelledby="ws-list">
+          <h2 id="ws-list" className="box-title mb-4">
             Your workspaces
           </h2>
           {workspaces.length === 0 ? (
@@ -152,7 +195,7 @@ function WorkspaceRow({ w }: { w: Membership }) {
   return (
     <li>
       <div className="min-w-0 flex-1">
-        <Link to={`/w/${w.slug}/maps`} className="up block truncate text-2xl hover:underline">
+        <Link to={`/w/${w.slug}/maps`} className="block truncate text-[15px] font-semibold hover:underline">
           {w.name}
         </Link>
         <span className="text-ink-muted text-sm font-medium">/{w.slug}</span>
@@ -186,8 +229,8 @@ function CreateWorkspace() {
     },
   })
   return (
-    <section aria-labelledby="ws-create" className="bg-surface border-line self-start border p-6">
-      <h2 id="ws-create" className="up mb-5 text-xl">
+    <section aria-labelledby="ws-create" className="box self-start">
+      <h2 id="ws-create" className="box-title mb-5">
         New workspace
       </h2>
       <ErrorAlert error={create.error} />
@@ -239,8 +282,8 @@ export function WorkspaceRoute() {
     const notFound = ws.error instanceof ApiError && ws.error.status === 404
     return (
       <>
-        <PageBand kicker="Workspace" title={notFound ? 'Not found' : 'Error'} />
-        <main className="mx-auto max-w-5xl px-7 py-10">
+        <main className="page">
+          <PageHead title={notFound ? 'Not found' : 'Error'} />
           {notFound ? (
             <p className="text-ink-muted mb-6 font-medium">This workspace doesn't exist, or you're not a member.</p>
           ) : (

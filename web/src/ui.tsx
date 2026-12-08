@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { CircleHelp, Moon, Sun, X } from 'lucide-react'
 import { ApiError } from './api'
+import { neutralSwatch, palette, textOn } from './map/colours'
 
 type Theme = 'oms-dark' | 'oms-light'
 
@@ -11,11 +13,8 @@ function currentTheme(): Theme {
 /** Opens the user guide, which the server embeds at /help/, in a new tab. */
 export function HelpLink() {
   return (
-    <a className="theme-toggle" href="/help/" target="_blank" rel="noreferrer" aria-label="Help" title="Help">
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden>
-        <circle cx="12" cy="12" r="9" />
-        <path d="M9.6 9.3a2.5 2.5 0 0 1 4.8 1c0 1.7-2.4 2.2-2.4 3.7M12 17.2v.1" />
-      </svg>
+    <a className="iconbtn" href="/help/" target="_blank" rel="noreferrer" aria-label="Help" title="Help">
+      <CircleHelp size={18} strokeWidth={1.75} aria-hidden />
     </a>
   )
 }
@@ -24,11 +23,12 @@ export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>(currentTheme)
   const next: Theme = theme === 'oms-dark' ? 'oms-light' : 'oms-dark'
   const label = next === 'oms-light' ? 'Light' : 'Dark'
+  const Icon = next === 'oms-dark' ? Moon : Sun
   return (
     // A moon offers the dark theme, a sun the light one; the words are the tooltip.
     <button
       type="button"
-      className="theme-toggle"
+      className="iconbtn"
       aria-label={`Switch to ${label.toLowerCase()} theme`}
       title={`Switch to ${label.toLowerCase()} theme`}
       onClick={() => {
@@ -41,30 +41,21 @@ export function ThemeToggle() {
         setTheme(next)
       }}
     >
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden>
-        {next === 'oms-dark' ? (
-          <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
-        ) : (
-          <>
-            <circle cx="12" cy="12" r="4.2" />
-            <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6" />
-          </>
-        )}
-      </svg>
+      <Icon size={18} strokeWidth={1.75} aria-hidden />
     </button>
   )
 }
 
 /** The mark (a backbone bar over a staircase of cards, three, two, one) and the wordmark. */
-export function Logo() {
+export function Logo({ size = 18 }: { size?: number }) {
   const tiles = [3, 2, 1].flatMap((n, col) =>
     Array.from({ length: n }, (_, row) => (
       <rect key={`${col}-${row}`} className="logo-tile" x={2 + col * 10} y={12 + row * 7} width={8} height={5} rx={1.5} />
     )),
   )
   return (
-    <Link to="/" className="logo" aria-label="Oh My Story home">
-      <svg width={22} height={22} viewBox="0 0 32 32" aria-hidden>
+    <Link to="/" className="logo" aria-label="Oh My Story home" style={{ fontSize: size }}>
+      <svg width={Math.round(size * 1.22)} height={Math.round(size * 1.22)} viewBox="0 0 32 32" aria-hidden>
         <rect className="logo-bar" x={2} y={2} width={28} height={8} rx={2.5} />
         {tiles}
       </svg>
@@ -73,20 +64,20 @@ export function Logo() {
   )
 }
 
-const avatarColours = ['amber', 'green', 'red'] as const
-
 function initials(name: string): string {
   const parts = name.replace(/@.*/, '').split(/[\s._-]+/).filter(Boolean)
   return ((parts[0]?.[0] ?? '?') + (parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '')).toUpperCase()
 }
 
-export function Avatar({ id, name, size = 30 }: { id: string; name: string; size?: number }) {
+/** Initials on a swatch picked from the person's id, so they keep their colour everywhere. */
+export function Avatar({ id, name, size = 28 }: { id: string; name: string; size?: number }) {
   let h = 0
   for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  const bg = palette[h % palette.length]?.hex ?? neutralSwatch
   return (
     <span
-      className={`ring-disc ${avatarColours[h % avatarColours.length]}`}
-      style={{ width: size, height: size, fontSize: Math.round(size * 0.37) }}
+      className="avatar"
+      style={{ width: size, height: size, fontSize: Math.round(size * 0.4), background: bg, color: textOn(bg) }}
       aria-hidden
     >
       {initials(name)}
@@ -94,30 +85,29 @@ export function Avatar({ id, name, size = 30 }: { id: string; name: string; size
   )
 }
 
-/** Logo-only chrome for the sign-in, setup and invite screens. */
+/** Sign-in, setup and invite: the lockup over one box on the canvas. */
 export function AuthShell({ kicker, title, children }: { kicker: string; title: string; children: ReactNode }) {
   return (
-    <>
-      <header className="topnav">
-        <Logo />
-        <div className="flex-1" />
+    <main className="auth">
+      <div className="auth-top">
+        <Logo size={32} />
         <ThemeToggle />
-      </header>
-      <main className="mx-auto w-full max-w-[440px] px-4 py-14">
+      </div>
+      <div className="auth-box">
         <p className="label-up">{kicker}</p>
-        <h1 className="up mt-1 mb-8 text-[40px] leading-none tracking-tight">{title}</h1>
+        <h1 className="auth-title">{title}</h1>
         {children}
-      </main>
-    </>
+      </div>
+    </main>
   )
 }
 
 export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
   return (
     <label className="mb-4 block">
-      <span className="label-up mb-1.5 block">{label}</span>
+      <span className="field-label">{label}</span>
       {children}
-      {hint && <span className="text-ink-muted mt-1 block text-[13px] font-medium">{hint}</span>}
+      {hint && <span className="field-hint">{hint}</span>}
     </label>
   )
 }
@@ -130,7 +120,7 @@ export function errorMessage(e: unknown): string {
 export function ErrorAlert({ error }: { error: unknown }) {
   if (!error) return null
   return (
-    <div role="alert" className="bg-status-blocked-soft text-status-blocked mb-5 rounded-[var(--oms-radius-md)] px-4 py-3 font-semibold">
+    <div role="alert" className="bg-status-blocked-soft text-status-blocked border-status-blocked/40 mb-5 rounded-[var(--oms-radius-md)] border px-4 py-3 font-medium">
       {typeof error === 'string' ? error : errorMessage(error)}
     </div>
   )
@@ -138,7 +128,7 @@ export function ErrorAlert({ error }: { error: unknown }) {
 
 export function Notice({ children }: { children: ReactNode }) {
   return (
-    <div role="status" className="bg-status-done-soft text-status-done mb-5 rounded-[var(--oms-radius-md)] px-4 py-3 font-semibold">
+    <div role="status" className="bg-status-done-soft text-status-done border-status-done/40 mb-5 rounded-[var(--oms-radius-md)] border px-4 py-3 font-medium">
       {children}
     </div>
   )
@@ -266,7 +256,7 @@ export interface ToastMessage {
   action?: { label: string; run: () => void }
 }
 
-/** Bottom-left notices that disappear after a few seconds. */
+/** Notices at the bottom centre. Others go after a few seconds; errors stay until dismissed. */
 export function Toasts({ items, dismiss }: { items: ToastMessage[]; dismiss: (id: number) => void }) {
   return (
     <div className="toasts" aria-live="polite">
@@ -279,7 +269,8 @@ export function Toasts({ items, dismiss }: { items: ToastMessage[]; dismiss: (id
 
 function Toast({ t, dismiss }: { t: ToastMessage; dismiss: (id: number) => void }) {
   useEffect(() => {
-    const timer = setTimeout(() => dismiss(t.id), t.tone === 'error' ? 8000 : 6000)
+    if (t.tone === 'error') return
+    const timer = setTimeout(() => dismiss(t.id), 6000)
     return () => clearTimeout(timer)
   }, [t, dismiss])
   return (
@@ -288,7 +279,7 @@ function Toast({ t, dismiss }: { t: ToastMessage; dismiss: (id: number) => void 
       {t.action && (
         <button
           type="button"
-          className="btn btn-xs btn-ol"
+          className="toast-action"
           onClick={() => {
             t.action?.run()
             dismiss(t.id)
@@ -297,6 +288,9 @@ function Toast({ t, dismiss }: { t: ToastMessage; dismiss: (id: number) => void 
           {t.action.label}
         </button>
       )}
+      <button type="button" className="toast-x" aria-label="Dismiss" onClick={() => dismiss(t.id)}>
+        <X size={16} strokeWidth={1.75} aria-hidden />
+      </button>
     </div>
   )
 }

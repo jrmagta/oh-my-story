@@ -29,7 +29,8 @@ copied link opens the map with the same filter.
 
 ## Search
 
-**Search**, in the top bar, or ++ctrl+k++ (++cmd+k++ on a Mac), searches the
+**Search**, in the top bar, or ++"/"++ (outside a text field), or ++ctrl+k++
+(++cmd+k++ on a Mac), searches the
 steps of every map in the workspace. Type a key such as `SHOP-9`, or words from
 a step's title or description. Use the arrow keys and ++enter++, or click, to
 open a step on its map.

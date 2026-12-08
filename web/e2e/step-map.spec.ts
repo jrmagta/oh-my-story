@@ -367,10 +367,9 @@ test('the step history and the map activity say who changed what', async ({ page
   await expect(history).toContainText('Olive Owner added MAP-1 “Register with email”')
   await expect(history).toContainText('just now')
 
-  await page.getByRole('button', { name: 'Actions for map Onboarding' }).click()
-  await page.getByRole('button', { name: 'Activity', exact: true }).click()
+  await page.getByRole('group', { name: 'View' }).getByRole('button', { name: 'History' }).click()
   await expect(step).toHaveCount(0)
-  const feed = page.getByRole('list', { name: 'Map activity' })
+  const feed = page.getByRole('list', { name: 'Map history' })
   await expect(feed.getByRole('listitem').first()).toContainText('Olive Owner renamed MAP-1')
   await expect(feed).toContainText('Olive Owner set MAP-1 to Blocked')
 

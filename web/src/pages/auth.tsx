@@ -26,7 +26,7 @@ export function SsoButton({ next }: { next: string }) {
   if (!oidc?.enabled) return null
   return (
     <>
-      <div className="divider text-ink-muted text-xs font-extrabold uppercase">or</div>
+      <div className="divider text-ink-muted text-xs font-semibold uppercase tracking-wider">or</div>
       {/* A full navigation, not a fetch: the identity provider's pages take over. */}
       <a className="btn btn-ol w-full" href={ssoHref(next)}>
         Sign in with {oidc.name}

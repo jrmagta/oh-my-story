@@ -64,8 +64,8 @@ export function Jira({ ws }: { ws: Membership }) {
   const needsToken = !conn || conn.baseUrl !== baseUrl.trim().replace(/\/+$/, '')
 
   return (
-    <section className="mt-12" aria-labelledby="jira">
-      <h2 id="jira" className="up text-xl">
+    <section className="box" aria-labelledby="jira">
+      <h2 id="jira" className="box-title">
         Jira
       </h2>
       <p className="text-ink-muted mt-1 mb-4 text-sm font-medium">
@@ -89,7 +89,7 @@ export function Jira({ ws }: { ws: Membership }) {
               }}
             >
               <label>
-                <span className="label-up mb-1 block">Jira URL</span>
+                <span className="field-label">Jira URL</span>
                 <input
                   className="input input-sm w-full"
                   type="url"
@@ -100,7 +100,7 @@ export function Jira({ ws }: { ws: Membership }) {
                 />
               </label>
               <label>
-                <span className="label-up mb-1 block">Personal access token</span>
+                <span className="field-label">Personal access token</span>
                 <input
                   className="input input-sm w-full font-mono"
                   type="password"

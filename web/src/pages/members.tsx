@@ -4,7 +4,7 @@ import { useNavigate, useOutletContext } from 'react-router'
 import { api, atLeast, roles, type Invite, type Member, type Membership, type Role } from '../api'
 import { refreshSession, useSession } from '../session'
 import { Avatar, ConfirmButton, ErrorAlert, Field, Loading, Notice } from '../ui'
-import { PageBand } from './app'
+import { PageHead } from './app'
 
 const invitable: readonly Role[] = roles.filter((r) => r !== 'owner')
 
@@ -16,16 +16,16 @@ export function MembersPage() {
 
   return (
     <>
-      <PageBand kicker={`${ws.name} › Members`} title="Members" wide>
-        {count !== undefined && (
-          <p className="label-up pb-1">
-            {count} {count === 1 ? 'member' : 'members'} · you are {ws.role}
-          </p>
-        )}
-      </PageBand>
-      <main className="mx-auto grid max-w-7xl gap-12 px-7 py-10 lg:grid-cols-[1fr_340px]">
-        <section aria-labelledby="members-h">
-          <h2 id="members-h" className="label-up mb-3">
+      <main className="page">
+        <PageHead title="Members">
+          {count !== undefined && (
+            <p className="text-ink-muted pb-1 text-[13px]">
+              {count} {count === 1 ? 'member' : 'members'} · you are {ws.role}
+            </p>
+          )}
+        </PageHead>
+        <section className="box" aria-labelledby="members-h">
+          <h2 id="members-h" className="box-title mb-4">
             People
           </h2>
           {members.isPending ? (
@@ -35,14 +35,10 @@ export function MembersPage() {
           ) : (
             <MemberList ws={ws} members={members.data} />
           )}
-          {canManage && <OpenInvites ws={ws} />}
         </section>
-        {canManage && (
-          <div className="flex flex-col gap-6 self-start">
-            <AddFromDirectory ws={ws} />
-            <InviteForm ws={ws} />
-          </div>
-        )}
+        {canManage && <OpenInvites ws={ws} />}
+        {canManage && <AddFromDirectory ws={ws} />}
+        {canManage && <InviteForm ws={ws} />}
       </main>
     </>
   )
@@ -109,15 +105,15 @@ function MemberRow({ ws, m, onError }: { ws: Membership; m: Member; onError: (e:
       {/* Accounts made with a password have one name, shown across both name columns. */}
       {m.firstName || m.lastName ? (
         <>
-          <span className="truncate font-extrabold">{m.firstName}</span>
+          <span className="truncate font-semibold">{m.firstName}</span>
           {/* A space between the names, so the row reads "Carol Directory"; the grid ignores it. */}{' '}
-          <span className="truncate font-extrabold">
+          <span className="truncate font-semibold">
             {m.lastName}
             {self && <span className="text-ink-muted font-semibold"> (you)</span>}
           </span>
         </>
       ) : (
-        <span className="col-span-2 truncate font-extrabold">
+        <span className="col-span-2 truncate font-semibold">
           {m.displayName}
           {self && <span className="text-ink-muted font-semibold"> (you)</span>}
         </span>
@@ -127,7 +123,7 @@ function MemberRow({ ws, m, onError }: { ws: Membership; m: Member; onError: (e:
       </span>
       {canTouch ? (
         <select
-          className="select select-sm w-full font-bold capitalize"
+          className="select select-sm w-full capitalize"
           aria-label={`Role for ${m.displayName}`}
           value={m.role}
           disabled={setRole.isPending}
@@ -161,14 +157,16 @@ function OpenInvites({ ws }: { ws: Membership }) {
   const invites = useQuery({ queryKey: ['ws', ws.slug, 'invites'], queryFn: () => api.invites(ws.slug) })
   if (!invites.data?.length) return null
   return (
-    <>
-      <h2 className="label-up mt-12 mb-3">Open invites</h2>
+    <section className="box" aria-labelledby="invites-h">
+      <h2 id="invites-h" className="box-title mb-4">
+        Open invites
+      </h2>
       <ul className="rows" aria-label="Open invites">
         {invites.data.map((inv) => (
           <InviteRow key={inv.id} ws={ws} inv={inv} />
         ))}
       </ul>
-    </>
+    </section>
   )
 }
 
@@ -183,7 +181,7 @@ function InviteRow({ ws, inv }: { ws: Membership; inv: Invite }) {
   return (
     <li>
       <div className="min-w-0 flex-1">
-        <p className="truncate font-extrabold">{inv.email}</p>
+        <p className="truncate font-semibold">{inv.email}</p>
         <p className="text-ink-muted text-sm font-medium">Expires {expiry.format(new Date(inv.expiresAt))}</p>
       </div>
       <span className="label-up w-36 text-right">{inv.role}</span>
@@ -229,8 +227,8 @@ function AddFromDirectory({ ws }: { ws: Membership }) {
   const oidc = providers.data?.oidc
   if (!oidc?.enabled || !oidc.directory) return null
   return (
-    <section aria-labelledby="directory-h" className="bg-surface border-line border p-6">
-      <h2 id="directory-h" className="up mb-2 text-xl">
+    <section aria-labelledby="directory-h" className="box">
+      <h2 id="directory-h" className="box-title mb-2">
         Add from {oidc.name}
       </h2>
       <p className="text-ink-muted mb-4 text-sm font-medium">
@@ -242,7 +240,7 @@ function AddFromDirectory({ ws }: { ws: Membership }) {
         <input className="input w-full" type="search" maxLength={100} value={q} onChange={(e) => setQ(e.target.value)} />
       </Field>
       <Field label="Role">
-        <select className="select w-full font-bold capitalize" aria-label="Role for people added" value={role} onChange={(e) => setRole(e.target.value as Role)}>
+        <select className="select w-full capitalize" aria-label="Role for people added" value={role} onChange={(e) => setRole(e.target.value as Role)}>
           {invitable.map((r) => (
             <option key={r} value={r}>
               {r}
@@ -260,7 +258,7 @@ function AddFromDirectory({ ws }: { ws: Membership }) {
                 <span className="text-ink-muted block truncate text-xs font-medium">{u.email}</span>
               </span>
               {u.member ? (
-                <span className="text-ink-muted text-xs font-extrabold uppercase">Member</span>
+                <span className="text-ink-muted text-xs font-semibold uppercase tracking-wider">Member</span>
               ) : (
                 <button type="button" className="btn btn-xs btn-ol" aria-label={`Add ${u.name}`} disabled={add.isPending} onClick={() => add.mutate(u.id)}>
                   Add
@@ -289,8 +287,8 @@ function InviteForm({ ws }: { ws: Membership }) {
     },
   })
   return (
-    <section aria-labelledby="invite-h" className="bg-surface border-line border p-6">
-      <h2 id="invite-h" className="up mb-5 text-xl">
+    <section aria-labelledby="invite-h" className="box">
+      <h2 id="invite-h" className="box-title mb-5">
         Invite someone
       </h2>
       {sentTo && <Notice>Invite sent to {sentTo}.</Notice>}
@@ -305,7 +303,7 @@ function InviteForm({ ws }: { ws: Membership }) {
           <input className="input w-full" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
         </Field>
         <Field label="Role">
-          <select className="select w-full font-bold capitalize" value={role} onChange={(e) => setRole(e.target.value as Role)}>
+          <select className="select w-full capitalize" value={role} onChange={(e) => setRole(e.target.value as Role)}>
             {invitable.map((r) => (
               <option key={r} value={r}>
                 {r}

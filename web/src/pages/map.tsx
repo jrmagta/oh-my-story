@@ -15,7 +15,7 @@ import { FilterBar } from '../map/FilterBar'
 import { toggled, UNSCHEDULED_BAND, useViewPrefs, type ViewPrefs } from '../map/viewPrefs'
 import { applyMove, type Move } from '../map/moves'
 import { Avatar, ErrorAlert, errorMessage, InlineText, Loading, TextInput, Toasts, type ToastMessage } from '../ui'
-import { PageBand } from './app'
+import { InTopBar, PageHead } from './app'
 import { NodePanel, StepPanel } from './step-panel'
 import { ShareDialog } from './share'
 import { DependencyLines, DependencyMark } from '../map/Dependencies'
@@ -287,8 +287,8 @@ export function MapPage() {
     const notFound = query.error instanceof ApiError && query.error.status === 404
     return (
       <>
-        <PageBand kicker={`${ws.name} › Story maps`} title={notFound ? 'Not found' : 'Error'} />
-        <main className="mx-auto max-w-5xl px-7 py-10">
+        <main className="page">
+          <PageHead title={notFound ? 'Not found' : 'Error'} />
           {notFound ? <p className="text-ink-muted mb-6 font-medium">This map doesn't exist or was deleted.</p> : <ErrorAlert error={query.error} />}
           <Link className="btn btn-primary" to={`/w/${ws.slug}/maps`}>
             All maps
@@ -319,7 +319,14 @@ export function MapPage() {
   return (
     <Ctx.Provider value={ctx}>
       <div className="map-page">
-        <MapHeader panelOpen={panelOpen} live={{ users: live.users, state: live.state, activityOpen, toggleActivity }} />
+        <InTopBar where="crumb">
+          <span className="sep">›</span>
+          <span aria-current="page">{ctx.view.map.name}</span>
+        </InTopBar>
+        <InTopBar where="tabs">
+          <ModeSwitch history={{ open: activityOpen, toggle: toggleActivity }} />
+        </InTopBar>
+        <MapHeader panelOpen={panelOpen} live={{ users: live.users, state: live.state }} />
         <FilterBar panelOpen={panelOpen} />
         <MapViewport panelOpen={panelOpen}>
           <MapDnd view={ctx.view} onMove={move}>
@@ -335,11 +342,11 @@ export function MapPage() {
   )
 }
 
-const categoryOrder: { category: Category; label: string; ring: string }[] = [
-  { category: 'done', label: 'Done', ring: 'green' },
-  { category: 'doing', label: 'In progress', ring: 'amber' },
-  { category: 'blocked', label: 'Blocked', ring: 'red' },
-  { category: 'todo', label: 'To do', ring: 'todo' },
+const categoryOrder: { category: Category; label: string }[] = [
+  { category: 'done', label: 'Done' },
+  { category: 'doing', label: 'In progress' },
+  { category: 'blocked', label: 'Blocked' },
+  { category: 'todo', label: 'To do' },
 ]
 
 export function plural(n: number, word: string): string {
@@ -406,29 +413,36 @@ export function MapCanvas() {
   )
 }
 
-/** Map or Roadmap: two layouts of the same steps. */
-function ModeSwitch() {
+/**
+ * The map's views, as tabs in the top bar: Map or Roadmap (two layouts of the same steps), and
+ * History, which opens the map's activity beside either, for signed-in readers.
+ */
+export function ModeSwitch({ history }: { history?: { open: boolean; toggle: () => void } }) {
   const { mode, setMode } = useMap()
   return (
-    <span className="seg mt-3" role="group" aria-label="View">
+    <div className="tabs" role="group" aria-label="View">
       {(['map', 'roadmap'] as const).map((m) => (
-        <button key={m} type="button" aria-pressed={mode === m} onClick={() => setMode(m)}>
+        <button key={m} type="button" className="tab" aria-pressed={mode === m} onClick={() => setMode(m)}>
           {m === 'map' ? 'Map' : 'Roadmap'}
         </button>
       ))}
-    </span>
+      {history && (
+        <button type="button" className="tab" aria-pressed={history.open} onClick={history.toggle}>
+          History
+        </button>
+      )}
+    </div>
   )
 }
 
 /** The map's name and counts. live is the signed-in map's presence and Activity; a shared page offers Refresh instead. */
 export function MapHeader(props: {
   panelOpen: boolean
-  live?: { users: PresentUser[]; state: LiveState; activityOpen: boolean; toggleActivity: () => void }
+  live?: { users: PresentUser[]; state: LiveState }
   onRefresh?: () => void
 }) {
   const { panelOpen, live } = props
   const { ws, view, canEdit, run, mode } = useMap()
-  const { shared } = useMap()
   const [sharing, setSharing] = useState(false)
   const [exporting, setExporting] = useState<'idle' | 'busy' | string>('idle')
   const exportAs = async (kind: ExportKind) => {
@@ -445,13 +459,6 @@ export function MapHeader(props: {
   return (
     <section className={`mhead ${panelOpen ? 'with-panel' : ''}`}>
       <div className="min-w-0">
-        {shared ? (
-          <span className="label-up">{ws.name} › Read-only link</span>
-        ) : (
-          <Link to={`/w/${ws.slug}/maps`} className="label-up hover:underline">
-            {ws.name} › Story maps
-          </Link>
-        )}
         <div className="mhead-title">
           {/* The title can be a rename button; the heading still reads as the map's name. */}
           <h1 aria-label={view.map.name}>
@@ -467,7 +474,6 @@ export function MapHeader(props: {
         </div>
       </div>
       <div className="mhead-tools">
-        <ModeSwitch />
         {live && <Presence users={live.users} state={live.state} />}
         {props.onRefresh && (
           <button type="button" className="btn btn-xs btn-ol" onClick={props.onRefresh}>
@@ -497,16 +503,6 @@ export function MapHeader(props: {
                     Share…
                   </MenuItem>
                 )}
-              {live && (
-                <MenuItem
-                  onClick={() => {
-                    close()
-                    live.toggleActivity()
-                  }}
-                >
-                  {live.activityOpen ? 'Hide activity' : 'Activity'}
-                </MenuItem>
-              )}
               <MenuItem
                 onClick={() => {
                   close()
@@ -551,7 +547,10 @@ function Summary() {
     <span
       className="relative"
       onKeyDown={(e) => {
-        if (e.key === 'Escape') setOpen(false)
+        if (e.key !== 'Escape') return
+        setOpen(false)
+        // Back to the button that opened it.
+        e.currentTarget.querySelector<HTMLElement>('[aria-expanded]')?.focus()
       }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
@@ -565,7 +564,7 @@ function Summary() {
           <div className="summary-status" aria-label="Steps by status">
             {categoryOrder.map((c) => (
               <span key={c.category}>
-                <span className={`ring-disc ${c.ring}`}>{totals.map.byCategory[c.category]}</span>
+                <span className={`ring-disc ${c.category}`}>{totals.map.byCategory[c.category]}</span>
                 {c.label}
               </span>
             ))}
@@ -605,7 +604,7 @@ export function MapGrid() {
   if (bb.columns.length === 0) {
     return (
       <div className="max-w-xl py-10">
-        <p className="up mb-2 text-2xl">An empty map</p>
+        <p className="mb-2 text-xl font-bold">An empty map</p>
         <p className="text-ink-muted mb-6 font-medium">Start the backbone with an objective, then add its activities and the steps under them.</p>
         {canEdit && <StartAdd adding={{ level: 'objective', parentId: null }} label="Add objective" />}
       </div>
@@ -1528,12 +1527,12 @@ function StepCard({ card, dimmed }: { card: Card; dimmed: boolean }) {
 function ActivityPanel({ onClose }: { onClose: () => void }) {
   const { ws, view, openStep } = useMap()
   return (
-    <aside className="step-panel" aria-label="Map activity">
+    <aside className="step-panel" aria-label="Map history">
       <div className="hd flex items-center">
         <h2 className="flex-1" style={{ marginTop: 0 }}>
-          Activity
+          History
         </h2>
-        <button type="button" className="icon-btn" aria-label="Close activity" onClick={onClose}>
+        <button type="button" className="icon-btn" aria-label="Close history" onClick={onClose}>
           <span>✕</span>
         </button>
       </div>
@@ -1542,7 +1541,7 @@ function ActivityPanel({ onClose }: { onClose: () => void }) {
         view={view}
         queryKey={[...mapKey(ws.slug, view.map.id), 'history']}
         page={(before) => api.mapHistory(ws.slug, view.map.id, before)}
-        label="Map activity"
+        label="Map history"
         onStep={openStep}
       />
     </aside>

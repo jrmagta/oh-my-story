@@ -30,7 +30,7 @@ The app is paper-white and ink, with one warm colour, marigold, kept for the mai
 | # | Phase | Input state | Proof |
 |---|---|---|---|
 | 1 ✅ | **Foundations.** Tokens, `oms-light`/`oms-dark` themes, Figtree and JetBrains Mono, the theme-name migration, logo and favicon, the swatch palette and `textOn()`. Layout unchanged | main | e2e unchanged and green; screenshots of the map, a settings page and sign-in in both themes; a stored `blink-dark` opens dark |
-| 2 | **Chrome.** Top bar (logo, breadcrumb, Map / Roadmap / History tabs, search, help, theme, avatar) replacing the black nav and stripe; buttons (outline, primary, quiet, danger); fields; menus and pickers; toasts; settings, members, labels, personas, workflows, webhooks, Jira and API token pages as one 720px column; sign-in, invite and reset; avatars | 1 | e2e green; screenshots of every changed screen in both themes; keyboard focus ring visible on each control; menus close with Escape and return focus |
+| 2 ✅ | **Chrome.** Top bar (logo, breadcrumb, Map / Roadmap / History tabs, search, help, theme, avatar) replacing the black nav and stripe; buttons (outline, primary, quiet, danger); fields; menus and pickers; toasts; settings, members, labels, personas, workflows, webhooks, Jira and API token pages as one 720px column; sign-in, invite and reset; avatars | 1 | e2e green; screenshots of every changed screen in both themes; keyboard focus ring visible on each control; menus close with Escape and return focus |
 | 3 | **Map.** Backbone cards, step cards (key pill, estimate pill, status chip, footer counts), release lanes and headers, dependency lines, selection and drag states, placeholders, zoom controls and minimap, the "13 of 26 points done" total | 2 | e2e green; map screenshots in both themes with coloured and plain cards, a selected card, a drag in progress and dependency lines shown |
 | 4 | **Panels.** Details panel for steps and nodes (header, property list, sections), comments, attachments, history; roadmap | 3 | e2e green; panel and roadmap screenshots in both themes |
 | 5 | **Guide and docs.** `make guide-shots`, guide wording checked against new labels, `PLAN.md`'s Design section rewritten to summarise the tokens and link the design system | 4 | `make guide` builds; `/help/` shows the new screenshots offline |
@@ -46,3 +46,14 @@ Phase 1 notes:
 - Body text is 14px at weight 400 (it was 15px at 600).
 - `textOn()` picks ink (`#17181C`) or white by the better contrast, so some mid-tones now take ink where they took white (the old blue `#3B82C4`, the new green and teal).
 - Workflow status colours are left as they are: the seeded ones are stored data, and the map colours status by category.
+
+Phase 2 notes:
+- The top bar is 52px: logo, the workspace's name, then its sections (Maps, Members, Workflows, Personas, Labels, Settings) as tabs. On a map the sections give way to the map's name and its views, **Map**, **Roadmap** and **History** (`role="group"` "View", as before); the workspace's name links back. The map page puts these in the bar through `InTopBar` (`pages/app.tsx`), a portal into slots the bar provides.
+- **History** replaces **Activity** in the map's ⋯ menu. It is a toggle beside Map and Roadmap rather than a third layout, since the feed opens in a side panel over either; the panel is now titled History (`Map history`).
+- Search looks like a field and also opens with `/` outside a text field (Ctrl+K and ⌘K still work).
+- Buttons, fields and menus follow the design system through `.btn` (outline by default, `btn-primary`, `btn-ghost` for quiet, `btn-error` for danger), `.input`/`.select`, and `.menu-pop`/`.menu-item`; every popover uses the menu look. Menus and pickers close on Escape and put focus back on the button that opened them; the ⋯ menus move between items with the arrow keys.
+- Toasts sit at the bottom centre; errors stay until dismissed with ✕.
+- Avatars take a swatch from the person's id, with `textOn()` for the initials.
+- Workspaces, Maps, Members, Workflows, Personas, Labels and Settings are one 720px column of `.box` sections under a `PageHead`; the old page band and its kicker are gone, since the top bar now says where you are. A list whose box would repeat the page's title (Maps, Labels, Personas) keeps its heading for screen readers only.
+- Sign-in, setup, invite and reset: the lockup at 32px over a 400px box.
+- Left for the map phase: the map header's tools, the filter bar, cards, bands and the zoom controls, which still use the old weights and uppercase. The map's name is already in `title-lg`.

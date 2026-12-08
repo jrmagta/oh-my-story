@@ -1,6 +1,6 @@
 # Roadmap
 
-**Roadmap**, next to **Map** in the header, shows the same steps another way:
+**Roadmap**, next to **Map** in the top bar, shows the same steps another way:
 releases run across the page as columns, with **Unscheduled** last, and
 objectives and their activities run down the side.
 
