@@ -80,7 +80,7 @@ function RoadmapObjective(props: { objective: MapNode; activities: MapNode[]; co
   const acts = props.activities
   return (
       <>
-        <div className={`rm-objective up ${obj.colour ? 'coloured' : ''}`} style={{ gridColumn: '1 / -1', ...nodeStyle(obj.colour) }}>
+        <div className={`rm-objective ${obj.colour ? 'coloured' : ''}`} style={{ gridColumn: '1 / -1', ...nodeStyle(obj.colour) }}>
           {obj.title}
         </div>
         {acts.map((act) => {

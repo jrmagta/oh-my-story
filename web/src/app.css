@@ -933,6 +933,8 @@
     color: var(--oms-on-objective);
     padding: 10px 14px;
     font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.005em;
     border-radius: var(--oms-radius-md);
   }
   .map-act {
