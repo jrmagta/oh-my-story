@@ -15,18 +15,21 @@ theme:
   name: material
   logo: assets/logo.svg
   favicon: assets/logo.svg
+  # The design system's faces; the privacy plugin downloads them at build time.
   font:
-    text: Archivo
+    text: Figtree
+    code: JetBrains Mono
+  # Colours come from the design system's tokens in stylesheets/extra.css.
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: black
-      accent: amber
+      primary: custom
+      accent: custom
       toggle: { icon: material/weather-night, name: Dark theme }
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: black
-      accent: amber
+      primary: custom
+      accent: custom
       toggle: { icon: material/weather-sunny, name: Light theme }
   features:
     - navigation.sections

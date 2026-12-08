@@ -12,11 +12,11 @@ Editors rename the map by clicking its name.
 
 ## Building the backbone
 
-- **+ Add objective**, at the end of the top row, adds an objective. Type its
+- **Add objective**, at the end of the top row, adds an objective. Type its
   name and press ++enter++; the box stays open for the next one. ++escape++
   closes it.
-- **+ Add activity**, under it, adds an activity to the last objective. An
-  objective with no activities yet has its own **+ Add activity**.
+- **Add activity**, under it, adds an activity to the last objective. An
+  objective with no activities yet has its own **Add activity**.
 - To add an objective or activity next to another, hover over the card and
   use the **+** on its left or right edge.
 - To rename a card, click its title (or focus the card and press F2), type,

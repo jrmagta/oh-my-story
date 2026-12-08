@@ -1,6 +1,6 @@
 # oh-my-story — development plan
 
-A self-hosted user story mapping tool. Feature set modelled on Avion; visual design inspired by blink182.com.
+A self-hosted user story mapping tool. Feature set modelled on Avion; visual design from the Oh My Story design system.
 
 ## Decisions
 
@@ -17,38 +17,34 @@ A self-hosted user story mapping tool. Feature set modelled on Avion; visual des
 | Target devices | Desktop browser first. Phone and tablet layouts are not optimised; the map scrolls sideways and may be view-only there |
 | Tests | Go tests against real Postgres, Playwright e2e |
 
-## Design (from blink182.com)
+## Design
 
-Mock-up of record: `docs/mockup/map-v3.html`. Earlier attempts kept for reference: `map-leidos.html`, `map-v2.html`.
+Reference of record: the **Oh My Story design system**, <https://claude.ai/artifact/Xo1e2bWKsbaMtxB12mwtuS> (tokens, brand book, components, and "Applying it to the app"). The app moved to it in #84; `docs/REDESIGN.md` records how, and where the app departs from it. The mock-ups in `docs/mockup/` are from the earlier blink182-inspired look and are kept as history only.
 
-Brand colours, the same in both themes:
+Paper-white and ink, with one warm colour, marigold, kept for the main action, the selection and the current release. Every token is in `web/src/app.css` as `--oms-<name>`, set per theme under `[data-theme="oms-light"]` and `[data-theme="oms-dark"]` and exposed to Tailwind (`bg-surface`, `text-ink-muted`, `border-line`, `shadow-pop` and so on). daisyUI's slots point at the same variables.
 
-| Token | Value | Use |
-|---|---|---|
-| red | `#BA3636` | Blocked, destructive, blocked-step panel header |
-| amber | `#FCB131` | Primary action, selection, in progress, alternate release band |
-| green | `#549334` | Done, secondary action, active filter, first release band |
-| ink | `#000000` | Nav bar, rings around circles, Unscheduled band |
-| grey | `#8A8A93` | To do |
+| Token | oms-light | oms-dark | Use |
+|---|---|---|---|
+| `canvas` | `#F6F5F1` | `#111214` | Page ground, the map |
+| `surface` / `surface-raised` | `#FFFFFF` | `#18191C` | Panels, boxes, cards |
+| `surface-sunken` | `#EFEDE7` | `#0C0D0F` | Release headers, alternate lanes, segmented controls |
+| `line` | `#E3E1DA` | `#2C2E33` | Hairlines and card borders (`line-strong` for fields) |
+| `ink` / `ink-muted` | `#17181C` / `#5E6068` | `#EDECE8` / `#A0A3AB` | Text |
+| `brand` | `#F5B21B` | `#F5B21B` | Primary button, selection ring, current release, active tab |
+| `focus` | `#1F5FD6` | `#7AA7FF` | Focus rings |
+| `status-todo` / `-progress` / `-done` / `-blocked` | `#5E6068` / `#1F5FD6` / `#17703F` / `#C2362B` | `#A0A3AB` / `#7AA7FF` / `#5CCB8E` / `#FF8A7D` | Status chips, estimate rings, progress bars, dependency lines; each has a `-soft` tint |
 
-Two daisyUI themes, `blink-dark` and `blink-light`. The theme follows the system preference, and a toggle in the nav overrides it. Only surfaces change:
+Sizes: controls 36px (28px small), radius 6 / 8 / 12px and pills, a 52px top bar, 184px cards, a 480px details panel, spacing on a 4px scale. Type: Figtree for text and JetBrains Mono for keys and figures, both self-hosted (`@fontsource-variable`), so the app and `/help/` make no outside requests. Icons: Lucide (`lucide-react`), outline, 1.75 stroke.
 
-| Surface | blink-dark | blink-light |
-|---|---|---|
-| Canvas | `#1B1B1D` | `#FFFFFF` |
-| Raised / header | `#141416` | `#F2F2F2` |
-| Card | `#26262A`, 1px `#3A3A40` border | `#FFFFFF`, 2px `#1B1B1D` border |
-| Text / muted | `#F2F2F2` / `#A1A1AA` | `#1B1B1D` / `#5F5F68` |
-| Objective bar | `#F2F2F2` on dark | `#000000` on light |
+How the app uses it:
+- **Cards** are white with a 1px line border; a card's colour (objectives, activities, steps, from the eight swatches in `web/src/map/colours.ts`) is a 4px strip along its top, and an objective without one shows a grey strip. Titles show as typed.
+- **Steps** show their key, an estimate pill ringed in the status colour (filled when done), a status chip with a glyph, counts and the assignee's avatar.
+- **Releases** are lanes with a header: kicker, name, date, and "X of Y points done" with a bar.
+- **Buttons** are sentence case: outline by default, marigold for the one main action, quiet (no border) for toolbar actions, red outline for danger.
+- **Eyebrows** (11px uppercase, muted) label sections and table headers; nothing else is uppercase.
+- **Status is never colour alone:** every status also has a name or glyph.
 
-Motifs:
-- **Ringed circle:** a colour disc with a black ring and an outer ring in the same colour. Used for step estimates (coloured by status), map status totals and avatars.
-- **Tricolour stripe** under the nav: green 16%, amber 49%, red 35%.
-- **Colour-blocked release bands** with large uppercase names.
-- Soft corners: 8px on buttons and fields, 10–12px on cards, menus and toasts; pills (personas, step keys) fully round. Buttons are sentence case and bold: solid amber for the main action, otherwise a quiet outline (a 1px border and a faint tint of the text colour, a little stronger on hover). Fields and floating controls have a 1px soft border (`#C9C9CF` light, `#4A4A52` dark). Headings, labels and the nav stay uppercase; objective, activity and step titles show as typed. (Changed from square corners and uppercase 2px-outline buttons, which read as dated and too contrasty.)
-- Status is never colour alone: every status also has a text label.
-
-Type: bold uppercase grotesk headings. The site uses Akzidenz-Grotesk Next, which is licensed; use self-hosted Archivo (OFL) at 600/700/800, with `word-spacing: .14em` on uppercase text.
+Rules: no raw hex in components (only the token block and `colours.ts`); text 4.5:1 on its ground in both themes, control borders and focus rings 3:1; every control shows the focus ring. The theme is stored in `localStorage` (`oms-theme`); with no saved choice it follows the system, else light.
 
 ## Features
 

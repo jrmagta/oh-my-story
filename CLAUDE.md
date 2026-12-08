@@ -1,6 +1,6 @@
 # oh-my-story
 
-Self-hosted user story mapping tool. The nav logo reads "Oh My Story". Features modelled on Avion; look and feel inspired by blink182.com (see the Design section of `docs/PLAN.md`; mock-up of record `docs/mockup/map-v3.html`, light and dark themes).
+Self-hosted user story mapping tool. The nav logo reads "Oh My Story". Features modelled on Avion; look and feel from the Oh My Story design system (summarised and linked in the Design section of `docs/PLAN.md`; light and dark themes, `oms-light` and `oms-dark`).
 
 `docs/PLAN.md` is the source of truth for stack decisions, design tokens, feature scope (in / later / out), the backbone hierarchy and Jira mapping, and milestones. Update it when a decision changes.
 
@@ -22,7 +22,9 @@ Since M5:
 - Step history includes the step's comments.
 - Link attachments (#75): steps, objectives and activities carry links (`links` table: http/https URL and optional title), listed above files in the Attachments section and counted with files on the card's paperclip (`linkCount`). Events, history, webhooks (`link.*`) and share links like files.
 
-Now: the redesign to the Oh My Story design system (#84, plan and progress in `docs/REDESIGN.md`; phases 1 to 4, foundations, chrome, the map and the panels, are done), then Jira Data Center sync resumes: M6 in `docs/M6.md` (#73): activities ↔ Initiatives and steps ↔ Epics, started from the map. Phase 1 (connection) is built: `internal/jira` (REST v2 client, 5 requests a second per workspace, Test connection, AES-GCM sealing of the token under `OMS_JIRA_ENCRYPTION_KEY`), a fake Jira in `internal/jira/jiratest` (served for e2e by `cmd/fake-jira` on 127.0.0.1:18090, which `make e2e` builds), `jira_connections`, and Settings → Jira. After M6: avatars for personas and users, M7 (#91; sketch in `docs/PLAN.md`). On hold: Figma embeds, notifications (Mattermost, Slack, Teams) and integrations other than Jira.
+The app and the guide follow the Oh My Story design system (#84, done; how and where the app departs from it in `docs/REDESIGN.md`).
+
+Now: Jira Data Center sync: M6 in `docs/M6.md` (#73): activities ↔ Initiatives and steps ↔ Epics, started from the map. Phase 1 (connection) is built: `internal/jira` (REST v2 client, 5 requests a second per workspace, Test connection, AES-GCM sealing of the token under `OMS_JIRA_ENCRYPTION_KEY`), a fake Jira in `internal/jira/jiratest` (served for e2e by `cmd/fake-jira` on 127.0.0.1:18090, which `make e2e` builds), `jira_connections`, and Settings → Jira. After M6: avatars for personas and users, M7 (#91; sketch in `docs/PLAN.md`). On hold: Figma embeds, notifications (Mattermost, Slack, Teams) and integrations other than Jira.
 
 The map model is objectives › activities › steps. Objectives and activities are backbone `nodes` (title, description, colour; files, comments and history like steps); steps are cards (key, title, description, status, assignee, estimate, colour) placed in an (activity, release) cell. M0/M1 docs predate this and call steps "stories" (see the remodel note in `docs/M2.md`).
 

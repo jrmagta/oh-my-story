@@ -1,26 +1,77 @@
-/* The app's brand: black bar, amber accent, uppercase bold headings. */
-:root {
-  --md-primary-fg-color: #000000;
-  --md-accent-fg-color: #fcb131;
+/* The Oh My Story design system (see docs/PLAN.md): paper and ink, marigold for
+   the accent, a light top bar with a hairline, sentence-case headings. Values
+   are the app's tokens (web/src/app.css). */
+:root,
+[data-md-color-scheme="default"] {
+  --oms-canvas: #F6F5F1;
+  --oms-surface: #FFFFFF;
+  --oms-sunken: #EFEDE7;
+  --oms-line: #E3E1DA;
+  --oms-ink: #17181C;
+  --oms-ink-muted: #5E6068;
+  --oms-brand: #F5B21B;
+  --oms-link: #1F5FD6;
+  --md-default-bg-color: var(--oms-canvas);
+  --md-default-fg-color: var(--oms-ink);
+  --md-default-fg-color--light: var(--oms-ink-muted);
+  --md-typeset-color: var(--oms-ink);
+  --md-typeset-a-color: var(--oms-link);
+  --md-primary-fg-color: var(--oms-surface);
+  --md-primary-bg-color: var(--oms-ink);
+  --md-primary-bg-color--light: var(--oms-ink-muted);
+  --md-accent-fg-color: var(--oms-link);
+  --md-code-bg-color: var(--oms-sunken);
+  --md-footer-bg-color: var(--oms-surface);
+  --md-footer-bg-color--dark: var(--oms-sunken);
+  --md-footer-fg-color: var(--oms-ink);
+  --md-footer-fg-color--light: var(--oms-ink-muted);
+  --md-footer-fg-color--lighter: var(--oms-ink-muted);
 }
 [data-md-color-scheme="slate"] {
-  --md-default-bg-color: #1b1b1d;
+  --oms-canvas: #111214;
+  --oms-surface: #18191C;
+  --oms-sunken: #0C0D0F;
+  --oms-line: #2C2E33;
+  --oms-ink: #EDECE8;
+  --oms-ink-muted: #A0A3AB;
+  --oms-link: #7AA7FF;
+  --md-default-bg-color: var(--oms-canvas);
+  --md-default-fg-color: var(--oms-ink);
+  --md-default-fg-color--light: var(--oms-ink-muted);
+  --md-typeset-color: var(--oms-ink);
+  --md-typeset-a-color: var(--oms-link);
+  --md-primary-fg-color: var(--oms-surface);
+  --md-primary-bg-color: var(--oms-ink);
+  --md-primary-bg-color--light: var(--oms-ink-muted);
+  --md-accent-fg-color: var(--oms-link);
+  --md-code-bg-color: var(--oms-sunken);
+  --md-footer-bg-color: var(--oms-surface);
+  --md-footer-bg-color--dark: var(--oms-sunken);
+  --md-footer-fg-color: var(--oms-ink);
+  --md-footer-fg-color--light: var(--oms-ink-muted);
+  --md-footer-fg-color--lighter: var(--oms-ink-muted);
 }
+.md-header {
+  box-shadow: none;
+  border-bottom: 1px solid var(--oms-line);
+}
+.md-header__topic:first-child { font-weight: 700; }
+.md-search__form { background: var(--oms-sunken); border-radius: 6px; }
+.md-search__form:hover { background: var(--oms-line); }
 .md-typeset h1,
-.md-typeset h2 {
-  color: var(--md-default-fg-color);
-  font-weight: 800;
-  text-transform: uppercase;
-  word-spacing: 0.14em;
+.md-typeset h2,
+.md-typeset h3 {
+  color: var(--oms-ink);
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
-.md-header::after {
-  /* The tricolour stripe under the nav. */
-  content: "";
-  display: block;
-  height: 4px;
-  background: linear-gradient(90deg, #549334 0 16%, #fcb131 16% 65%, #ba3636 65%);
-}
+.md-typeset h1 { font-size: 2em; }
+/* The current page and section in the navigation, as the app's tabs mark the current view. */
+.md-nav__link--active,
+.md-nav__item .md-nav__link--active { color: var(--oms-ink); font-weight: 700; }
+.md-nav__title { color: var(--oms-ink-muted); }
+.md-typeset kbd { font-family: var(--md-code-font-family); }
 .md-typeset img {
-  border: 1px solid var(--md-default-fg-color--lightest);
+  border: 1px solid var(--oms-line);
   border-radius: 8px;
 }
