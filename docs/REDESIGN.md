@@ -33,7 +33,7 @@ The app is paper-white and ink, with one warm colour, marigold, kept for the mai
 | 2 ✅ | **Chrome.** Top bar (logo, breadcrumb, Map / Roadmap / History tabs, search, help, theme, avatar) replacing the black nav and stripe; buttons (outline, primary, quiet, danger); fields; menus and pickers; toasts; settings, members, labels, personas, workflows, webhooks, Jira and API token pages as one 720px column; sign-in, invite and reset; avatars | 1 | e2e green; screenshots of every changed screen in both themes; keyboard focus ring visible on each control; menus close with Escape and return focus |
 | 3 ✅ | **Map.** Backbone cards, step cards (key pill, estimate pill, status chip, footer counts), release lanes and headers, dependency lines, selection and drag states, placeholders, zoom controls and minimap, the "13 of 26 points done" total | 2 | e2e green; map screenshots in both themes with coloured and plain cards, a selected card, a drag in progress and dependency lines shown |
 | 4 ✅ | **Panels.** Details panel for steps and nodes (header, property list, sections), comments, attachments, history; roadmap | 3 | e2e green; panel and roadmap screenshots in both themes |
-| 5 | **Guide and docs.** `make guide-shots`, guide wording checked against new labels, `PLAN.md`'s Design section rewritten to summarise the tokens and link the design system | 4 | `make guide` builds; `/help/` shows the new screenshots offline |
+| 5 ✅ | **Guide and docs.** `make guide-shots`, guide wording checked against new labels, `PLAN.md`'s Design section rewritten to summarise the tokens and link the design system | 4 | `make guide` builds; `/help/` shows the new screenshots offline |
 
 Each phase checks, before its PR: no raw hex outside `colours.ts` and the token block; text 4.5:1 on its ground in both themes, control borders and focus rings 3:1.
 
@@ -79,3 +79,9 @@ Phase 4 notes:
 - Comments have the author's avatar (32px; 24px on replies) beside the name, time and body; replies and the reply box line up with the text. Resolved is a done-coloured status chip.
 - The roadmap keeps releases as columns (the design system sketches rows, but the roadmap is the map turned on its side, with the same cells and drag), and its headers follow ReleaseHeader: kicker (**Current release**, **Release** or **Not planned**), name, date, then points done with a bar. Late is a blocked chip beside the name, with the date in the blocked colour. `currentReleaseId` in `pages/map.tsx` picks the current release for both views.
 - The last `icon-btn` (share dialog, saved views) and `.pill` uses are gone.
+
+Phase 5 notes:
+- The guide's screenshots were retaken in phases 3 and 4, as the map and panels changed; this phase checked the guide's wording against the app's labels once more (Add objective, Add activity).
+- `PLAN.md`'s Design section now summarises the tokens and how the app uses them, and links the design system as the reference of record. The blink182 mock-ups in `docs/mockup/` stay as history.
+- The guide itself (MkDocs Material) follows the design system too: the app's mark as its logo, Figtree and JetBrains Mono (downloaded at build time by the privacy plugin), canvas and surface colours from the tokens, a light top bar with a hairline, sentence-case headings, and no tricolour stripe.
+- Proof: `make guide` and `make help` build in strict mode; `/help/` in the built app loads every page checked (home, The map, Steps, Roadmap) with all outside requests blocked, no failed requests, and the new screenshots.
