@@ -1,4 +1,4 @@
-import { useState, type KeyboardEventHandler, type PointerEventHandler, type ReactNode } from 'react'
+import { useRef, useState, type KeyboardEventHandler, type MouseEvent, type PointerEvent, type PointerEventHandler, type ReactNode } from 'react'
 import {
   closestCorners,
   DndContext,
@@ -245,4 +245,18 @@ export function useDrop(id: string, target: DropTarget) {
 /** One ref callback that sets several refs, for an element that is dragged and dropped on. */
 export function refs<T>(...fns: ((el: T | null) => void)[]) {
   return (el: T | null) => fns.forEach((f) => f(el))
+}
+
+/**
+ * Tells a click from the end of a drag that came back to where it started:
+ * spread `onPointerDown` on the element, and ask `still(e)` in its click handler.
+ */
+export function useStillClick() {
+  const at = useRef<{ x: number; y: number } | null>(null)
+  return {
+    onPointerDown: (e: PointerEvent) => {
+      at.current = { x: e.clientX, y: e.clientY }
+    },
+    still: (e: MouseEvent) => !at.current || Math.hypot(e.clientX - at.current.x, e.clientY - at.current.y) < 6,
+  }
 }

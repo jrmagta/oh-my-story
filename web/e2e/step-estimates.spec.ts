@@ -73,7 +73,7 @@ test('estimates add up per activity, objective, release and map, live in a secon
   await expect(total(other, 'objective Pay')).toHaveText('6.5 points')
 
   // Clearing an estimate counts the step as unestimated.
-  await page.getByRole('button', { name: /^EST-3 / }).click()
+  await page.getByRole('button', { name: /^EST-3 / }).press('Enter')
   await expect(panel(page)).toHaveAccessibleName('Step EST-3')
   await panel(page).getByLabel('Estimate (points)').fill('')
   await panel(page).getByLabel('Estimate (points)').press('Enter')
@@ -95,6 +95,6 @@ test('an admin changes the estimate unit in settings', async ({ page }) => {
 
   await page.goto(mapUrl)
   await expect(total(page, 'objective Pay')).toHaveText('6 days (1 unestimated)')
-  await page.getByRole('button', { name: /^EST-2 / }).click()
+  await page.getByRole('button', { name: /^EST-2 / }).press('Enter')
   await expect(page.getByRole('complementary', { name: 'Step EST-2' }).getByLabel('Estimate (days)')).toHaveValue('5')
 })

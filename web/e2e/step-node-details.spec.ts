@@ -75,7 +75,7 @@ test('an activity has details: a description with an inline image and files, cou
   await expect.poll(() => width(panel.getByRole('region', { name: 'Description' }).getByRole('img', { name: /^Pasted image/ }))).toBe(4)
 
   // Opening a step swaps the panel; the paperclip on the card brings the details back.
-  await page.locator(`[data-step="${step.id}"]`).getByRole('button', { name: `${step.key} Card form`, exact: true }).click()
+  await page.locator(`[data-step="${step.id}"]`).getByRole('button', { name: `${step.key} Card form`, exact: true }).press('Enter')
   await expect(panel).toHaveCount(0)
   await page.getByRole('button', { name: '2 files on activity Pay' }).click()
   await expect(panel).toBeVisible()
@@ -87,12 +87,12 @@ test('an activity has details: a description with an inline image and files, cou
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(page.getByRole('button', { name: '2 files on activity Pay' })).toBeVisible()
 
-  // Clicking a backbone card opens its details, like a step's; clicking it again closes them.
-  await page.getByRole('button', { name: 'objective Buy', exact: true }).click()
+  // Enter on a backbone card opens its details, like a step's; again closes them.
+  await page.getByRole('button', { name: 'objective Buy', exact: true }).press('Enter')
   const objPanel = page.getByRole('complementary', { name: 'Objective Buy' })
   await expect(objPanel).toBeVisible()
   await expect(panel).toHaveCount(0)
-  await page.getByRole('button', { name: 'objective Buy', exact: true }).click()
+  await page.getByRole('button', { name: 'objective Buy', exact: true }).press('Enter')
   await expect(objPanel).toHaveCount(0)
   await expect(page).not.toHaveURL(/node=/)
   // Anywhere on the card, not just the title; the card's own controls keep their jobs.

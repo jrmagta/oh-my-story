@@ -1,7 +1,8 @@
 # Objectives and activities
 
-Click an objective or activity card to open its panel, as you would a step. It
-has the same three tabs: **Details**, **Comments** and **History**.
+Click an objective or activity card beside its title (or focus it and press
+Enter) to open its panel, as you would a step. Clicking the title itself renames
+the card if you can edit the map. The panel has the same three tabs: **Details**, **Comments** and **History**.
 
 ![The panel for the Buy objective](../images/objective-details.png)
 

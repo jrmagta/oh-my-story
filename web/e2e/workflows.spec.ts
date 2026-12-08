@@ -19,7 +19,7 @@ const statuses = (page: Page, workflow: string) =>
 async function openStep(page: Page) {
   await page.goto(`/w/${slug}/maps`)
   await page.getByRole('link', { name: 'Open Onboarding' }).click()
-  await page.getByRole('button', { name: /^MAP-1 / }).click()
+  await page.getByRole('button', { name: /^MAP-1 / }).press('Enter')
 }
 
 test('an admin adds a status, a step uses it, and deleting it moves the step on', async ({ page }) => {

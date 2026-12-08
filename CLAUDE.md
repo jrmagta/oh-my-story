@@ -18,7 +18,7 @@ Since M5:
 - Dependencies show as a small mark on the card that toggles that step's lines, instead of a "Blocked by" label.
 - Labels have no colour (grey chips).
 - The UI is softer: rounded buttons and fields, 1px borders, and sentence-case outline buttons. The design rule in `docs/PLAN.md` was changed to match.
-- Objectives and activities open a details panel when clicked, as steps do (`?node=` in the URL). It has a description, files, comments and its own history; counts show on the card. Comments belong to a step or a node.
+- Objectives and activities open a details panel when clicked, as steps do (`?node=` in the URL). For editors a click on a card's title text renames it in place (F2 from the keyboard, #88); a click elsewhere on the card, or Enter, opens the panel; a drag still starts anywhere, title included. It has a description, files, comments and its own history; counts show on the card. Comments belong to a step or a node.
 - Step history includes the step's comments.
 - Link attachments (#75): steps, objectives and activities carry links (`links` table: http/https URL and optional title), listed above files in the Attachments section and counted with files on the card's paperclip (`linkCount`). Events, history, webhooks (`link.*`) and share links like files.
 

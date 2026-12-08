@@ -42,7 +42,7 @@ test('files attach to a step, show on its card, open full size, and delete with 
   await expect(otherCard).toBeVisible()
 
   const card = page.locator(`[data-step="${step.id}"]`)
-  await card.getByRole('button', { name: `${step.key} Card form`, exact: true }).click()
+  await card.getByRole('button', { name: `${step.key} Card form`, exact: true }).press('Enter')
   const files = page.getByRole('region', { name: 'Attachments' })
   await expect(files).toContainText('Drop files here, or use Add files.')
 
@@ -93,7 +93,7 @@ test('files attach to a step, show on its card, open full size, and delete with 
   await expect(otherCard.locator('.comment-count', { hasText: '3' })).toBeVisible()
 
   // The other browser's open panel follows a change made here.
-  await otherCard.getByRole('button', { name: `${step.key} Card form`, exact: true }).click()
+  await otherCard.getByRole('button', { name: `${step.key} Card form`, exact: true }).press('Enter')
   const otherList = other.getByRole('region', { name: 'Attachments' }).getByRole('list', { name: 'Files' })
   await expect(otherList.getByRole('listitem')).toHaveCount(3)
   await list.getByRole('button', { name: 'Delete build.log' }).click()

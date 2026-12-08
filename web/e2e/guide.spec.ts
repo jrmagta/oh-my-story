@@ -159,7 +159,7 @@ test('the map', async () => {
 
 test('a step and its panel', async () => {
   await page.goto(mapUrl)
-  await page.getByRole('button', { name: 'SHOP-9 Pay by card', exact: true }).click()
+  await page.getByRole('button', { name: 'SHOP-9 Pay by card', exact: true }).press('Enter')
   const panel = page.getByRole('complementary', { name: 'Step SHOP-9' })
   await expect(panel.getByRole('region', { name: 'Description' })).toContainText('3-D Secure')
   await shot('step-details')
@@ -184,7 +184,7 @@ test('dependencies', async () => {
 
 test('an objective and its panel', async () => {
   await page.goto(mapUrl)
-  await page.getByRole('button', { name: 'objective Buy', exact: true }).click()
+  await page.getByRole('button', { name: 'objective Buy', exact: true }).press('Enter')
   await expect(page.getByRole('complementary', { name: 'Objective Buy' })).toBeVisible()
   await shot('objective-details')
   await page.getByRole('button', { name: 'Actions for activity Pay' }).click()

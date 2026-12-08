@@ -1063,6 +1063,11 @@
   .dep-lines marker path.done { fill: var(--oms-ink-muted); }
   /* A step card opens on click as well as dragging, so it shows the hand like any button. */
   .card-open.grab, .node-title.grab { cursor: pointer; }
+  /* An editor's click on a title renames it: the text cursor and a faint tint say so. */
+  .editable-title { cursor: text; border-radius: 4px; transition: background-color 0.12s; }
+  .node-title.grab .editable-title { cursor: text; }
+  .editable-title:hover { background: color-mix(in srgb, currentColor 10%, transparent); box-shadow: 0 0 0 2px color-mix(in srgb, currentColor 10%, transparent); }
+  .dragging .editable-title:hover { background: none; box-shadow: none; }
   .grab:focus-visible { outline: 3px solid var(--oms-focus); outline-offset: 3px; }
   /* Over a backbone card's top-right corner, shown on hover or focus. It takes no room from the title,
      so a long word never splits to fit beside it; while shown it covers the title's corner on a solid
