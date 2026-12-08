@@ -4,7 +4,7 @@ import { useOutletContext } from 'react-router'
 import { api, atLeast, type Membership, type Persona } from '../api'
 import { colourFor } from '../map/TagPicker'
 import { ConfirmButton, ErrorAlert, Field, InlineText, Loading } from '../ui'
-import { PageBand } from './app'
+import { PageHead } from './app'
 
 const personasKey = (slug: string) => ['ws', slug, 'personas'] as const
 
@@ -20,13 +20,13 @@ export function PersonasPage() {
   })
   return (
     <>
-      <PageBand kicker={`${ws.name} › Personas`} title="Personas" />
-      <main className="mx-auto grid max-w-5xl gap-12 px-7 py-10 lg:grid-cols-[1fr_340px]">
-        <section aria-labelledby="personas-h">
-          <h2 id="personas-h" className="label-up mb-3">
+      <main className="page">
+        <PageHead title="Personas" />
+        <section className="box" aria-labelledby="personas-h">
+          <h2 id="personas-h" className="sr-only">
             Personas
           </h2>
-          <p className="text-ink-muted mb-6 font-medium">
+          <p className="text-ink-muted mb-4">
             The people your maps serve. Link them to objectives from the objective's header on a map.
             {!canEdit && ' Editors can change them.'}
           </p>
@@ -70,7 +70,7 @@ function PersonaRow(props: { ws: Membership; persona: Persona; canEdit: boolean;
         <span className="h-8 w-8 rounded-full" style={{ background: p.colour }} aria-hidden />
       )}
       <span className="min-w-0 flex-1">
-        <span className="block font-extrabold">
+        <span className="block font-semibold">
           <InlineText
             value={p.name}
             label={`persona ${p.name}`}
@@ -112,8 +112,8 @@ function CreatePersona({ ws, write }: { ws: Membership; write: (w: () => Promise
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   return (
-    <section aria-labelledby="persona-create" className="bg-surface border-line self-start border p-6">
-      <h2 id="persona-create" className="up mb-5 text-xl">
+    <section aria-labelledby="persona-create" className="box self-start">
+      <h2 id="persona-create" className="box-title mb-5">
         New persona
       </h2>
       <form

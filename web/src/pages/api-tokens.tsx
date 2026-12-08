@@ -39,8 +39,8 @@ export function ApiTokens({ ws }: { ws: Membership }) {
     onSuccess: () => void qc.invalidateQueries({ queryKey: key }),
   })
   return (
-    <section className="mt-12" aria-labelledby="api-tokens">
-      <h2 id="api-tokens" className="up text-xl">
+    <section className="box" aria-labelledby="api-tokens">
+      <h2 id="api-tokens" className="box-title">
         API tokens
       </h2>
       <p className="text-ink-muted mt-1 mb-4 text-sm font-medium">
@@ -64,7 +64,7 @@ export function ApiTokens({ ws }: { ws: Membership }) {
         }}
       >
         <label className="min-w-48 flex-1">
-          <span className="label-up mb-1 block">Name</span>
+          <span className="field-label">Name</span>
           <input
             className="input input-sm w-full"
             required
@@ -75,14 +75,14 @@ export function ApiTokens({ ws }: { ws: Membership }) {
           />
         </label>
         <label>
-          <span className="label-up mb-1 block">Access</span>
+          <span className="field-label">Access</span>
           <select className="select select-sm" value={scope} onChange={(e) => setScope(e.target.value as 'read' | 'write')}>
             <option value="read">Read</option>
             <option value="write">Read and write</option>
           </select>
         </label>
         <label>
-          <span className="label-up mb-1 block">Expires</span>
+          <span className="field-label">Expires</span>
           <select className="select select-sm" value={String(days)} onChange={(e) => setDays(e.target.value === 'null' ? null : Number(e.target.value))}>
             {expiries.map(([d, label]) => (
               <option key={label} value={String(d)}>

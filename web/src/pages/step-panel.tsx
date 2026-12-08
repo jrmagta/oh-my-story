@@ -69,7 +69,7 @@ export function StepPanel({ stepId }: { stepId: string }) {
               <dd>
                 {canEdit ? (
                   <select
-                    className="select select-sm w-44 font-bold"
+                    className="select select-sm w-44"
                     aria-label="Status"
                     value={step.statusId}
                     onChange={(e) => patch({ statusId: e.target.value })}
@@ -91,7 +91,7 @@ export function StepPanel({ stepId }: { stepId: string }) {
               <dd>
                 {canEdit ? (
                   <select
-                    className="select select-sm w-44 font-bold"
+                    className="select select-sm w-44"
                     aria-label="Assignee"
                     value={step.assigneeId ?? ''}
                     onChange={(e) => patch({ assigneeId: e.target.value || null })}

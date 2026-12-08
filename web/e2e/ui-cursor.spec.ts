@@ -65,7 +65,7 @@ test('everything clickable shows the hand cursor', async ({ page }) => {
   await page.goto(`/w/${slug}/maps/${map.id}`)
   // The map's live connection shows as an icon beside who is on the map.
   await expect(page.getByLabel('On this map now').getByRole('status', { name: /^Live/ })).toBeVisible()
-  await expect(page.locator('header.topnav').getByRole('status')).toHaveCount(0)
+  await expect(page.locator('header.topbar').getByRole('status')).toHaveCount(0)
   await page.locator('.step-card').first().getByRole('button').first().click()
   await expect(page.getByRole('complementary', { name: /^Step / })).toBeVisible()
   await page.getByRole('button', { name: /^Actions for map/ }).click()

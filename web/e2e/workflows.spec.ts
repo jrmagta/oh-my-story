@@ -58,7 +58,8 @@ test('an admin adds a status, a step uses it, and deleting it moves the step on'
   await status.selectOption({ label: 'In review' })
   await expect(page.getByRole('button', { name: /^MAP-1 / })).toContainText('In review')
 
-  // Deleting it asks where its steps go.
+  // Deleting it asks where its steps go. From a map, the workspace's sections are a click away, on its name.
+  await page.locator('header .crumbs').getByRole('link').click()
   await page.getByRole('link', { name: 'Workflows' }).click()
   await page.getByRole('button', { name: 'Delete In review' }).click()
   const confirm = page.getByRole('form', { name: 'Delete In review' })

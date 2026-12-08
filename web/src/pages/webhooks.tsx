@@ -40,8 +40,8 @@ export function Webhooks({ ws }: { ws: Membership }) {
     },
   })
   return (
-    <section className="mt-12" aria-labelledby="webhooks">
-      <h2 id="webhooks" className="up text-xl">
+    <section className="box" aria-labelledby="webhooks">
+      <h2 id="webhooks" className="box-title">
         Webhooks
       </h2>
       <p className="text-ink-muted mt-1 mb-4 text-sm font-medium">
@@ -58,7 +58,7 @@ export function Webhooks({ ws }: { ws: Membership }) {
         }}
       >
         <label>
-          <span className="label-up mb-1 block">Payload URL</span>
+          <span className="field-label">Payload URL</span>
           <input
             className="input input-sm w-full"
             type="url"
@@ -110,7 +110,7 @@ function EventPicker({ value, onChange }: { value: string[]; onChange: (v: strin
     <div className="hook-events">
       {groups.map(([name, types]) => (
         <div key={name} role="group" aria-label={name}>
-          <span className="text-ink-muted text-xs font-extrabold uppercase">{name}</span>
+          <span className="text-ink-muted text-xs font-semibold uppercase tracking-wider">{name}</span>
           {types.map((t) => (
             <label key={t} className="flex items-center gap-2 text-[13px] font-semibold">
               <input
@@ -161,7 +161,7 @@ function WebhookRow({ ws, hook }: { ws: Membership; hook: Webhook }) {
         <span className="min-w-0 flex-1 truncate font-mono text-sm font-semibold" title={hook.url}>
           {hook.url}
         </span>
-        <label className="flex items-center gap-2 text-xs font-extrabold uppercase">
+        <label className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider">
           <input
             type="checkbox"
             className="toggle toggle-xs"

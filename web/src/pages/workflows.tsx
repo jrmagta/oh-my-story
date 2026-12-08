@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useOutletContext } from 'react-router'
 import { api, atLeast, type Category, type Membership, type Status, type Workflow } from '../api'
 import { ErrorAlert, Field, InlineText, Loading } from '../ui'
-import { PageBand } from './app'
+import { PageHead } from './app'
 
 export const workflowsKey = (slug: string) => ['ws', slug, 'workflows'] as const
 
@@ -27,10 +27,10 @@ export function WorkflowsPage() {
   const canEdit = atLeast(ws.role, 'admin')
   return (
     <>
-      <PageBand kicker={`${ws.name} › Workflows`} title="Workflows" />
-      <main className="mx-auto grid max-w-5xl gap-12 px-7 py-10 lg:grid-cols-[1fr_340px]">
+      <main className="page">
+        <PageHead title="Workflows" />
         <section aria-label="Workflows">
-          <p className="text-ink-muted mb-8 font-medium">
+          <p className="text-ink-muted mb-6">
             Each map uses one workflow, chosen when the map is created. A status's category decides how it counts: to do,
             in progress, blocked or done.
             {!canEdit && ' Admins can change workflows.'}
@@ -61,8 +61,8 @@ function useWorkflowWrite(ws: Membership) {
 function WorkflowCard({ ws, wf, canEdit }: { ws: Membership; wf: Workflow; canEdit: boolean }) {
   const write = useWorkflowWrite(ws)
   return (
-    <section className="mb-12" aria-label={`Workflow ${wf.name}`}>
-      <h2 className="up mb-3 flex items-baseline gap-3 text-2xl" aria-label={wf.name}>
+    <section className="box mb-6" aria-label={`Workflow ${wf.name}`}>
+      <h2 className="box-title mb-3 flex items-baseline gap-3" aria-label={wf.name}>
         <InlineText
           value={wf.name}
           label={`workflow ${wf.name}`}
@@ -113,9 +113,9 @@ function StatusRow(props: {
           }}
         />
       ) : (
-        <span className="h-8 w-8" style={{ background: colour }} aria-hidden />
+        <span className="h-7 w-7 rounded-[var(--oms-radius-sm)]" style={{ background: colour }} aria-hidden />
       )}
-      <span className="min-w-0 flex-1 font-extrabold">
+      <span className="min-w-0 flex-1 font-semibold">
         <InlineText
           value={st.name}
           label={`status ${st.name}`}
@@ -126,7 +126,7 @@ function StatusRow(props: {
       </span>
       {canEdit ? (
         <select
-          className="select select-sm w-36 font-bold"
+          className="select select-sm w-36"
           aria-label={`Category for ${st.name}`}
           value={st.category}
           onChange={(e) => {
@@ -182,7 +182,7 @@ function StatusRow(props: {
       )}
       {deleting && (
         <form
-          className="bg-surface border-line flex w-full items-end gap-3 border p-3"
+          className="bg-surface-sunken flex w-full items-end gap-3 rounded-[var(--oms-radius-md)] p-3"
           aria-label={`Delete ${st.name}`}
           onSubmit={(e) => {
             e.preventDefault()
@@ -191,8 +191,8 @@ function StatusRow(props: {
           }}
         >
           <label className="flex-1">
-            <span className="label-up mb-1 block">Move its steps to</span>
-            <select className="select select-sm w-full font-bold" value={replacement} onChange={(e) => setReplacement(e.target.value)}>
+            <span className="field-label">Move its steps to</span>
+            <select className="select select-sm w-full" value={replacement} onChange={(e) => setReplacement(e.target.value)}>
               {others.map((o) => (
                 <option key={o.id} value={o.id}>
                   {o.name}
@@ -226,12 +226,12 @@ function AddStatus({ ws, wf, write }: { ws: Membership; wf: Workflow; write: (w:
       }}
     >
       <label className="flex-1">
-        <span className="label-up mb-1 block">New status</span>
+        <span className="field-label">New status</span>
         <input className="input input-sm w-full" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
       </label>
       <label>
-        <span className="label-up mb-1 block">Category</span>
-        <select className="select select-sm w-36 font-bold" value={category} onChange={(e) => setCategory(e.target.value as Category)}>
+        <span className="field-label">Category</span>
+        <select className="select select-sm w-36" value={category} onChange={(e) => setCategory(e.target.value as Category)}>
           {categories.map((c) => (
             <option key={c.value} value={c.value}>
               {c.label}
@@ -255,8 +255,8 @@ function CreateWorkflow({ ws }: { ws: Membership }) {
     },
   })
   return (
-    <section aria-labelledby="wf-create" className="bg-surface border-line self-start border p-6">
-      <h2 id="wf-create" className="up mb-5 text-xl">
+    <section aria-labelledby="wf-create" className="box self-start">
+      <h2 id="wf-create" className="box-title mb-5">
         New workflow
       </h2>
       <ErrorAlert error={create.error} />

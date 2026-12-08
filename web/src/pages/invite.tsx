@@ -97,7 +97,7 @@ function AcceptAsNew({ token, inv }: { token: string; inv: InvitePreview }) {
   const here = `/invites/${token}`
   return (
     <>
-      <h2 className="up mb-4 text-lg">Create your account</h2>
+      <h2 className="box-title mb-4">Create your account</h2>
       <ErrorAlert error={accept.error} />
       <form
         onSubmit={(e) => {

@@ -43,11 +43,13 @@ export function ApiDocsPage() {
   }, [])
   return (
     <>
-      <header className="topnav">
+      <header className="topbar">
         <Logo />
-        <Link to="/" className="navlink">
-          Back to the app
-        </Link>
+        <div className="crumbs">
+          <Link to="/">Back to the app</Link>
+          <span className="sep">›</span>
+          <span aria-current="page">API</span>
+        </div>
         <div className="flex-1" />
         <ThemeToggle />
       </header>

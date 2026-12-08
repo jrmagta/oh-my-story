@@ -266,31 +266,84 @@
 }
 
 @layer components {
-  /* Uppercase labels. */
-  .up {
-    text-transform: uppercase;
-    font-weight: 800;
-    letter-spacing: -0.005em;
-  }
-  /* Nav is black in both themes, like the site. */
-  .topnav {
+  /* The top bar (design system: TopBar): logo, a divider, the breadcrumb, then the workspace's
+     sections or the map's views as tabs; search, help, theme and the account on the right. */
+  .topbar {
+    position: relative;
+    z-index: 25;
+    display: flex;
+    align-items: center;
+    gap: var(--oms-space-4);
+    height: var(--oms-topbar-height);
+    padding: 0 var(--oms-space-4);
     background: var(--oms-surface);
     color: var(--oms-ink);
     border-bottom: 1px solid var(--oms-line);
-    height: 68px;
+  }
+  .crumbs {
     display: flex;
     align-items: center;
-    gap: 28px;
-    padding: 0 28px;
+    gap: 6px;
+    min-width: 0;
+    height: 24px;
+    padding-left: var(--oms-space-4);
+    border-left: 1px solid var(--oms-line);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--oms-ink-muted);
+    white-space: nowrap;
   }
-  .topnav .navlink {
-    text-transform: uppercase;
-    font-weight: 800;
-    font-size: 15px;
+  .crumbs a:hover { color: var(--oms-ink); }
+  .crumbs [aria-current] { color: var(--oms-ink); overflow: hidden; text-overflow: ellipsis; }
+  .crumbs .sep { color: var(--oms-ink-faint); }
+  .tabs { display: flex; align-items: center; gap: var(--oms-space-1); }
+  .tab {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: var(--oms-control-md);
+    padding: 0 10px;
+    border-radius: var(--oms-radius-sm);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--oms-ink-muted);
+    white-space: nowrap;
   }
-  .topnav .navlink:hover,
-  .topnav .navlink[aria-current="page"] {
-    color: var(--oms-brand-strong);
+  .tab:hover { color: var(--oms-ink); background: var(--oms-surface-hover); }
+  .tab[aria-current="page"], .tab[aria-pressed="true"] { color: var(--oms-ink); }
+  .tab[aria-current="page"]::after, .tab[aria-pressed="true"]::after {
+    content: "";
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: -1px;
+    height: 3px;
+    border-radius: 3px 3px 0 0;
+    background: var(--oms-brand);
+  }
+  .topbar .tab[aria-current="page"]::after, .topbar .tab[aria-pressed="true"]::after { bottom: -8px; }
+  /* A square button with only an icon (design system: IconButton); aria-label is the name. */
+  .iconbtn {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: var(--oms-control-md);
+    height: var(--oms-control-md);
+    border-radius: var(--oms-radius-sm);
+    color: var(--oms-ink-muted);
+  }
+  .iconbtn:hover, .iconbtn[aria-expanded="true"] { background: var(--oms-surface-hover); color: var(--oms-ink); }
+  .iconbtn-sm { width: var(--oms-control-sm); height: var(--oms-control-sm); }
+  .kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 16px;
+    padding: 0 5px;
+    border-radius: 4px;
+    border: 1px solid var(--oms-line);
+    color: var(--oms-ink-muted);
+    background: var(--oms-surface);
   }
   /* The logo: a marigold backbone bar over a staircase of cards, then the wordmark. */
   .logo {
@@ -309,7 +362,18 @@
   .logo-bar { fill: var(--oms-brand); }
   .logo-tile { fill: var(--oms-ink); }
 
-  /* Ringed circle: colour disc, black ring, outer ring in the same colour. */
+  /* A person's initials on a swatch picked from their id (design system: Avatar). */
+  .avatar {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    border-radius: var(--oms-radius-pill);
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    line-height: 1;
+  }
+
+  /* Ringed circle: status discs and estimates on the map, until the map phase. */
   .ring-disc {
     --c: var(--oms-status-todo);
     display: inline-grid;
@@ -322,34 +386,65 @@
     color: var(--oms-ink-inverse);
     font-weight: 800;
   }
-  .ring-disc.red { --c: var(--oms-status-blocked); color: var(--oms-ink-inverse); }
-  .ring-disc.amber { --c: var(--oms-brand); color: var(--oms-on-brand); }
-  .ring-disc.green { --c: var(--oms-status-done); color: var(--oms-ink-inverse); }
 
-  /* Page header band. */
-  .band {
-    @apply bg-base-200 border-b border-line;
-    padding: 28px 0 24px;
+  /* A page's header on the canvas: the title in title-lg, its actions to the right. */
+  .page-head {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--oms-space-4);
+    margin-bottom: var(--oms-space-6);
   }
-  .band h1 {
-    font-size: 44px;
-    line-height: 1;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: -0.02em;
+  .page-head h1 {
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: 750;
+    letter-spacing: -0.01em;
   }
+  .page-head .sub { margin-top: 2px; font-size: 13px; color: var(--oms-ink-muted); }
+  /* Settings-like pages: one centred column, each section a surface box. */
+  .page {
+    max-width: calc(720px + 2 * var(--oms-space-6));
+    margin: 0 auto;
+    padding: var(--oms-space-8) var(--oms-space-6) var(--oms-space-12);
+  }
+  .page > * + * { margin-top: var(--oms-space-6); }
+  .page > .page-head + * { margin-top: 0; }
+  .box {
+    background: var(--oms-surface);
+    border: 1px solid var(--oms-line);
+    border-radius: var(--oms-radius-lg);
+    padding: var(--oms-space-6);
+  }
+  .box-title { font-size: 18px; line-height: 24px; font-weight: 700; }
+  .box-sub { font-size: 13px; color: var(--oms-ink-muted); }
+  /* Sign-in, setup, invite and reset: the lockup over a 400px box. */
+  .auth { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: var(--oms-space-12) var(--oms-space-4); }
+  .auth-top { position: relative; display: flex; justify-content: center; width: 100%; max-width: 400px; margin-bottom: var(--oms-space-8); }
+  .auth-top .iconbtn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
+  .auth-box {
+    width: 100%;
+    max-width: 400px;
+    padding: var(--oms-space-8);
+    background: var(--oms-surface);
+    border: 1px solid var(--oms-line);
+    border-radius: var(--oms-radius-lg);
+    box-shadow: var(--oms-shadow-pop);
+  }
+  .auth-title { margin: 4px 0 var(--oms-space-6); font-size: 40px; line-height: 44px; font-weight: 800; letter-spacing: -0.02em; }
+  /* A label above a field (design system: TextField). */
+  .field-label { display: block; margin-bottom: 6px; font-size: 13px; line-height: 18px; font-weight: 600; color: var(--oms-ink); }
+  .field-hint { display: block; margin-top: 6px; font-size: 12px; line-height: 16px; font-weight: 500; color: var(--oms-ink-muted); }
 
-  /* Rows with dividers, like the site's tour-dates list. */
+  /* Rows with hairlines between them, inside a box. */
   .rows > li {
-    @apply border-b border-line;
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: 14px 0;
+    gap: var(--oms-space-4);
+    padding: var(--oms-space-3) 0;
   }
-  .rows > li:first-child {
-    @apply border-t border-line;
-  }
+  .rows > li + li { border-top: 1px solid var(--oms-line); }
+  .rows > li:first-child { padding-top: 0; }
+  .rows > li:last-child { padding-bottom: 0; }
 
   /* ---- story map (docs/mockup/map-v3.html) ---- */
   .mhead {
@@ -378,9 +473,11 @@
     display: flex;
     flex-direction: column;
     gap: 14px;
-    background: var(--color-base-100);
-    border: 2px solid var(--color-base-content);
-    border-radius: var(--oms-radius-md);
+    background: var(--oms-surface-raised);
+    color: var(--oms-ink);
+    border: 1px solid var(--oms-line);
+    border-radius: var(--oms-radius-lg);
+    box-shadow: var(--oms-shadow-pop);
   }
   .summary-status { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .summary-status > span {
@@ -399,31 +496,16 @@
   .summary-releases .meter { width: 100%; background: var(--oms-surface-sunken); }
   .summary-releases .meter .done { background: var(--oms-status-done); }
   .mhead h1 {
-    font-size: 28px;
-    line-height: 1;
-    font-weight: 800;
-    text-transform: uppercase;
-    letter-spacing: -0.02em;
+    font-size: 24px;
+    line-height: 30px;
+    font-weight: 750;
+    letter-spacing: -0.01em;
   }
   .presence {
     display: flex;
     align-items: center;
     gap: 8px;
   }
-  /* The theme switch in the top bar: an outlined moon or sun on the black bar. */
-  .theme-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    color: var(--oms-ink-muted);
-  }
-  .theme-toggle:hover { background: var(--oms-surface-hover); color: var(--oms-ink); }
-  .theme-toggle:focus-visible { outline: 3px solid var(--oms-focus); outline-offset: 2px; }
-  .theme-toggle svg * { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-
   /* The top bar's connection icon: a plug, green when live, amber and pulsing while connecting, red and pulled out offline. */
   .conn { display: inline-flex; color: var(--oms-status-done); }
   .conn path { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
@@ -681,29 +763,32 @@
     top: calc(100% - 40px);
     z-index: 30;
     min-width: 16rem;
-    background: var(--color-base-100);
-    border: 2px solid var(--color-base-content);
-    border-radius: var(--oms-radius-md);
+    background: var(--oms-surface-raised);
+    color: var(--oms-ink);
+    border: 1px solid var(--oms-line);
+    border-radius: var(--oms-radius-lg);
+    box-shadow: var(--oms-shadow-pop);
     padding: 4px;
   }
   .mention-list li { padding: 5px 8px; border-radius: 5px; font-size: 13px; cursor: pointer; }
-  .mention-list li[aria-selected="true"] { background: var(--oms-brand); color: var(--oms-on-brand); }
+  .mention-list li[aria-selected="true"] { background: var(--oms-surface-hover); color: var(--oms-ink); box-shadow: inset 3px 0 0 var(--oms-brand); }
 
   /* Search: a nav button and a palette over the page. */
   .search-btn {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 5px 10px;
+    gap: var(--oms-space-2);
+    width: 220px;
+    height: var(--oms-control-sm);
+    padding: 0 6px 0 10px;
     border: 1px solid var(--oms-line-strong);
-    border-radius: 6px;
+    border-radius: var(--oms-radius-sm);
+    background: var(--oms-canvas);
     color: var(--oms-ink-muted);
-    font-size: 12px;
-    font-weight: 800;
-    text-transform: uppercase;
+    font-size: 13px;
   }
-  .search-btn:hover, .search-btn:focus-visible { color: var(--oms-ink); border-color: var(--oms-ink); }
-  .search-btn kbd { font-family: inherit; font-size: 11px; opacity: 0.8; }
+  .search-btn > span { flex: 1; text-align: left; }
+  .search-btn:hover { color: var(--oms-ink); }
   .palette-backdrop {
     position: fixed;
     inset: 0;
@@ -716,19 +801,20 @@
   }
   .palette {
     width: min(40rem, 92vw);
-    background: var(--color-base-100);
-    color: var(--color-base-content);
-    border: 2px solid var(--color-base-content);
-    border-radius: var(--oms-radius-md);
+    background: var(--oms-surface-raised);
+    color: var(--oms-ink);
+    border: 1px solid var(--oms-line);
+    border-radius: var(--oms-radius-lg);
+    box-shadow: var(--oms-shadow-pop);
     overflow: hidden;
   }
   .palette-input {
     width: 100%;
     padding: 14px 16px;
-    font-size: 17px;
-    font-weight: 700;
+    font-size: 16px;
+    font-weight: 500;
     background: transparent;
-    border-bottom: 2px solid var(--oms-line);
+    border-bottom: 1px solid var(--oms-line);
     outline: none;
   }
   .palette-list { max-height: 50vh; overflow-y: auto; }
@@ -739,9 +825,9 @@
     padding: 9px 16px;
     cursor: pointer;
   }
-  .palette-list li[aria-selected="true"] { background: var(--oms-brand); color: var(--oms-on-brand); }
-  .palette-key { font-size: 12px; font-weight: 800; align-self: center; }
-  .palette-title { font-weight: 700; }
+  .palette-list li[aria-selected="true"] { background: var(--oms-surface-hover); color: var(--oms-ink); box-shadow: inset 3px 0 0 var(--oms-brand); }
+  .palette-key { font-family: var(--font-mono); font-size: 11.5px; font-weight: 500; color: var(--oms-ink-muted); align-self: center; }
+  .palette-title { font-weight: 600; }
   .palette-where { grid-column: 2; font-size: 12px; font-weight: 600; opacity: 0.7; }
   .palette-empty { padding: 14px 16px; font-size: 14px; font-weight: 600; color: var(--oms-ink-muted); }
 
@@ -765,9 +851,11 @@
     max-width: min(90vw, 56rem);
     flex-wrap: wrap;
     padding: 12px 14px;
-    background: var(--color-base-100);
-    border: 2px solid var(--color-base-content);
-    border-radius: var(--oms-radius-md);
+    background: var(--oms-surface-raised);
+    color: var(--oms-ink);
+    border: 1px solid var(--oms-line);
+    border-radius: var(--oms-radius-lg);
+    box-shadow: var(--oms-shadow-pop);
   }
   .filter-pop fieldset { min-width: 9rem; max-height: 16rem; overflow-y: auto; }
   .filter-pop legend { margin-bottom: 6px; }
@@ -797,9 +885,11 @@
     flex-direction: column;
     gap: 8px;
     padding: 12px 14px;
-    background: var(--color-base-100);
-    border: 2px solid var(--color-base-content);
-    border-radius: var(--oms-radius-md);
+    background: var(--oms-surface-raised);
+    color: var(--oms-ink);
+    border: 1px solid var(--oms-line);
+    border-radius: var(--oms-radius-lg);
+    box-shadow: var(--oms-shadow-pop);
   }
   .views-pop li { display: flex; align-items: center; gap: 6px; }
   .view-pick {
@@ -811,7 +901,7 @@
     font-weight: 700;
   }
   .view-pick:hover, .view-pick:focus-visible { background: var(--oms-surface-sunken); }
-  .view-pick[aria-current="true"] { background: var(--oms-brand); color: var(--oms-on-brand); }
+  .view-pick[aria-current="true"] { background: var(--oms-surface-hover); color: var(--oms-ink); box-shadow: inset 3px 0 0 var(--oms-brand); }
   .views-save { display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--oms-line); padding-top: 10px; }
   .filter-chip {
     display: inline-flex;
@@ -831,13 +921,13 @@
   .step-card.dimmed { opacity: 0.25; }
   .step-card.dimmed:hover, .step-card.dimmed:focus-within { opacity: 0.6; }
 
-  /* The map fills the window below the top bar (68px) and scrolls inside
+  /* The map fills the window below the top bar and scrolls inside
      itself, so both its scrollbars sit at the window's edges, not at the bottom of a tall map. */
   .map-page {
     position: relative;
     display: flex;
     flex-direction: column;
-    height: calc(100dvh - 68px);
+    height: calc(100dvh - var(--oms-topbar-height));
   }
   /* Empty space on the map pans when dragged. */
   .map-scroll { cursor: grab; }
@@ -1020,7 +1110,7 @@
     width: 28px;
     height: 28px;
     border-radius: 50%;
-    border: 2px solid var(--color-base-content);
+    border: 1px solid color-mix(in srgb, var(--oms-ink) 22%, transparent);
   }
   .swatch[aria-pressed="true"] { outline: 3px solid var(--oms-brand); outline-offset: 1px; }
   .swatch.custom {
@@ -1068,7 +1158,7 @@
   .dep-step { flex: 1; text-align: left; font-weight: 600; }
   .dep-step:hover { text-decoration: underline; }
   .dep-finder { margin-top: 6px; }
-  .dep-hits { margin-top: 4px; border: 2px solid var(--color-base-content); border-radius: var(--oms-radius-md); max-height: 220px; overflow-y: auto; }
+  .dep-hits { margin-top: 4px; border: 1px solid var(--oms-line); border-radius: var(--oms-radius-md); background: var(--oms-surface-raised); max-height: 220px; overflow-y: auto; }
   .dep-hits button { display: block; width: 100%; text-align: left; padding: 5px 8px; font-size: 13px; }
   .dep-hits button:hover, .dep-hits button:focus-visible { background: var(--oms-surface-sunken); }
   .dep-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 2; }
@@ -1108,6 +1198,8 @@
   .menu-btn {
     width: 26px;
     height: 22px;
+    display: inline-grid;
+    place-items: center;
     border-radius: 6px;
     font-weight: 800;
     line-height: 1;
@@ -1120,28 +1212,36 @@
     right: 0;
     top: calc(100% + 4px);
     z-index: 30;
-    min-width: 11rem;
+    min-width: 208px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
-    padding: 6px;
-    background: var(--color-base-100);
-    color: var(--color-base-content);
-    border: 2px solid var(--color-base-content);
-    border-radius: var(--oms-radius-md);
+    padding: var(--oms-space-1);
+    background: var(--oms-surface-raised);
+    color: var(--oms-ink);
+    border: 1px solid var(--oms-line);
+    border-radius: var(--oms-radius-lg);
+    box-shadow: var(--oms-shadow-pop);
     text-transform: none;
-    font-size: 13px;
+    font-size: 14px;
+    font-weight: 500;
     letter-spacing: normal;
     cursor: default;
   }
   .menu-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: var(--oms-radius-sm);
     text-align: left;
-    padding: 5px 8px;
-    border-radius: 5px;
-    font-weight: 700;
+    font-weight: 500;
+    white-space: nowrap;
   }
-  .menu-item:hover, .menu-item:focus-visible { background: var(--oms-surface-sunken); }
+  .menu-item:hover, .menu-item:focus-visible { background: var(--oms-surface-hover); outline: none; }
   .menu-item.danger { color: var(--oms-status-blocked); }
+  .menu-item.danger:hover, .menu-item.danger:focus-visible { background: var(--oms-status-blocked-soft); }
+  .menu-sep { height: 1px; margin: var(--oms-space-1) 0; background: var(--oms-line); }
   .band-input { max-width: 22rem; }
   .icon-btn {
     font-weight: 800;
@@ -1173,26 +1273,39 @@
   /* Members: one row per person, under column headings. */
   .member-row {
     display: grid;
-    grid-template-columns: 34px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr) 8.5rem 7.5rem;
+    grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr) 7.5rem 6.5rem;
     align-items: center;
     gap: 12px;
   }
-  .member-head { padding: 0 0 6px; @apply text-ink-muted; font-size: 11px; font-weight: 800; text-transform: uppercase; }
+  /* Table headers: eyebrow text on a sunken band across the box. */
+  .member-head {
+    margin: 0 calc(-1 * var(--oms-space-6)) var(--oms-space-3);
+    padding: 6px var(--oms-space-6);
+    background: var(--oms-surface-sunken);
+    border-block: 1px solid var(--oms-line);
+    @apply text-ink-muted;
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
   .member-rows > li.member-row { display: grid; }
 
   /* /docs/api: Swagger UI has one, light, look, so it sits on a light panel in either theme. */
-  .api-docs { background: #fff; color: #1b1b1b; min-height: calc(100dvh - 68px); padding: 12px 0 40px; }
+  .api-docs { background: #fff; color: #1b1b1b; min-height: calc(100dvh - var(--oms-topbar-height)); padding: 12px 0 40px; }
   .api-docs-note { max-width: 1460px; margin: 0 auto; padding: 8px 20px; font-size: 14px; font-weight: 500; color: #3b4151; }
 
   /* Settings → Webhooks. */
   .hook { border-top: 1px solid var(--oms-line); padding-top: 12px; }
   .hook-events { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 18px; margin: 8px 0 0 24px; }
   .hook-deliveries { width: 100%; table-layout: fixed; font-size: 12px; }
-  .hook-deliveries th { text-align: left; @apply text-ink-muted; font-weight: 800; text-transform: uppercase; font-size: 11px; padding: 2px 6px 4px 0; }
+  .hook-deliveries th { text-align: left; @apply text-ink-muted; background: var(--oms-surface-sunken); font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; font-size: 11px; padding: 4px 6px; }
+  .hook-deliveries td:first-child { padding-left: 6px; }
   .hook-deliveries td { padding: 3px 6px 3px 0; border-top: 1px solid var(--oms-line); vertical-align: top; }
   .hook-deliveries th:nth-child(1) { width: 34%; }
   .hook-deliveries th:nth-child(3) { width: 9%; }
-  .hook-status { font-weight: 800; text-transform: uppercase; font-size: 11px; }
+  .hook-status { font-weight: 700; font-size: 12px; }
   .hook-status.sent { color: var(--oms-status-done); }
   .hook-status.pending { color: var(--oms-brand-strong); }
   .hook-status.failed { color: var(--oms-status-blocked); }
@@ -1201,7 +1314,7 @@
   .jira-off { border: 1px solid var(--oms-line); border-radius: 8px; padding: 12px 14px; }
   .jira-status { border-top: 1px solid var(--oms-line); padding-top: 14px; }
   .jira-fields { display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px; font-size: 13px; }
-  .jira-fields dt { font-weight: 800; text-transform: uppercase; font-size: 11px; @apply text-ink-muted; align-self: center; }
+  .jira-fields dt { font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; font-size: 11px; @apply text-ink-muted; align-self: center; }
   .jira-warnings { font-size: 13px; font-weight: 600; list-style: none; padding: 0; }
   .jira-warnings li::before { content: "⚠ "; color: var(--oms-brand-strong); }
 
@@ -1423,9 +1536,11 @@
     z-index: 20;
     width: 14rem;
     padding: 8px;
-    background: var(--color-base-100);
-    border: 2px solid var(--color-base-content);
-    border-radius: var(--oms-radius-md);
+    background: var(--oms-surface-raised);
+    color: var(--oms-ink);
+    border: 1px solid var(--oms-line);
+    border-radius: var(--oms-radius-lg);
+    box-shadow: var(--oms-shadow-pop);
     text-align: left;
   }
   .tag-chooser {
@@ -1476,7 +1591,7 @@
   .step-panel {
     position: fixed;
     right: 0;
-    top: 68px;
+    top: var(--oms-topbar-height);
     bottom: 0;
     width: 360px;
     @apply bg-base-200 border-l border-line;
@@ -1545,13 +1660,10 @@
   .markdown code { font-family: var(--font-mono); font-size: 0.92em; }
   .markdown img { max-width: 100%; max-height: 480px; border-radius: 6px; border: 1px solid var(--oms-line); }
 
-  /* Editable titles keep the look of the text they replace (buttons reset it),
-     unless the title carries its own .up styling. */
+  /* Editable titles keep the look of the text they replace (buttons reset it). */
   .inline-edit {
     cursor: pointer;
     text-align: inherit;
-  }
-  .inline-edit:not(.up) {
     text-transform: inherit;
     font-weight: inherit;
     letter-spacing: inherit;
@@ -1562,77 +1674,136 @@
     text-underline-offset: 4px;
   }
 
+  /* Toasts (design system: Toast): bottom centre, ink; errors in the blocked soft style. */
   .toasts {
     position: fixed;
-    left: 24px;
-    bottom: 24px;
+    left: 50%;
+    bottom: var(--oms-space-6);
+    transform: translateX(-50%);
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    z-index: 20;
-    max-width: 420px;
+    align-items: center;
+    gap: var(--oms-space-2);
+    z-index: 40;
   }
   .toast-item {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 10px 10px 10px 16px;
-    font-weight: 600;
+    gap: var(--oms-space-3);
+    min-width: 320px;
+    max-width: 440px;
+    padding: 10px 10px 10px var(--oms-space-4);
+    font-size: 14px;
+    font-weight: 500;
     background: var(--oms-ink);
     color: var(--oms-ink-inverse);
-    border: 1px solid var(--oms-line);
-    border-radius: 12px;
+    border-radius: var(--oms-radius-md);
     box-shadow: var(--oms-shadow-pop);
   }
-  .toast-item.error { background: var(--oms-status-blocked-soft); color: var(--oms-status-blocked); }
+  .toast-item.error { background: var(--oms-status-blocked-soft); color: var(--oms-status-blocked); border: 1px solid var(--oms-status-blocked); }
+  .toast-action {
+    padding: 4px 6px;
+    border-radius: var(--oms-radius-sm);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .toast-x { display: grid; place-items: center; width: 24px; height: 24px; border-radius: var(--oms-radius-sm); opacity: 0.75; }
+  .toast-action:hover, .toast-x:hover { background: color-mix(in srgb, currentColor 14%, transparent); opacity: 1; }
+  .toast-item :focus-visible { outline-color: currentColor; }
 
+  /* Eyebrow: uppercase labels above groups and table headers, written in sentence case. */
   .label-up {
     @apply text-ink-muted;
     text-transform: uppercase;
-    font-size: 12px;
-    font-weight: 800;
+    font-size: 11px;
+    line-height: 16px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
   }
 }
 
 /* daisyUI's component rules come after ours in the components layer, so these
    adjustments live in the utilities layer and work through daisyUI's variables. */
 @layer utilities {
+  /* Buttons (design system: Button). .btn alone and .btn-ol are the outline button; .btn-primary the
+     brand one; .btn-ghost is quiet; .btn-error is danger. 36px, or 28px with .btn-sm (24px .btn-xs). */
   .btn {
-    font-weight: 700;
     --btn-shadow: none;
     --btn-noise: none;
-  }
-  /* A quiet outline button: a faint border and tint of its text colour, a little stronger on hover. */
-  .btn-ol {
-    --btn-fg: var(--color-base-content);
-    --btn-bg: color-mix(in srgb, var(--btn-fg) 4%, transparent);
-    --btn-border: color-mix(in srgb, var(--btn-fg) 22%, transparent);
+    --btn-inset: none;
+    --btn-fg: var(--oms-ink);
+    --btn-bg: var(--oms-surface);
+    --btn-border: var(--oms-line-strong);
+    --size: var(--oms-control-md);
+    --btn-p: 14px;
+    --fontsize: 14px;
+    border-radius: var(--oms-radius-sm);
+    font-weight: 600;
+    line-height: 1;
+    text-transform: none;
+    letter-spacing: normal;
+    text-shadow: none;
     color: var(--btn-fg);
+    box-shadow: none;
+    transition-property: color, background-color, border-color;
+    transition-duration: 0.12s;
   }
-  .btn-ol:hover:not(:disabled) {
-    --btn-bg: color-mix(in srgb, var(--btn-fg) 10%, transparent);
-    --btn-border: color-mix(in srgb, var(--btn-fg) 35%, transparent);
-  }
-  /* On a release band or a toast: the surface's own text colour (white on black and green, black on
-     amber). In this layer because .btn-ol is; an override in the components layer loses to it. */
-  .band-row .btn-ol,
-  .toast-item .btn-ol {
+  .btn:hover:not(:disabled) { --btn-bg: var(--oms-surface-hover); --btn-border: var(--oms-line-strong); color: var(--btn-fg); }
+  .btn:active:not(:disabled) { translate: none; }
+  .btn:focus-visible { outline: 2px solid var(--oms-focus); outline-offset: 2px; }
+  .btn:disabled { opacity: 0.5; background-color: var(--btn-bg); color: var(--btn-fg); border-color: var(--btn-border); }
+  .btn-sm { --size: var(--oms-control-sm); --btn-p: 10px; --fontsize: 13px; }
+  .btn-xs { --size: 24px; --btn-p: 8px; --fontsize: 12px; }
+  .btn-primary { --btn-fg: var(--oms-on-brand); --btn-bg: var(--oms-brand); --btn-border: var(--oms-brand); }
+  .btn-primary:hover:not(:disabled) { --btn-bg: var(--oms-brand-hover); --btn-border: var(--oms-brand-hover); }
+  .btn-ghost { --btn-bg: transparent; --btn-border: transparent; }
+  .btn-ghost:hover:not(:disabled) { --btn-border: transparent; }
+  .btn-error { --btn-fg: var(--oms-status-blocked); --btn-border: var(--oms-status-blocked); }
+  .btn-error:hover:not(:disabled) { --btn-bg: var(--oms-status-blocked-soft); --btn-border: var(--oms-status-blocked); }
+  .btn[aria-pressed="true"] { --btn-bg: var(--oms-surface-sunken); --btn-border: var(--oms-ink-muted); }
+  /* On a coloured release band: the band's own text colour, a see-through ground, a tint on hover.
+     Until the map phase restyles the bands. */
+  .band-row .btn {
     --btn-fg: currentColor;
+    --btn-bg: transparent;
     --btn-border: color-mix(in srgb, currentColor 40%, transparent);
     color: inherit;
   }
-  /* .btn-ol fills with its text colour on hover, which on a band or toast is the surface's own text
-     colour: text and fill matched (black on black on amber). Tint instead, and the same when pressed. */
-  .band-row .btn-ol:hover:not(:disabled),
-  .band-row .btn-ol[aria-pressed="true"],
-  .toast-item .btn-ol:hover:not(:disabled) {
+  .band-row .btn:hover:not(:disabled),
+  .band-row .btn[aria-pressed="true"] {
     --btn-bg: color-mix(in srgb, currentColor 18%, transparent);
+    --btn-border: color-mix(in srgb, currentColor 40%, transparent);
     color: inherit;
   }
+  /* Fields (design system: TextField): 36px (28px with -sm), a line-strong border, the focus colour
+     as the ring. */
   .input,
-  .select {
+  .select,
+  .textarea {
+    --size: var(--oms-control-md);
     border-color: var(--oms-line-strong);
+    border-radius: var(--oms-radius-sm);
+    background-color: var(--oms-surface);
+    color: var(--oms-ink);
+    font-size: 14px;
+    box-shadow: none;
   }
+  .input-sm,
+  .select-sm { --size: var(--oms-control-sm); font-size: 13px; }
+  .input::placeholder, .textarea::placeholder { color: var(--oms-ink-faint); }
+  .input:focus, .input:focus-within, .select:focus, .select:focus-within, .textarea:focus {
+    outline: 2px solid var(--oms-focus);
+    outline-offset: 0;
+    border-color: var(--oms-focus);
+    box-shadow: none;
+  }
+  .input:disabled, .select:disabled, .textarea:disabled, fieldset:disabled .input, fieldset:disabled .select {
+    background-color: var(--oms-surface-sunken);
+    color: var(--oms-ink-muted);
+    border-color: var(--oms-line);
+  }
+  .input-error, .input[aria-invalid="true"] { border-color: var(--oms-status-blocked); }
   /* Renaming: a field that looks like the title it replaces, on whatever the card or band is.
      In the utilities layer: daisyUI's .input comes later in the components layer and would paint
      the field in the page's colour under the card's text colour. */

@@ -77,8 +77,7 @@ test('one step on two maps: added from its panel, edited once, live on both, tak
   await expect(there.locator('.linked-mark')).toHaveAttribute('title', 'Also on Web')
 
   // History names the move between maps.
-  await page.getByRole('button', { name: /^Actions for map/ }).click()
-  await page.getByRole('button', { name: 'Activity', exact: true }).click()
+  await page.getByRole('group', { name: 'View' }).getByRole('button', { name: 'History' }).click()
   await expect(page.getByText(`put ${step.key} on “Mobile”`)).toBeVisible()
   await expect(page.getByText(`took ${step.key} off “Web”`)).toBeVisible()
 

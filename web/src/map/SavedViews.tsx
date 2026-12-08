@@ -86,7 +86,10 @@ export function SavedViews() {
     <span
       className="relative"
       onKeyDown={(e) => {
-        if (e.key === 'Escape') setOpen(false)
+        if (e.key !== 'Escape') return
+        setOpen(false)
+        // Back to the button that opened it.
+        e.currentTarget.querySelector<HTMLElement>('[aria-expanded]')?.focus()
       }}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)

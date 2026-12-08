@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useOutletContext } from 'react-router'
 import { api, atLeast, type Label, type Membership } from '../api'
 import { ConfirmButton, ErrorAlert, Field, InlineText, Loading } from '../ui'
-import { PageBand } from './app'
+import { PageHead } from './app'
 
 const labelsKey = (slug: string) => ['ws', slug, 'labels'] as const
 
@@ -23,13 +23,13 @@ export function LabelsPage() {
   })
   return (
     <>
-      <PageBand kicker={`${ws.name} › Labels`} title="Labels" />
-      <main className="mx-auto grid max-w-5xl gap-12 px-7 py-10 lg:grid-cols-[1fr_340px]">
-        <section aria-labelledby="labels-h">
-          <h2 id="labels-h" className="label-up mb-3">
+      <main className="page">
+        <PageHead title="Labels" />
+        <section className="box" aria-labelledby="labels-h">
+          <h2 id="labels-h" className="sr-only">
             Labels
           </h2>
-          <p className="text-ink-muted mb-6 font-medium">
+          <p className="text-ink-muted mb-4">
             Labels are shared by every map in this workspace.
             {!canManage && ' Admins can rename and delete them.'}
           </p>
@@ -58,7 +58,7 @@ function LabelRow(props: { ws: Membership; label: Label; canManage: boolean; bus
   const { ws, label: l, canManage, write } = props
   return (
     <li>
-      <span className="min-w-0 flex-1 font-extrabold">
+      <span className="min-w-0 flex-1 font-semibold">
         <InlineText
           value={l.name}
           label={`label ${l.name}`}
@@ -83,8 +83,8 @@ function LabelRow(props: { ws: Membership; label: Label; canManage: boolean; bus
 function CreateLabel({ ws, write }: { ws: Membership; write: (w: () => Promise<unknown>) => Promise<unknown> }) {
   const [name, setName] = useState('')
   return (
-    <section aria-labelledby="label-create" className="bg-surface border-line self-start border p-6">
-      <h2 id="label-create" className="up mb-5 text-xl">
+    <section aria-labelledby="label-create" className="box self-start">
+      <h2 id="label-create" className="box-title mb-5">
         New label
       </h2>
       <form

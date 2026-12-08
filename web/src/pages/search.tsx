@@ -1,13 +1,19 @@
 import { useEffect, useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
+import { Search as SearchIcon } from 'lucide-react'
 import { api, type SearchHit } from '../api'
+
+/** True when a key press is going into a field, where / is just a character. */
+function typing(t: EventTarget | null): boolean {
+  return t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))
+}
 
 const isMac = typeof navigator !== 'undefined' && /Mac|iPhone|iPad/.test(navigator.platform)
 export const searchShortcut = isMac ? '⌘K' : 'Ctrl+K'
 
 /**
- * Search across the workspace's steps. Opens with Ctrl+K (⌘K on a Mac) or the
+ * Search across the workspace's steps. Opens with / (outside a field), Ctrl+K (⌘K on a Mac) or the
  * nav button; arrows choose a result and Enter opens it on its map, with its
  * panel open. Escape or clicking outside closes it.
  */
@@ -18,6 +24,9 @@ export function SearchPalette({ slug }: { slug: string }) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         setOpen((o) => !o)
+      } else if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !typing(e.target)) {
+        e.preventDefault()
+        setOpen(true)
       }
     }
     window.addEventListener('keydown', onKey)
@@ -25,8 +34,10 @@ export function SearchPalette({ slug }: { slug: string }) {
   }, [])
   return (
     <>
-      <button type="button" className="search-btn" aria-label="Search steps" onClick={() => setOpen(true)}>
-        Search <kbd>{searchShortcut}</kbd>
+      <button type="button" className="search-btn" aria-label="Search steps" title={`Search steps (/ or ${searchShortcut})`} onClick={() => setOpen(true)}>
+        <SearchIcon size={14} strokeWidth={1.75} aria-hidden />
+        <span>Search steps</span>
+        <kbd className="kbd">/</kbd>
       </button>
       {open && <Palette slug={slug} close={() => setOpen(false)} />}
     </>

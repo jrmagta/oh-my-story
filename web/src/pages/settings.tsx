@@ -4,7 +4,7 @@ import { useOutletContext } from 'react-router'
 import { api, atLeast, type Membership } from '../api'
 import { refreshSession } from '../session'
 import { ErrorAlert, Field, Notice } from '../ui'
-import { PageBand } from './app'
+import { PageHead } from './app'
 import { ProjectKeyField } from './project-key'
 import { ApiTokens } from './api-tokens'
 import { Webhooks } from './webhooks'
@@ -29,47 +29,52 @@ export function SettingsPage() {
   })
   return (
     <>
-      <PageBand kicker={`${ws.name} › Settings`} title="Settings" />
-      <main className="mx-auto max-w-xl px-7 py-10">
-        <ErrorAlert error={save.error} />
-        {save.isSuccess && <Notice>Settings saved.</Notice>}
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            save.mutate()
-          }}
-        >
-          <fieldset disabled={!canManage}>
-            <Field label="Workspace name">
-              <input className="input w-full" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
-            </Field>
-            <ProjectKeyField
-              name={name}
-              value={keyPrefix}
-              edited
-              current={ws.keyPrefix}
-              onChange={onKey}
-              onAvailability={setKeyOk}
-            />
-            <p className="text-ink-muted -mt-2 mb-4 text-[13px] font-medium">Existing steps keep their IDs; new steps use the new key.</p>
-            <Field label="Estimate unit" hint="What estimates count, such as points or days.">
-              <input
-                className="input w-full"
-                required
-                maxLength={20}
-                value={estimateUnit}
-                onChange={(e) => setEstimateUnit(e.target.value)}
+      <main className="page">
+        <PageHead title="Settings" />
+        <section className="box" aria-labelledby="workspace-h">
+          <h2 id="workspace-h" className="box-title mb-5">
+            Workspace
+          </h2>
+          <ErrorAlert error={save.error} />
+          {save.isSuccess && <Notice>Settings saved.</Notice>}
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              save.mutate()
+            }}
+          >
+            <fieldset disabled={!canManage}>
+              <Field label="Workspace name">
+                <input className="input w-full" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} />
+              </Field>
+              <ProjectKeyField
+                name={name}
+                value={keyPrefix}
+                edited
+                current={ws.keyPrefix}
+                onChange={onKey}
+                onAvailability={setKeyOk}
               />
-            </Field>
-          </fieldset>
-          {canManage ? (
-            <button className="btn btn-primary mt-2" disabled={save.isPending || !keyOk}>
-              Save settings
-            </button>
-          ) : (
-            <p className="text-ink-muted font-medium">Only admins change these settings.</p>
-          )}
-        </form>
+              <p className="field-hint -mt-2 mb-4">Existing steps keep their IDs; new steps use the new key.</p>
+              <Field label="Estimate unit" hint="What estimates count, such as points or days.">
+                <input
+                  className="input w-full"
+                  required
+                  maxLength={20}
+                  value={estimateUnit}
+                  onChange={(e) => setEstimateUnit(e.target.value)}
+                />
+              </Field>
+            </fieldset>
+            {canManage ? (
+              <button className="btn btn-primary mt-2" disabled={save.isPending || !keyOk}>
+                Save settings
+              </button>
+            ) : (
+              <p className="text-ink-muted">Only admins change these settings.</p>
+            )}
+          </form>
+        </section>
         {canManage && <ApiTokens ws={ws} />}
         {canManage && <Webhooks ws={ws} />}
         {canManage && <Jira ws={ws} />}

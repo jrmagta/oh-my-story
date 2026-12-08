@@ -54,7 +54,7 @@ export function ProjectKeyField(props: {
   return (
     <Field label="Project key" hint={`Step IDs look like ${value || 'KEY'}-1. Unique on this server.`}>
       <input
-        className={`input w-full font-extrabold uppercase ${taken || (value && !valid) ? 'input-error' : ''}`}
+        className={`input w-full font-mono uppercase ${taken || (value && !valid) ? 'input-error' : ''}`}
         required
         maxLength={10}
         pattern="[A-Z][A-Z0-9]{0,9}"
@@ -69,7 +69,7 @@ export function ProjectKeyField(props: {
           <span className="text-error">
             {value} is taken.{' '}
             {suggestion && (
-              <button type="button" className="link font-extrabold" onClick={() => onChange(suggestion, true)}>
+              <button type="button" className="link font-semibold" onClick={() => onChange(suggestion, true)}>
                 Use {suggestion}
               </button>
             )}

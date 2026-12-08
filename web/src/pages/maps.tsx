@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useNavigate, useOutletContext } from 'react-router'
 import { api, atLeast, type Membership, type StoryMap } from '../api'
 import { ConfirmButton, ErrorAlert, Field, Loading } from '../ui'
-import { PageBand } from './app'
+import { PageHead } from './app'
 import { workflowsKey } from './workflows'
 
 export const mapsKey = (slug: string) => ['ws', slug, 'maps'] as const
@@ -14,10 +14,10 @@ export function MapsPage() {
   const canEdit = atLeast(ws.role, 'editor')
   return (
     <>
-      <PageBand kicker={`${ws.name} › Story maps`} title="Story maps" />
-      <main className="mx-auto grid max-w-5xl gap-12 px-7 py-10 lg:grid-cols-[1fr_340px]">
-        <section aria-labelledby="maps-h">
-          <h2 id="maps-h" className="label-up mb-3">
+      <main className="page">
+        <PageHead title="Story maps" />
+        <section className="box" aria-labelledby="maps-h">
+          <h2 id="maps-h" className="sr-only">
             Maps
           </h2>
           {maps.isPending ? (
@@ -52,7 +52,7 @@ function MapRow({ ws, m, canEdit }: { ws: Membership; m: StoryMap; canEdit: bool
   return (
     <li>
       <div className="min-w-0 flex-1">
-        <Link to={to} className="up block truncate text-2xl hover:underline">
+        <Link to={to} className="block truncate text-[15px] font-semibold hover:underline">
           {m.name}
         </Link>
         {m.description && <span className="text-ink-muted block truncate text-sm font-medium">{m.description}</span>}
@@ -87,8 +87,8 @@ function CreateMap({ ws }: { ws: Membership }) {
     },
   })
   return (
-    <section aria-labelledby="map-create" className="bg-surface border-line self-start border p-6">
-      <h2 id="map-create" className="up mb-5 text-xl">
+    <section aria-labelledby="map-create" className="box self-start">
+      <h2 id="map-create" className="box-title mb-5">
         New map
       </h2>
       <ErrorAlert error={create.error} />
