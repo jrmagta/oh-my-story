@@ -1,10 +1,15 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 
 // Runs after shell.spec.ts, which creates the owner. Uses its own workspace.
 test.describe.configure({ mode: 'serial' })
 
 const owner = { email: 'owner@example.com', password: 'owner-password-123' }
 const slug = 'colours'
+
+/** The colour of a card's top strip. */
+async function strip(card: Locator) {
+  return card.evaluate((el) => getComputedStyle(el, '::before').backgroundColor)
+}
 
 async function signIn(page: Page) {
   await page.goto('/login')
@@ -37,11 +42,12 @@ test('backbone cards take a colour, keep it after a reload, and go back to defau
     await page.getByRole('group', { name: `Colours for ${label}` }).getByRole('button', { name: colour }).click()
   }
   await pick('activity Browse', 'Blue')
-  await expect(activity).toHaveCSS('background-color', 'rgb(46, 108, 199)')
-  await expect(activity).toHaveCSS('color', 'rgb(255, 255, 255)')
+  await expect.poll(() => strip(activity)).toBe('rgb(46, 108, 199)')
+  // The colour is a strip along the top; the card keeps its own ground and ink text.
+  await expect(activity).toHaveCSS('color', 'rgb(23, 24, 28)')
+  await expect(activity).toHaveCSS('background-color', 'rgb(255, 255, 255)')
   await pick('activity Search', 'Marigold')
-  // Marigold is light, so its text is ink.
-  await expect(page.locator('.map-act', { hasText: 'Search' })).toHaveCSS('color', 'rgb(23, 24, 28)')
+  await expect.poll(() => strip(page.locator('.map-act', { hasText: 'Search' }))).toBe('rgb(245, 178, 27)')
   await pick('objective Buy', 'Green')
 
   // The + on an activity's right edge opens a field in a new column right after it; entry stays
@@ -60,7 +66,7 @@ test('backbone cards take a colour, keep it after a reload, and go back to defau
   await expect(page.getByRole('button', { name: /^activity / })).toHaveCount(4)
 
   await page.reload()
-  await expect(activity).toHaveCSS('background-color', 'rgb(46, 108, 199)')
+  await expect.poll(() => strip(activity)).toBe('rgb(46, 108, 199)')
   await page.getByRole('button', { name: 'Actions for activity Browse' }).click()
   await page.getByRole('button', { name: 'Colour…' }).click()
   await expect(page.getByRole('group', { name: 'Colours for activity Browse' }).getByRole('button', { name: 'Blue' })).toHaveAttribute(
@@ -69,7 +75,7 @@ test('backbone cards take a colour, keep it after a reload, and go back to defau
   )
   // Without a colour of its own, an activity shows its objective's (Buy is green).
   await page.getByRole('group', { name: 'Colours for activity Browse' }).getByRole('button', { name: 'Objective colour' }).click()
-  await expect(activity).toHaveCSS('background-color', 'rgb(76, 154, 60)')
+  await expect.poll(() => strip(activity)).toBe('rgb(76, 154, 60)')
   const view = (await (await page.request.get(api)).json()) as { nodes: { title: string; colour: string | null }[] }
   expect(view.nodes.map((n) => [n.title, n.colour])).toEqual(
     expect.arrayContaining([
@@ -96,23 +102,23 @@ test('backbone cards take a colour, keep it after a reload, and go back to defau
   await page.getByRole('textbox', { name: 'New objective' }).fill('Return')
   await page.keyboard.press('Enter')
   await page.keyboard.press('Escape')
-  await expect(page.locator('.map-obj', { hasText: 'Return' })).toHaveCSS('background-color', 'rgb(76, 154, 60)')
+  await expect.poll(() => strip(page.locator('.map-obj', { hasText: 'Return' }))).toBe('rgb(76, 154, 60)')
   await page.getByRole('button', { name: 'Add activity to Return' }).click()
   await page.getByRole('textbox', { name: 'New activity in Return' }).fill('Send back')
   await page.keyboard.press('Enter')
   await page.keyboard.press('Escape')
-  await expect(page.locator('.map-act', { hasText: 'Send back' })).toHaveCSS('background-color', 'rgb(76, 154, 60)')
+  await expect.poll(() => strip(page.locator('.map-act', { hasText: 'Send back' }))).toBe('rgb(76, 154, 60)')
   await page.getByRole('button', { name: 'Actions for objective Return' }).click()
   await page.getByRole('button', { name: 'Colour…' }).click()
   await page.getByRole('group', { name: 'Colours for objective Return' }).getByRole('button', { name: 'Coral' }).click()
-  await expect(page.locator('.map-act', { hasText: 'Send back' })).toHaveCSS('background-color', 'rgb(232, 102, 74)')
+  await expect.poll(() => strip(page.locator('.map-act', { hasText: 'Send back' }))).toBe('rgb(232, 102, 74)')
   // The + Add activity placeholder after the last objective adds at its end, in its colour.
   await page.getByRole('button', { name: 'Add activity to Return' }).click()
   await page.getByRole('textbox', { name: 'New activity in Return' }).fill('Refund')
   await page.keyboard.press('Enter')
   await page.keyboard.press('Escape')
   await expect(page.locator('.map-act').last()).toContainText('Refund')
-  await expect(page.locator('.map-act', { hasText: 'Refund' })).toHaveCSS('background-color', 'rgb(232, 102, 74)')
+  await expect.poll(() => strip(page.locator('.map-act', { hasText: 'Refund' }))).toBe('rgb(232, 102, 74)')
 
   // The + after an objective's last activity adds another, in its colour.
   await page.locator('.map-act', { hasText: 'Receipt' }).hover()
@@ -120,7 +126,7 @@ test('backbone cards take a colour, keep it after a reload, and go back to defau
   await page.getByRole('textbox', { name: 'New activity in Buy' }).fill('Wish list')
   await page.keyboard.press('Enter')
   await page.keyboard.press('Escape')
-  await expect(page.locator('.map-act', { hasText: 'Wish list' })).toHaveCSS('background-color', 'rgb(245, 178, 27)')
+  await expect.poll(() => strip(page.locator('.map-act', { hasText: 'Wish list' }))).toBe('rgb(245, 178, 27)')
   await expect(page.getByRole('button', { name: /^activity / })).toHaveCount(7)
 
   // The + on a card's left edge adds before it.
@@ -157,9 +163,7 @@ test('steps take the colour of their activity until given their own', async ({ p
   await page.goto(`/w/${slug}/maps/${map.id}`)
 
   const card = page.locator(`[data-step="${step.id}"]`)
-  await expect(card).toHaveCSS('background-color', 'rgb(59, 130, 196)')
-  // Ink contrasts more than white on this blue.
-  await expect(card).toHaveCSS('color', 'rgb(23, 24, 28)')
+  await expect.poll(() => strip(card)).toBe('rgb(59, 130, 196)')
   // Under an activity with no colour, a step keeps the default look.
   await expect(page.locator(`[data-step="${other.id}"]`)).not.toHaveClass(/coloured/)
 
@@ -168,16 +172,15 @@ test('steps take the colour of their activity until given their own', async ({ p
   await page.getByRole('button', { name: `Actions for ${label}` }).click()
   await page.getByRole('button', { name: 'Colour…' }).click()
   await page.getByRole('group', { name: `Colours for ${label}` }).getByRole('button', { name: 'Marigold' }).click()
-  await expect(card).toHaveCSS('background-color', 'rgb(245, 178, 27)')
-  await expect(card).toHaveCSS('color', 'rgb(23, 24, 28)')
+  await expect.poll(() => strip(card)).toBe('rgb(245, 178, 27)')
 
   await page.reload()
-  await expect(card).toHaveCSS('background-color', 'rgb(245, 178, 27)')
+  await expect.poll(() => strip(card)).toBe('rgb(245, 178, 27)')
   await card.hover()
   await page.getByRole('button', { name: `Actions for ${label}` }).click()
   await page.getByRole('button', { name: 'Colour…' }).click()
   await page.getByRole('group', { name: `Colours for ${label}` }).getByRole('button', { name: 'Activity colour' }).click()
-  await expect(card).toHaveCSS('background-color', 'rgb(59, 130, 196)')
+  await expect.poll(() => strip(card)).toBe('rgb(59, 130, 196)')
   const view = (await (await page.request.get(api)).json()) as { steps: { id: string; colour: string | null }[] }
   expect(view.steps.find((s) => s.id === step.id)?.colour).toBeNull()
 })

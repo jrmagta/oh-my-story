@@ -13,7 +13,7 @@ M0 to M5 done (see `docs/M0.md` to `docs/M5.md`; API contract in `docs/API.md` a
 M5 is attachments (`docs/M5.md`): files on steps, objectives, activities and comments, stored in Postgres (`attachments` and `attachment_data`, 10 MB a file via `OMS_ATTACHMENT_MAX_MB` / the chart's `attachments.maxMB`, any type, only raster images served inline). Images pasted or dropped into descriptions and comments are saved as `![name](attachment:<id>)`, which the web app resolves to the workspace or share-link URL. Files for a comment being written are drafts until posted; a sweeper in each server deletes stale drafts and purges files deleted over 30 days ago. Share links can read the files of their own map.
 
 Since M5:
-- Step cards take their own colour (default: their activity's), set like objective and activity colours. An activity without a colour of its own shows its objective's (`nodeColour` in `web/src/map/layout.ts`).
+- Step cards take their own colour (default: their activity's), set like objective and activity colours. An activity without a colour of its own shows its objective's (`nodeColour` in `web/src/map/layout.ts`). Cards show their colour as a thin strip along the top edge rather than a fill (#93); an objective with none shows a grey strip.
 - Objective and activity titles show as typed (objectives were uppercase until #87). A backbone card's ⋯ menu sits over its corner rather than taking room from the title, and an "+ Add activity" placeholder sits under "+ Add objective".
 - Dependencies show as a small mark on the card that toggles that step's lines, instead of a "Blocked by" label.
 - Labels have no colour (grey chips).
