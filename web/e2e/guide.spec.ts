@@ -21,7 +21,7 @@ async function shot(name: string, target: Page | Locator = page) {
 test.beforeAll(async ({ browser }) => {
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 860 } })
   await ctx.addInitScript(() => {
-    if (!localStorage.getItem('oms-theme')) localStorage.setItem('oms-theme', 'blink-light')
+    if (!localStorage.getItem('oms-theme')) localStorage.setItem('oms-theme', 'oms-light')
   })
   page = await ctx.newPage()
   expect((await page.request.post('/api/setup', { data: owner })).ok()).toBe(true)
@@ -257,9 +257,9 @@ test('API docs', async () => {
 })
 
 test('dark theme', async () => {
-  await page.evaluate(() => localStorage.setItem('oms-theme', 'blink-dark'))
+  await page.evaluate(() => localStorage.setItem('oms-theme', 'oms-dark'))
   await page.goto(mapUrl)
   await expect(page.getByRole('button', { name: 'objective Buy', exact: true })).toBeVisible()
   await shot('map-dark')
-  await page.evaluate(() => localStorage.setItem('oms-theme', 'blink-light'))
+  await page.evaluate(() => localStorage.setItem('oms-theme', 'oms-light'))
 })

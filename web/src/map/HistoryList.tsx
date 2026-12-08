@@ -32,7 +32,7 @@ export function HistoryList(props: {
   return (
     <div>
       {rows.length === 0 ? (
-        <p className="text-muted px-5 py-4 font-medium">Nothing yet.</p>
+        <p className="text-ink-muted px-5 py-4 font-medium">Nothing yet.</p>
       ) : (
         <ol aria-label={props.label}>
           {rows.map(({ e, text }) => (
@@ -40,7 +40,7 @@ export function HistoryList(props: {
               <p className="font-medium">
                 <b className="font-extrabold">{e.actorName || 'Someone'}</b> {text}
               </p>
-              <p className="text-muted mt-0.5 flex gap-3 text-[12px] font-semibold">
+              <p className="text-ink-muted mt-0.5 flex gap-3 text-[12px] font-semibold">
                 <time dateTime={e.at} title={new Date(e.at).toLocaleString()}>
                   {ago(e.at)}
                 </time>

@@ -113,16 +113,16 @@ function MemberRow({ ws, m, onError }: { ws: Membership; m: Member; onError: (e:
           {/* A space between the names, so the row reads "Carol Directory"; the grid ignores it. */}{' '}
           <span className="truncate font-extrabold">
             {m.lastName}
-            {self && <span className="text-muted font-semibold"> (you)</span>}
+            {self && <span className="text-ink-muted font-semibold"> (you)</span>}
           </span>
         </>
       ) : (
         <span className="col-span-2 truncate font-extrabold">
           {m.displayName}
-          {self && <span className="text-muted font-semibold"> (you)</span>}
+          {self && <span className="text-ink-muted font-semibold"> (you)</span>}
         </span>
       )}
-      <span className="text-muted truncate text-sm font-medium" title={m.email}>
+      <span className="text-ink-muted truncate text-sm font-medium" title={m.email}>
         {m.email}
       </span>
       {canTouch ? (
@@ -184,7 +184,7 @@ function InviteRow({ ws, inv }: { ws: Membership; inv: Invite }) {
     <li>
       <div className="min-w-0 flex-1">
         <p className="truncate font-extrabold">{inv.email}</p>
-        <p className="text-muted text-sm font-medium">Expires {expiry.format(new Date(inv.expiresAt))}</p>
+        <p className="text-ink-muted text-sm font-medium">Expires {expiry.format(new Date(inv.expiresAt))}</p>
       </div>
       <span className="label-up w-36 text-right">{inv.role}</span>
       <div className="w-32 text-right">
@@ -229,11 +229,11 @@ function AddFromDirectory({ ws }: { ws: Membership }) {
   const oidc = providers.data?.oidc
   if (!oidc?.enabled || !oidc.directory) return null
   return (
-    <section aria-labelledby="directory-h" className="bg-base-200 border-line border p-6">
+    <section aria-labelledby="directory-h" className="bg-surface border-line border p-6">
       <h2 id="directory-h" className="up mb-2 text-xl">
         Add from {oidc.name}
       </h2>
-      <p className="text-muted mb-4 text-sm font-medium">
+      <p className="text-ink-muted mb-4 text-sm font-medium">
         People already in {oidc.name} become members at once and sign in with it. No email is sent.
       </p>
       {added && <Notice>{added} is a member now.</Notice>}
@@ -252,15 +252,15 @@ function AddFromDirectory({ ws }: { ws: Membership }) {
       </Field>
       {found.data && (
         <ul className="rows" aria-label={`People in ${oidc.name}`}>
-          {found.data.length === 0 && <li className="text-muted text-sm font-medium">Nobody matches.</li>}
+          {found.data.length === 0 && <li className="text-ink-muted text-sm font-medium">Nobody matches.</li>}
           {found.data.map((u) => (
             <li key={u.id} className="flex items-center gap-3 py-2">
               <span className="min-w-0 flex-1">
                 <span className="block truncate font-bold">{u.name}</span>
-                <span className="text-muted block truncate text-xs font-medium">{u.email}</span>
+                <span className="text-ink-muted block truncate text-xs font-medium">{u.email}</span>
               </span>
               {u.member ? (
-                <span className="text-muted text-xs font-extrabold uppercase">Member</span>
+                <span className="text-ink-muted text-xs font-extrabold uppercase">Member</span>
               ) : (
                 <button type="button" className="btn btn-xs btn-ol" aria-label={`Add ${u.name}`} disabled={add.isPending} onClick={() => add.mutate(u.id)}>
                   Add
@@ -289,7 +289,7 @@ function InviteForm({ ws }: { ws: Membership }) {
     },
   })
   return (
-    <section aria-labelledby="invite-h" className="bg-base-200 border-line border p-6">
+    <section aria-labelledby="invite-h" className="bg-surface border-line border p-6">
       <h2 id="invite-h" className="up mb-5 text-xl">
         Invite someone
       </h2>
@@ -317,7 +317,7 @@ function InviteForm({ ws }: { ws: Membership }) {
           {invite.isPending ? 'Sending…' : 'Send invite'}
         </button>
       </form>
-      <p className="text-muted mt-4 text-sm font-medium">They get an email with a link that works once and expires in 7 days.</p>
+      <p className="text-ink-muted mt-4 text-sm font-medium">They get an email with a link that works once and expires in 7 days.</p>
     </section>
   )
 }

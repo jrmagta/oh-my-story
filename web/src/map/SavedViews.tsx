@@ -57,7 +57,7 @@ export function SavedViews() {
         }}
       >
         {v.name}
-        {v.shared && v.createdBy !== user.id && <span className="text-muted text-xs font-semibold"> · {v.creatorName}</span>}
+        {v.shared && v.createdBy !== user.id && <span className="text-ink-muted text-xs font-semibold"> · {v.creatorName}</span>}
       </button>
       {v.createdBy === user.id && canShare && (
         <button
@@ -110,7 +110,7 @@ export function SavedViews() {
               <ul aria-label="Your views">{mine.map(row)}</ul>
             </>
           )}
-          {views.data?.length === 0 && <p className="text-muted text-sm font-medium">No saved views yet.</p>}
+          {views.data?.length === 0 && <p className="text-ink-muted text-sm font-medium">No saved views yet.</p>}
           {isActive(filter) && !current ? (
             <form
               className="views-save"
@@ -138,7 +138,7 @@ export function SavedViews() {
               </button>
             </form>
           ) : (
-            !isActive(filter) && <p className="text-muted text-sm font-medium">Set a filter to save it as a view.</p>
+            !isActive(filter) && <p className="text-ink-muted text-sm font-medium">Set a filter to save it as a view.</p>
           )}
         </div>
       )}

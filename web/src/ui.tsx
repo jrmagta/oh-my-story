@@ -2,10 +2,10 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { ApiError } from './api'
 
-type Theme = 'blink-dark' | 'blink-light'
+type Theme = 'oms-dark' | 'oms-light'
 
 function currentTheme(): Theme {
-  return document.documentElement.dataset.theme === 'blink-light' ? 'blink-light' : 'blink-dark'
+  return document.documentElement.dataset.theme === 'oms-light' ? 'oms-light' : 'oms-dark'
 }
 
 /** Opens the user guide, which the server embeds at /help/, in a new tab. */
@@ -22,8 +22,8 @@ export function HelpLink() {
 
 export function ThemeToggle() {
   const [theme, setTheme] = useState<Theme>(currentTheme)
-  const next: Theme = theme === 'blink-dark' ? 'blink-light' : 'blink-dark'
-  const label = next === 'blink-light' ? 'Light' : 'Dark'
+  const next: Theme = theme === 'oms-dark' ? 'oms-light' : 'oms-dark'
+  const label = next === 'oms-light' ? 'Light' : 'Dark'
   return (
     // A moon offers the dark theme, a sun the light one; the words are the tooltip.
     <button
@@ -42,7 +42,7 @@ export function ThemeToggle() {
       }}
     >
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden>
-        {next === 'blink-dark' ? (
+        {next === 'oms-dark' ? (
           <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" />
         ) : (
           <>
@@ -55,24 +55,21 @@ export function ThemeToggle() {
   )
 }
 
+/** The mark (a backbone bar over a staircase of cards, three, two, one) and the wordmark. */
 export function Logo() {
+  const tiles = [3, 2, 1].flatMap((n, col) =>
+    Array.from({ length: n }, (_, row) => (
+      <rect key={`${col}-${row}`} className="logo-tile" x={2 + col * 10} y={12 + row * 7} width={8} height={5} rx={1.5} />
+    )),
+  )
   return (
     <Link to="/" className="logo" aria-label="Oh My Story home">
-      Oh My Story
-      <i aria-hidden style={{ color: 'var(--color-brand-red)', background: 'var(--color-brand-red)' }} />
-      <i aria-hidden style={{ color: 'var(--color-brand-amber)', background: 'var(--color-brand-amber)' }} />
-      <i aria-hidden style={{ color: 'var(--color-brand-green)', background: 'var(--color-brand-green)' }} />
+      <svg width={22} height={22} viewBox="0 0 32 32" aria-hidden>
+        <rect className="logo-bar" x={2} y={2} width={28} height={8} rx={2.5} />
+        {tiles}
+      </svg>
+      <span aria-hidden>oh my story</span>
     </Link>
-  )
-}
-
-export function Stripe() {
-  return (
-    <div className="stripe" aria-hidden>
-      <b />
-      <b />
-      <b />
-    </div>
   )
 }
 
@@ -106,7 +103,6 @@ export function AuthShell({ kicker, title, children }: { kicker: string; title: 
         <div className="flex-1" />
         <ThemeToggle />
       </header>
-      <Stripe />
       <main className="mx-auto w-full max-w-[440px] px-4 py-14">
         <p className="label-up">{kicker}</p>
         <h1 className="up mt-1 mb-8 text-[40px] leading-none tracking-tight">{title}</h1>
@@ -121,7 +117,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
     <label className="mb-4 block">
       <span className="label-up mb-1.5 block">{label}</span>
       {children}
-      {hint && <span className="text-muted mt-1 block text-[13px] font-medium">{hint}</span>}
+      {hint && <span className="text-ink-muted mt-1 block text-[13px] font-medium">{hint}</span>}
     </label>
   )
 }
@@ -134,7 +130,7 @@ export function errorMessage(e: unknown): string {
 export function ErrorAlert({ error }: { error: unknown }) {
   if (!error) return null
   return (
-    <div role="alert" className="bg-brand-red mb-5 px-4 py-3 font-bold text-white">
+    <div role="alert" className="bg-status-blocked-soft text-status-blocked mb-5 rounded-[var(--oms-radius-md)] px-4 py-3 font-semibold">
       {typeof error === 'string' ? error : errorMessage(error)}
     </div>
   )
@@ -142,7 +138,7 @@ export function ErrorAlert({ error }: { error: unknown }) {
 
 export function Notice({ children }: { children: ReactNode }) {
   return (
-    <div role="status" className="bg-brand-green mb-5 px-4 py-3 font-bold text-white">
+    <div role="status" className="bg-status-done-soft text-status-done mb-5 rounded-[var(--oms-radius-md)] px-4 py-3 font-semibold">
       {children}
     </div>
   )

@@ -16,7 +16,7 @@ export function InvitePage() {
     const gone = preview.error instanceof ApiError && preview.error.status === 410
     return (
       <AuthShell kicker="Invite" title={gone ? 'Invite no longer valid' : 'Invite not found'}>
-        <p className="text-muted mb-6 font-medium">
+        <p className="text-ink-muted mb-6 font-medium">
           {gone
             ? 'This invite has already been used or has expired. Ask the person who invited you for a new one.'
             : 'Check that you copied the whole link from the email.'}
@@ -117,7 +117,7 @@ function AcceptAsNew({ token, inv }: { token: string; inv: InvitePreview }) {
         </button>
       </form>
       <SsoButton next={here} />
-      <p className="text-muted mt-8 text-sm font-medium">
+      <p className="text-ink-muted mt-8 text-sm font-medium">
         Already have an account?{' '}
         <Link className="link font-bold" to={`/login?next=${encodeURIComponent(here)}`}>
           Sign in to accept

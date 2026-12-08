@@ -51,7 +51,7 @@ export function SettingsPage() {
               onChange={onKey}
               onAvailability={setKeyOk}
             />
-            <p className="text-muted -mt-2 mb-4 text-[13px] font-medium">Existing steps keep their IDs; new steps use the new key.</p>
+            <p className="text-ink-muted -mt-2 mb-4 text-[13px] font-medium">Existing steps keep their IDs; new steps use the new key.</p>
             <Field label="Estimate unit" hint="What estimates count, such as points or days.">
               <input
                 className="input w-full"
@@ -67,7 +67,7 @@ export function SettingsPage() {
               Save settings
             </button>
           ) : (
-            <p className="text-muted font-medium">Only admins change these settings.</p>
+            <p className="text-ink-muted font-medium">Only admins change these settings.</p>
           )}
         </form>
         {canManage && <ApiTokens ws={ws} />}

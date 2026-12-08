@@ -26,7 +26,7 @@ export function PersonasPage() {
           <h2 id="personas-h" className="label-up mb-3">
             Personas
           </h2>
-          <p className="text-muted mb-6 font-medium">
+          <p className="text-ink-muted mb-6 font-medium">
             The people your maps serve. Link them to objectives from the objective's header on a map.
             {!canEdit && ' Editors can change them.'}
           </p>
@@ -36,7 +36,7 @@ export function PersonasPage() {
           ) : personas.isError ? (
             <ErrorAlert error={personas.error} />
           ) : personas.data.length === 0 ? (
-            <p className="text-muted font-medium">No personas yet.</p>
+            <p className="text-ink-muted font-medium">No personas yet.</p>
           ) : (
             <ul className="rows" aria-label="Personas">
               {personas.data.map((p) => (
@@ -79,7 +79,7 @@ function PersonaRow(props: { ws: Membership; persona: Persona; canEdit: boolean;
             onSave={(name) => write(() => api.patchPersona(ws.slug, p.id, { name }))}
           />
         </span>
-        <span className="text-muted block text-sm font-medium">
+        <span className="text-ink-muted block text-sm font-medium">
           {canEdit ? (
             <InlineText
               value={p.description || 'Add a description'}
@@ -112,7 +112,7 @@ function CreatePersona({ ws, write }: { ws: Membership; write: (w: () => Promise
   const [name, setName] = useState('')
   const [description, setDescription] = useState('')
   return (
-    <section aria-labelledby="persona-create" className="bg-base-200 border-line self-start border p-6">
+    <section aria-labelledby="persona-create" className="bg-surface border-line self-start border p-6">
       <h2 id="persona-create" className="up mb-5 text-xl">
         New persona
       </h2>

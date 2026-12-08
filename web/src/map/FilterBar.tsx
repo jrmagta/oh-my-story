@@ -128,7 +128,7 @@ export function FilterBar({ panelOpen }: { panelOpen: boolean }) {
               Hide
             </button>
           </span>
-          <span className="text-muted text-sm font-bold" role="status">
+          <span className="text-ink-muted text-sm font-bold" role="status">
             {match?.size ?? 0} of {view.steps.length} steps match
           </span>
           <button type="button" className="btn btn-xs btn-ol" onClick={() => setFilter({ ...emptyFilter, mode: filter.mode })}>

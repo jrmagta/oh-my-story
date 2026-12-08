@@ -6,7 +6,7 @@ import { MapDnd } from '../map/dnd'
 import { FilterBar } from '../map/FilterBar'
 import { useViewPrefs } from '../map/viewPrefs'
 import { ago } from '../map/history'
-import { ErrorAlert, Loading, Logo, Stripe, ThemeToggle } from '../ui'
+import { ErrorAlert, Loading, Logo, ThemeToggle } from '../ui'
 import { deriveMap, mapKey, MapCanvas, MapHeader, MapProvider, useDepLines, useMap, useMapSearch, type MapCtx } from './map'
 import { MapViewport } from '../map/navigation'
 import { NodePanel, StepPanel } from './step-panel'
@@ -56,7 +56,7 @@ export function ShareDialog({ close }: { close: () => void }) {
             <span>✕</span>
           </button>
         </div>
-        <p className="text-muted text-sm font-medium">
+        <p className="text-ink-muted text-sm font-medium">
           Anyone with a link sees this map without signing in: steps, their details, labels and personas. They do not see
           comments, history, or who is assigned.
         </p>
@@ -88,11 +88,11 @@ export function ShareDialog({ close }: { close: () => void }) {
             >
               {copied ? 'Copied' : 'Copy'}
             </button>
-            <p className="text-muted col-span-2 text-[13px] font-medium">Copy it now: it is shown only once. Lost links can be revoked and made again.</p>
+            <p className="text-ink-muted col-span-2 text-[13px] font-medium">Copy it now: it is shown only once. Lost links can be revoked and made again.</p>
           </div>
         )}
         <h3 className="label-up mt-2">Links</h3>
-        {links.data?.length === 0 && <p className="text-muted text-sm font-medium">No links yet.</p>}
+        {links.data?.length === 0 && <p className="text-ink-muted text-sm font-medium">No links yet.</p>}
         <ul className="share-links" aria-label="Share links">
           {links.data?.map((l) => {
             const expired = l.expiresAt !== null && new Date(l.expiresAt) < new Date()
@@ -100,7 +100,7 @@ export function ShareDialog({ close }: { close: () => void }) {
               <li key={l.id}>
                 <span className="flex-1 text-sm font-semibold">
                   By {l.creatorName || 'a former member'}, {ago(l.createdAt)}
-                  <span className="text-muted block text-[12px]">
+                  <span className="text-ink-muted block text-[12px]">
                     {l.expiresAt ? (expired ? 'Expired' : `Expires ${new Date(l.expiresAt).toLocaleDateString()}`) : 'Never expires'}
                     {' · '}
                     {l.lastUsedAt ? `opened ${ago(l.lastUsedAt)}` : 'not opened yet'}
@@ -169,7 +169,6 @@ export function SharedMapPage() {
         <div className="flex-1" />
         <ThemeToggle />
       </header>
-      <Stripe />
       {shared.isPending ? (
         <Loading />
       ) : !ctx ? (
@@ -177,7 +176,7 @@ export function SharedMapPage() {
           {shared.error instanceof ApiError && shared.error.status === 404 ? (
             <>
               <h1 className="up mb-3 text-3xl">Link not available</h1>
-              <p className="text-muted font-medium">This link was revoked or has expired. Ask whoever sent it for a new one.</p>
+              <p className="text-ink-muted font-medium">This link was revoked or has expired. Ask whoever sent it for a new one.</p>
             </>
           ) : (
             <ErrorAlert error={shared.error} />

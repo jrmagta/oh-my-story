@@ -102,7 +102,7 @@ function DependencyRow(props: {
   return (
     <div className="dep-row" role="group" aria-label={`${title} for ${stepKey}`}>
       <div className="flex items-center">
-        <span className="text-muted flex-1 text-xs font-extrabold uppercase">{title}</span>
+        <span className="text-ink-muted flex-1 text-xs font-extrabold uppercase">{title}</span>
         {onAdd && !adding && (
           <button type="button" className="btn btn-xs btn-ol" onClick={() => setAdding(true)}>
             + Add
@@ -119,7 +119,7 @@ function DependencyRow(props: {
                 </button>
               ) : (
                 <Link className="dep-step" to={`/w/${ws.slug}/maps/${l.mapId}?step=${l.id}`}>
-                  <b>{l.key}</b> {l.title} <span className="text-muted">· {l.mapName}</span>
+                  <b>{l.key}</b> {l.title} <span className="text-ink-muted">· {l.mapName}</span>
                 </Link>
               )}
               {l.done && <span className="sr-only"> (done)</span>}
@@ -192,11 +192,11 @@ function StepFinder(props: { label: string; exclude: Set<string>; onPick: (stepI
       />
       {hits !== null && (
         <ul className="dep-hits" aria-label="Matching steps">
-          {shown.length === 0 && <li className="text-muted px-2 py-1 text-sm">No other steps match.</li>}
+          {shown.length === 0 && <li className="text-ink-muted px-2 py-1 text-sm">No other steps match.</li>}
           {shown.map((h) => (
             <li key={h.stepId}>
               <button type="button" onClick={() => onPick(h.stepId)}>
-                <b>{h.key}</b> {h.title} <span className="text-muted">· {h.mapName}</span>
+                <b>{h.key}</b> {h.title} <span className="text-ink-muted">· {h.mapName}</span>
               </button>
             </li>
           ))}

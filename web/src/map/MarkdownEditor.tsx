@@ -156,7 +156,7 @@ export function MarkdownEditor({
         <button type="button" className="btn btn-sm btn-ol" onClick={onCancel}>
           Cancel
         </button>
-        <span className="text-muted ml-auto text-xs font-medium">Paste or drop files to attach</span>
+        <span className="text-ink-muted ml-auto text-xs font-medium">Paste or drop files to attach</span>
       </div>
     </>
   )

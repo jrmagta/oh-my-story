@@ -43,7 +43,7 @@ export function ApiTokens({ ws }: { ws: Membership }) {
       <h2 id="api-tokens" className="up text-xl">
         API tokens
       </h2>
-      <p className="text-muted mt-1 mb-4 text-sm font-medium">
+      <p className="text-ink-muted mt-1 mb-4 text-sm font-medium">
         Scripts and other tools use a token as <code>Authorization: Bearer oms_…</code> on this workspace's API. Read tokens act
         like a viewer, write tokens like an editor; history names the token. The{' '}
         <a className="underline" href="/docs/api" target="_blank" rel="noreferrer">
@@ -107,18 +107,18 @@ export function ApiTokens({ ws }: { ws: Membership }) {
           >
             {copied ? 'Copied' : 'Copy'}
           </button>
-          <p className="text-muted col-span-2 text-[13px] font-medium">Copy it now: it is shown only once. A lost token can be revoked and made again.</p>
+          <p className="text-ink-muted col-span-2 text-[13px] font-medium">Copy it now: it is shown only once. A lost token can be revoked and made again.</p>
         </div>
       )}
-      {tokens.data?.length === 0 && <p className="text-muted mt-4 text-sm font-medium">No tokens yet.</p>}
+      {tokens.data?.length === 0 && <p className="text-ink-muted mt-4 text-sm font-medium">No tokens yet.</p>}
       <ul className="share-links mt-4" aria-label="API tokens">
         {tokens.data?.map((t) => {
           const expired = t.expiresAt !== null && new Date(t.expiresAt) < new Date()
           return (
             <li key={t.id}>
               <span className="flex-1 text-sm font-semibold">
-                {t.name} <code className="text-muted text-[12px]">{t.prefix}…</code>
-                <span className="text-muted block text-[12px]">
+                {t.name} <code className="text-ink-muted text-[12px]">{t.prefix}…</code>
+                <span className="text-ink-muted block text-[12px]">
                   {t.scope === 'write' ? 'Read and write' : 'Read'} · by {t.creatorName || 'a former member'}, {ago(t.createdAt)} ·{' '}
                   {t.expiresAt ? (expired ? 'expired' : `expires ${new Date(t.expiresAt).toLocaleDateString()}`) : 'never expires'} ·{' '}
                   {t.lastUsedAt ? `used ${ago(t.lastUsedAt)}` : 'not used yet'}

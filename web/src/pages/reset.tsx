@@ -14,7 +14,7 @@ export function ForgotPage() {
       {send.isSuccess ? (
         <>
           <Notice>Check your inbox.</Notice>
-          <p className="text-muted mb-6 font-medium">
+          <p className="text-ink-muted mb-6 font-medium">
             If an account with a password uses {email}, we've sent it a link to choose a new one. The link works once, for one
             hour. Accounts that sign in with single sign-on have no password here to reset.
           </p>
@@ -24,7 +24,7 @@ export function ForgotPage() {
         </>
       ) : (
         <>
-          <p className="text-muted mb-6 font-medium">Enter your email and we'll send you a link to choose a new password.</p>
+          <p className="text-ink-muted mb-6 font-medium">Enter your email and we'll send you a link to choose a new password.</p>
           <ErrorAlert error={send.error} />
           <form
             onSubmit={(e) => {
@@ -70,7 +70,7 @@ export function ResetPage() {
     const gone = preview.error instanceof ApiError && preview.error.status === 410
     return (
       <AuthShell kicker="Password" title="Link no longer valid">
-        <p className="text-muted mb-6 font-medium">
+        <p className="text-ink-muted mb-6 font-medium">
           {gone ? 'This reset link was used, replaced by a newer one, or is over an hour old.' : 'Something went wrong. Try again.'}
         </p>
         <Link className="btn btn-primary" to="/forgot">
@@ -81,7 +81,7 @@ export function ResetPage() {
   }
   return (
     <AuthShell kicker="Password" title="Choose a new password">
-      <p className="text-muted mb-6 font-medium">
+      <p className="text-ink-muted mb-6 font-medium">
         For <b className="text-base-content break-all">{preview.data.email}</b>. Saving it signs you out everywhere else.
       </p>
       <ErrorAlert error={reset.error} />

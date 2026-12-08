@@ -27,7 +27,7 @@ export function Roadmap() {
   const now = today()
 
   if (bb.columns.length === 0) {
-    return <p className="text-muted py-10 font-medium">An empty map: add objectives and activities on the Map first.</p>
+    return <p className="text-ink-muted py-10 font-medium">An empty map: add objectives and activities on the Map first.</p>
   }
 
   const style: CSSProperties = { gridTemplateColumns: `minmax(10rem, max-content) repeat(${columns.length}, 220px)` }

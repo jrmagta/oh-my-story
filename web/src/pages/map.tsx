@@ -7,7 +7,7 @@ import { HistoryList } from '../map/HistoryList'
 import { liveLabel, useLiveMap, type LiveState, type PresentUser } from '../map/live'
 import { backbone, bands, cellKey, cells, inheritedColour, nodeColour, type Adding, type Band, type Card, type Column } from '../map/layout'
 import { amount, formatEstimate, totals, type Total, type Totals } from '../map/estimates'
-import { nodeStyle, palette } from '../map/colours'
+import { neutralSwatch, nodeStyle, palette } from '../map/colours'
 import { colourFor, TagChooser } from '../map/TagPicker'
 import { CardMenu, MenuItem } from '../map/CardMenu'
 import { matching, readFilter, writeFilter, type Filter } from '../map/filter'
@@ -289,7 +289,7 @@ export function MapPage() {
       <>
         <PageBand kicker={`${ws.name} › Story maps`} title={notFound ? 'Not found' : 'Error'} />
         <main className="mx-auto max-w-5xl px-7 py-10">
-          {notFound ? <p className="text-muted mb-6 font-medium">This map doesn't exist or was deleted.</p> : <ErrorAlert error={query.error} />}
+          {notFound ? <p className="text-ink-muted mb-6 font-medium">This map doesn't exist or was deleted.</p> : <ErrorAlert error={query.error} />}
           <Link className="btn btn-primary" to={`/w/${ws.slug}/maps`}>
             All maps
           </Link>
@@ -475,7 +475,7 @@ export function MapHeader(props: {
           </button>
         )}
         {exporting === 'busy' && (
-          <span className="text-muted text-xs font-bold" role="status">
+          <span className="text-ink-muted text-xs font-bold" role="status">
             Exporting…
           </span>
         )}
@@ -577,7 +577,7 @@ function Summary() {
                 <li key={b.key}>
                   <span className="truncate">{b.release?.name ?? 'Unscheduled'}</span>
                   {t ? <Meter total={t} /> : <span className="meter" />}
-                  <span className="text-muted text-right">
+                  <span className="text-ink-muted text-right">
                     {t?.byCategory.done ?? 0}/{t?.steps ?? 0}
                   </span>
                 </li>
@@ -606,7 +606,7 @@ export function MapGrid() {
     return (
       <div className="max-w-xl py-10">
         <p className="up mb-2 text-2xl">An empty map</p>
-        <p className="text-muted mb-6 font-medium">Start the backbone with an objective, then add its activities and the steps under them.</p>
+        <p className="text-ink-muted mb-6 font-medium">Start the backbone with an objective, then add its activities and the steps under them.</p>
         {canEdit && <StartAdd adding={{ level: 'objective', parentId: null }} label="Add objective" />}
       </div>
     )
@@ -936,7 +936,7 @@ function ColourChooser(props: { colour: string | null; label: string; defaultLab
         <input
           type="color"
           aria-label="Any colour"
-          defaultValue={(colour ?? '#8A8A93').toLowerCase()}
+          defaultValue={(colour ?? neutralSwatch).toLowerCase()}
           ref={(el) => {
             if (el) el.onchange = () => onPick(el.value.toUpperCase())
           }}
