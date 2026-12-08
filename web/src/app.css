@@ -363,13 +363,13 @@
   .logo-tile { fill: var(--oms-ink); }
 
   /* A person's initials on a swatch picked from their id (design system: Avatar). */
-  .avatar {
+  /* Not .avatar: daisyUI has one, in a later layer, that makes it a flex box and puts the initials off centre. */
+  .oms-avatar {
     display: inline-grid;
     place-items: center;
     flex: none;
     border-radius: var(--oms-radius-pill);
     font-weight: 700;
-    letter-spacing: 0.02em;
     line-height: 1;
   }
 
@@ -704,6 +704,7 @@
   .replies { margin: var(--oms-space-3) 0 0 44px; display: flex; flex-direction: column; gap: var(--oms-space-3); }
   .comment { display: flex; gap: var(--oms-space-3); }
   .comment-body { flex: 1; min-width: 0; }
+  .comment > .oms-avatar { margin-top: 2px; }
   .comment header { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px var(--oms-space-2); font-size: 14px; line-height: 20px; }
   .comment header strong { font-weight: 600; }
   .comment header .text-ink-muted { font-size: 12px; }
@@ -1761,8 +1762,6 @@
 /* daisyUI's component rules come after ours in the components layer, so these
    adjustments live in the utilities layer and work through daisyUI's variables. */
 @layer utilities {
-  /* A comment's avatar sits by its first line (daisyUI centres avatars, in a later layer). */
-  .comment > .avatar { align-self: flex-start; margin-top: 2px; }
   /* Buttons (design system: Button). .btn alone and .btn-ol are the outline button; .btn-primary the
      brand one; .btn-ghost is quiet; .btn-error is danger. 36px, or 28px with .btn-sm (24px .btn-xs). */
   .btn {
