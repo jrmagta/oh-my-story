@@ -3,7 +3,7 @@ import { nodeStyle } from '../map/colours'
 import { backbone, bands, cellKey, cells, nodeColour } from '../map/layout'
 import { UNSCHEDULED_BAND } from '../map/viewPrefs'
 import type { MapNode, Release } from '../api'
-import { Cell, formatDate, Progress, useMap } from './map'
+import { Cell, currentReleaseId, formatDate, Progress, useMap } from './map'
 
 /** Today as YYYY-MM-DD in the viewer's time zone, to compare with target dates. */
 function today(): string {
@@ -25,6 +25,7 @@ export function Roadmap() {
   const focused = all.filter((b) => (b.release?.id ?? UNSCHEDULED_BAND) === prefs.focus)
   const columns = focused.length ? focused : all
   const now = today()
+  const current = currentReleaseId(all, totals.releases)
 
   if (bb.columns.length === 0) {
     return <p className="text-ink-muted py-10 font-medium">An empty map: add objectives and activities on the Map first.</p>
@@ -38,20 +39,22 @@ export function Roadmap() {
         const total = totals.releases.get(b.release?.id ?? '')
         const late = isLate(b.release, now, total?.steps ?? 0, total?.byCategory.done ?? 0)
         const name = b.release?.name ?? 'Unscheduled'
+        const isCurrent = !!b.release && b.release.id === current
         return (
           <div
             key={b.key}
-            className={`rm-release ${late ? 'late' : ''} ${b.release ? '' : 'unscheduled'}`}
+            className={`rm-release ${late ? 'late' : ''} ${b.release ? '' : 'unscheduled'} ${isCurrent ? 'current' : ''}`}
             style={{ gridColumn: i + 2 }}
             role="heading"
             aria-level={2}
             aria-label={`Release ${name}${late ? ', late' : ''}`}
           >
+            <span className="label-up kicker">{!b.release ? 'Not planned' : isCurrent ? 'Current release' : 'Release'}</span>
             <span className="rm-name">
-              {name}
-              {late && <span className="pill late-pill">Late</span>}
+              <span className="truncate">{name}</span>
+              {late && <span className="status-chip blocked late-pill">Late</span>}
             </span>
-            <span className="rm-date">{b.release?.targetDate ? formatDate(b.release.targetDate) : b.release ? 'No date' : 'Not planned'}</span>
+            {b.release && <span className="rm-date">{b.release.targetDate ? formatDate(b.release.targetDate) : 'No date'}</span>}
             <span className="rm-sum">{total ? <Progress total={total} label={name} /> : 'No steps'}</span>
           </div>
         )

@@ -66,8 +66,8 @@ export function DependencySection({ stepId, stepKey }: { stepId: string; stepKey
   const linked = new Set([stepId, ...blockedBy.map((l) => l.id), ...blocks.map((l) => l.id)])
   const create = (b: { blockerId: string; blockedId: string }) => run(() => api.createDependency(ws.slug, view.map.id, b))
   return (
-    <section className="border-line border-b px-5 py-4" aria-label="Dependencies">
-      <h3 className="label-up mb-2">Dependencies</h3>
+    <section className="panel-section" aria-label="Dependencies">
+      <h3 className="label-up section-head">Dependencies</h3>
       <DependencyRow
         title="Blocked by"
         items={blockedBy}
@@ -100,7 +100,7 @@ function DependencyRow(props: {
   return (
     <div className="dep-row" role="group" aria-label={`${title} for ${stepKey}`}>
       <div className="flex items-center">
-        <span className="text-ink-muted flex-1 text-xs font-extrabold uppercase">{title}</span>
+        <span className="dep-title flex-1">{title}</span>
         {onAdd && !adding && (
           <button type="button" className="btn btn-xs btn-ol" onClick={() => setAdding(true)}>
             + Add

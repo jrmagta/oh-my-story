@@ -5,7 +5,7 @@ import { mapKey, useMap } from '../pages/map'
 import { useSession } from '../session'
 import { errorMessage } from '../ui'
 import { isActive, writeFilter, type Filter } from './filter'
-import { Bookmark } from 'lucide-react'
+import { Bookmark, X } from 'lucide-react'
 
 /** Two filters are the same view when they write the same URL query. */
 const sameFilter = (a: Filter, b: Filter) => writeFilter(new URLSearchParams(), a).toString() === writeFilter(new URLSearchParams(), b).toString()
@@ -73,11 +73,11 @@ export function SavedViews() {
       {(v.createdBy === user.id || (v.shared && isAdmin)) && (
         <button
           type="button"
-          className="icon-btn"
+          className="iconbtn iconbtn-sm"
           aria-label={`Delete view ${v.name}`}
           onClick={() => write.mutate(() => api.deleteView(ws.slug, view.map.id, v.id))}
         >
-          <span>✕</span>
+          <X size={16} strokeWidth={1.75} aria-hidden />
         </button>
       )}
     </li>

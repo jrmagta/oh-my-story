@@ -32,7 +32,7 @@ The app is paper-white and ink, with one warm colour, marigold, kept for the mai
 | 1 ✅ | **Foundations.** Tokens, `oms-light`/`oms-dark` themes, Figtree and JetBrains Mono, the theme-name migration, logo and favicon, the swatch palette and `textOn()`. Layout unchanged | main | e2e unchanged and green; screenshots of the map, a settings page and sign-in in both themes; a stored `blink-dark` opens dark |
 | 2 ✅ | **Chrome.** Top bar (logo, breadcrumb, Map / Roadmap / History tabs, search, help, theme, avatar) replacing the black nav and stripe; buttons (outline, primary, quiet, danger); fields; menus and pickers; toasts; settings, members, labels, personas, workflows, webhooks, Jira and API token pages as one 720px column; sign-in, invite and reset; avatars | 1 | e2e green; screenshots of every changed screen in both themes; keyboard focus ring visible on each control; menus close with Escape and return focus |
 | 3 ✅ | **Map.** Backbone cards, step cards (key pill, estimate pill, status chip, footer counts), release lanes and headers, dependency lines, selection and drag states, placeholders, zoom controls and minimap, the "13 of 26 points done" total | 2 | e2e green; map screenshots in both themes with coloured and plain cards, a selected card, a drag in progress and dependency lines shown |
-| 4 | **Panels.** Details panel for steps and nodes (header, property list, sections), comments, attachments, history; roadmap | 3 | e2e green; panel and roadmap screenshots in both themes |
+| 4 ✅ | **Panels.** Details panel for steps and nodes (header, property list, sections), comments, attachments, history; roadmap | 3 | e2e green; panel and roadmap screenshots in both themes |
 | 5 | **Guide and docs.** `make guide-shots`, guide wording checked against new labels, `PLAN.md`'s Design section rewritten to summarise the tokens and link the design system | 4 | `make guide` builds; `/help/` shows the new screenshots offline |
 
 Each phase checks, before its PR: no raw hex outside `colours.ts` and the token block; text 4.5:1 on its ground in both themes, control borders and focus rings 3:1.
@@ -70,3 +70,12 @@ Phase 3 notes:
 - Dependency lines are 1.5px.
 - The guide's screenshots were retaken (`make guide-shots`) and its map pages reworded for the new labels, ahead of phase 5's full pass.
 - Left for phase 4: the roadmap's release headers and the details panel.
+
+Phase 4 notes:
+- The details panel (steps, objectives and activities) and the map's History panel are `panel-width` (480px) on `surface` with the pop shadow, sliding in over 180ms (not with reduced motion); the map, its header and the zoom controls keep that much room. The card's colour (a step's own, else its activity's) runs along the panel's top, as on the card.
+- The header is no longer a block of status or card colour: the step's key and its status chip (or the eyebrow **Objective** / **Activity** and "in" its objective), the close button, then the title at 18px, still renamed in place.
+- The panel keeps its **Details**, **Comments** and **History** tabs rather than the design system's single scrolling column, so links, counts and e2e stay as they are; the tabs take the design system's look (ink over a brand underline).
+- Properties are a two-column list: muted labels in a 104px column, values left-aligned beside them. Sections (Description, Attachments, Dependencies, On maps) have eyebrow headings over a hairline, 24px in from the panel's edges.
+- Comments have the author's avatar (32px; 24px on replies) beside the name, time and body; replies and the reply box line up with the text. Resolved is a done-coloured status chip.
+- The roadmap keeps releases as columns (the design system sketches rows, but the roadmap is the map turned on its side, with the same cells and drag), and its headers follow ReleaseHeader: kicker (**Current release**, **Release** or **Not planned**), name, date, then points done with a bar. Late is a blocked chip beside the name, with the date in the blocked colour. `currentReleaseId` in `pages/map.tsx` picks the current release for both views.
+- The last `icon-btn` (share dialog, saved views) and `.pill` uses are gone.

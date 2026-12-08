@@ -15,8 +15,8 @@ export function LinkedMaps({ step }: { step: Step }) {
   if (shared) return null
   const placement = view.placements.find((p) => p.stepId === step.id)
   return (
-    <section className="border-line border-b px-5 py-4" aria-label="Maps">
-      <div className="mb-2 flex items-center gap-2">
+    <section className="panel-section" aria-label="Maps">
+      <div className="section-head">
         <h3 className="label-up flex-1">On maps</h3>
         {canEdit && !adding && (
           <button type="button" className="btn btn-xs btn-ol" onClick={() => setAdding(true)}>

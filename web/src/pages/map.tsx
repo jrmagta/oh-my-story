@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { ChevronDown, ChevronRight, Link2, MessageSquare, Paperclip, Plus } from 'lucide-react'
+import { ChevronDown, ChevronRight, Link2, MessageSquare, Paperclip, Plus, X } from 'lucide-react'
 import { Link, useOutletContext, useParams, useSearchParams } from 'react-router'
 import { api, ApiError, atLeast, type Category, type Level, type MapNode, type MapView, type Membership, type Release, type Status, type Step, type Attachment, type FileOwner, type Link as CardLink } from '../api'
 import { MapDnd, refs, useDrag, useDrop, useStillClick } from '../map/dnd'
@@ -601,10 +601,7 @@ export function MapGrid() {
   const bs = focused.length ? focused : all
   const collapsed = (c: Column) => !!c.activity && prefs.collapsedActivities.includes(c.activity.id)
   const byCell = useMemo(() => cells(view), [view])
-  const currentRelease = all.find((b) => {
-    const t = b.release && totals.releases.get(b.release.id)
-    return t && t.byCategory.done < t.steps
-  })?.release?.id
+  const currentRelease = currentReleaseId(all, totals.releases)
 
   if (bb.columns.length === 0) {
     return (
@@ -1227,6 +1224,14 @@ function BandHeader({ release, current, total }: { release: Release | null; curr
 }
 
 /** Points (or steps) done, as words and a bar in the done colour. */
+/** The current release: the first, in map order, with steps not yet done. */
+export function currentReleaseId(bands: { release: Release | null }[], totals: Map<string, Total>): string | undefined {
+  return bands.find((b) => {
+    const t = b.release && totals.get(b.release.id)
+    return t && t.byCategory.done < t.steps
+  })?.release?.id
+}
+
 export function Progress({ total, label }: { total: Total; label: string }) {
   const { ws } = useMap()
   const p = progress(total, ws.estimateUnit)
@@ -1554,13 +1559,13 @@ function ActivityPanel({ onClose }: { onClose: () => void }) {
   const { ws, view, openStep } = useMap()
   return (
     <aside className="step-panel" aria-label="Map history">
-      <div className="hd flex items-center">
-        <h2 className="flex-1" style={{ marginTop: 0 }}>
-          History
-        </h2>
-        <button type="button" className="icon-btn" aria-label="Close history" onClick={onClose}>
-          <span>✕</span>
-        </button>
+      <div className="panel-top">
+        <div className="panel-head">
+          <h2 className="panel-title flex-1">History</h2>
+          <button type="button" className="iconbtn iconbtn-sm" aria-label="Close history" onClick={onClose}>
+            <X size={16} strokeWidth={1.75} aria-hidden />
+          </button>
+        </div>
       </div>
       <HistoryList
         slug={ws.slug}
