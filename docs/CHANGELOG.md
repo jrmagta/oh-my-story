@@ -2,6 +2,33 @@
 
 Releases are tags `vX.Y.Z` on `main`. Each one publishes the image `ghcr.io/jrmagta/oh-my-story:X.Y.Z` (also `:X.Y` and `:latest`) and the chart `oci://ghcr.io/jrmagta/charts/oh-my-story` version `X.Y.Z` (`.github/workflows/release.yml`). The tag sets the chart's version and appVersion, so `Chart.yaml` is not bumped by hand. There are no GitHub Release pages; this file is the record.
 
+## v0.7.0 — 2026-12-09
+
+A new look: the app and its guide move to the Oh My Story design system. Cards are renamed by clicking their title.
+
+**Design system** (#84; #86, #95, #96, #97, #98)
+- Paper-white and ink, with marigold kept for the main action, the selection and the current release. Figtree for text and JetBrains Mono for keys and figures, both served by the app. A new logo and favicon. Two themes, `oms-light` and `oms-dark`; a saved light or dark choice carries over. With no saved choice the app follows the system, and opens light if the system has no preference.
+- A light 52px top bar replaces the black nav and its stripe. It has the logo, the workspace (and on a map, the map's name and its **Map**, **Roadmap** and **History** views), search (also opened with `/`), help, the theme toggle and your avatar. **History** replaces **Activity** in the map's menu.
+- Buttons and fields are sentence case, in one style: outline, marigold for the main action, quiet, and red for danger. Menus close with Escape and put focus back where it was. Error toasts stay until dismissed.
+- Settings, Members, Workflows, Personas, Labels, Webhooks, Jira and API tokens are one centred column. Sign-in, invite and reset share one layout.
+- Avatars are initials on a colour picked from the person, in place of the ringed discs.
+- **The map:**
+  - Step cards show the key and estimate along the top, then the title (up to three lines), labels, status, counts and the assignee. The estimate is a pill ringed in the status colour, filled when done. Status is a chip with a glyph.
+  - A step's dependency count sits by its estimate, red while blocked, and still turns its lines on and off. Lines are thinner.
+  - Releases are lanes. Each header shows the name, date and "X of Y points done" with a bar, and the first release with work left is marked **Current release**. The map's own total shows in its header.
+  - A selected card has a marigold ring. A dragged card tilts, and the cell under it turns pale marigold. Add buttons are dashed outlines ("Add release", "Add step"). The zoom controls are one floating group, and the minimap draws cards in their colours.
+- **Panels:** the details panel for steps, objectives and activities, and the History panel, are 480px wide (they were 360px) and slide in from the right. The header shows the key and status over the title, and the card's colour runs along the top. Properties are a two-column list. Comments show the author's avatar. On the roadmap, release headers match the map's, and **Late** is a red chip.
+- The user guide, and its copy at `/help/`, take the same look and new screenshots. It still makes no outside requests.
+
+**Cards** (#87, #88, #93, #99)
+- Objective titles show as typed (they were uppercase).
+- Editors rename an objective, activity or step by clicking its title text, or pressing F2. A click elsewhere on the card, or Enter, opens its details. A drag still starts anywhere on the card.
+- Cards keep a white ground and show their colour as a thin strip along the top edge, instead of filling with it. An objective with no colour shows a grey strip.
+- Avatar initials are centred.
+
+**Planning**
+- M7, avatars for personas and users, is sketched in `docs/PLAN.md` (#91).
+
 ## v0.6.0 — 2026-12-04
 
 Jira Data Center: connecting a workspace, the first phase of the sync (M6, `docs/M6.md`).
