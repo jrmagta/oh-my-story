@@ -76,7 +76,7 @@ export function Avatar({ id, name, size = 28 }: { id: string; name: string; size
   const bg = palette[h % palette.length]?.hex ?? neutralSwatch
   return (
     <span
-      className="avatar"
+      className="oms-avatar"
       style={{ width: size, height: size, fontSize: Math.round(size * 0.4), background: bg, color: textOn(bg) }}
       aria-hidden
     >
