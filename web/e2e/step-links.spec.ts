@@ -36,7 +36,7 @@ test('links attach to steps and activities, count on the card, open in a new tab
 
   await page.goto(mapUrl)
   const card = page.locator(`[data-step="${step.id}"]`)
-  await card.getByRole('button', { name: `${step.key} Card form`, exact: true }).click()
+  await card.getByRole('button', { name: `${step.key} Card form`, exact: true }).press('Enter')
   const section = page.getByRole('region', { name: 'Attachments' })
 
   // A bad address is refused with the server's message; Cancel closes the form.
@@ -71,7 +71,7 @@ test('links attach to steps and activities, count on the card, open in a new tab
   await expect(otherCard.locator('.comment-count', { hasText: '2' })).toBeVisible()
 
   // Deleting offers Undo; the other browser's open panel follows.
-  await otherCard.getByRole('button', { name: `${step.key} Card form`, exact: true }).click()
+  await otherCard.getByRole('button', { name: `${step.key} Card form`, exact: true }).press('Enter')
   const otherLinks = other.getByRole('region', { name: 'Attachments' }).getByRole('list', { name: 'Links' })
   await expect(otherLinks.getByRole('listitem')).toHaveCount(2)
   await links.getByRole('button', { name: 'Delete https://git.example.com/shop/pull/42' }).click()
@@ -87,7 +87,7 @@ test('links attach to steps and activities, count on the card, open in a new tab
   await expect(page.getByText(`removed the link “https://git.example.com/shop/pull/42” from ${step.key}`)).toBeVisible()
 
   // An activity takes links too, counted on its card.
-  await page.getByRole('button', { name: 'activity Pay', exact: true }).click()
+  await page.getByRole('button', { name: 'activity Pay', exact: true }).press('Enter')
   const actPanel = page.getByRole('complementary', { name: 'Activity Pay' })
   await actPanel.getByRole('button', { name: '+ Add link' }).click()
   await actPanel.getByRole('textbox', { name: 'Link address' }).fill('https://design.example.com/checkout')

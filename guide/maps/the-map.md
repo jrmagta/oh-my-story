@@ -19,6 +19,9 @@ Editors rename the map by clicking its name.
   objective with no activities yet has its own **+ Add activity**.
 - To add an objective or activity next to another, hover over the card and
   use the **+** on its left or right edge.
+- To rename a card, click its title (or focus the card and press F2), type,
+  and press Enter; Escape keeps the old title. A drag that starts on the title
+  still moves the card.
 - Each card's **⋯** menu has **Details**, **Rename**, **Colour…** and
   **Delete**; objectives also have **Personas…**, and activities **Collapse**.
 

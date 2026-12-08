@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useMemo, useRef, useState, type
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useOutletContext, useParams, useSearchParams } from 'react-router'
 import { api, ApiError, atLeast, type Category, type Level, type MapNode, type MapView, type Membership, type Release, type Status, type Step, type Attachment, type FileOwner, type Link as CardLink } from '../api'
-import { MapDnd, refs, useDrag, useDrop } from '../map/dnd'
+import { MapDnd, refs, useDrag, useDrop, useStillClick } from '../map/dnd'
 import { HistoryList } from '../map/HistoryList'
 import { liveLabel, useLiveMap, type LiveState, type PresentUser } from '../map/live'
 import { backbone, bands, cellKey, cells, inheritedColour, nodeColour, type Adding, type Band, type Card, type Column } from '../map/layout'
@@ -702,9 +702,11 @@ export function MapGrid() {
 }
 
 /**
- * A backbone card's content. A click (or Enter on its title) opens its
- * details. The whole card drags (with the pointer, or Space once the title is
- * focused); its ⋯ menu opens its details, renames, recolours, links
+ * A backbone card's content. For editors a click on the title (or F2 on it)
+ * renames the card in place; a click elsewhere on the card (or Enter on its
+ * title) opens its details, and viewers open them from the title too. The
+ * whole card drags, title included (with the pointer, or Space once the title
+ * is focused); its ⋯ menu opens its details, renames, recolours, links
  * personas (objectives), collapses (activities) and deletes. Counts of its
  * comments and files open its details too.
  */
@@ -718,6 +720,7 @@ function NodeHead({ node, bold }: { node: MapNode; bold?: boolean }) {
   const [renaming, setRenaming] = useState(false)
   const drag = useDrag(`node:${node.id}`, { kind: 'node', node, label }, !canEdit || renaming)
   const drop = useDrop(`node:${node.id}`, { kind: 'node', node, label })
+  const click = useStillClick()
   return (
     // The pointer drags from anywhere on the card; the keyboard handle is the title alone, so the
     // rename and add fields and the menu are not inside a button (whose content is presentational).
@@ -753,7 +756,8 @@ function NodeHead({ node, bold }: { node: MapNode; bold?: boolean }) {
       ) : (
         // An objective's personas follow its title on the same line, wrapping below when there is no room.
         <div className={node.level === 'objective' ? 'node-line' : undefined}>
-          {/* Click or Enter opens the details; Space picks the card up to move it. A span, not a
+          {/* Click renames (editors) or opens the details; Enter opens them, F2 renames, and Space picks
+              the card up to move it. A span, not a
               <button>: a button lays out as its own box, which narrows whole beside the ⋯ menu's float
               (splitting long words) and drops the card's uppercase styling. */}
           <span
@@ -764,17 +768,40 @@ function NodeHead({ node, bold }: { node: MapNode; bold?: boolean }) {
             aria-label={label}
             aria-current={selected}
             className={`node-title ${bold ? 'text-[15px] font-bold' : ''} ${canEdit ? 'grab' : ''}`}
-            onClick={toggle}
+            onClick={(e) => {
+              e.stopPropagation()
+              toggle()
+            }}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && e.target === e.currentTarget) {
                 e.preventDefault()
                 toggle()
                 return
               }
+              if (e.key === 'F2' && canEdit && e.target === e.currentTarget) {
+                e.preventDefault()
+                setRenaming(true)
+                return
+              }
               ;(drag.keys as { onKeyDown?: React.KeyboardEventHandler }).onKeyDown?.(e)
             }}
           >
-            {node.title}
+            {canEdit ? (
+              // The text alone renames; the rest of the title's line opens the details.
+              <span
+                className="editable-title"
+                title="Click to rename"
+                onPointerDown={click.onPointerDown}
+                onClick={(e) => {
+                  e.stopPropagation()
+                  if (click.still(e)) setRenaming(true)
+                }}
+              >
+                {node.title}
+              </span>
+            ) : (
+              node.title
+            )}
           </span>
           {node.level === 'objective' && <PersonaBadges node={node} />}
         </div>
@@ -1378,10 +1405,12 @@ function StepMenu({ step, label, close }: { step: Step; label: string; close: ()
 /**
  * dimmed: a highlight filter is on and this step does not match. A step takes
  * its activity's colour unless it has its own. The corner holds the dependency
- * mark and, for editors, the ⋯ menu; the title wraps around them.
+ * mark and, for editors, the ⋯ menu; the title wraps around them. For editors a
+ * click on the title (or F2) renames the step in place; a click elsewhere on the
+ * card, or Enter, opens it. The whole card drags, title included.
  */
 function StepCard({ card, dimmed }: { card: Card; dimmed: boolean }) {
-  const { ws, view, canEdit, statuses, selectedStep, openStep, prefs } = useMap()
+  const { ws, view, canEdit, statuses, selectedStep, openStep, prefs, run } = useMap()
   const { step, placement } = card
   const activity = view.nodes.find((n) => n.id === placement.activityId)
   const colour = step.colour ?? (activity ? nodeColour(view, activity) : null)
@@ -1390,8 +1419,31 @@ function StepCard({ card, dimmed }: { card: Card; dimmed: boolean }) {
   const status = statuses.get(step.statusId)
   const selected = selectedStep === step.id
   const label = `${step.key} ${step.title}`
-  const drag = useDrag(`step:${step.id}`, { kind: 'step', stepId: step.id, placement, label }, !canEdit)
+  const [renaming, setRenaming] = useState(false)
+  const drag = useDrag(`step:${step.id}`, { kind: 'step', stepId: step.id, placement, label }, !canEdit || renaming)
   const drop = useDrop(`step:${step.id}`, { kind: 'step', stepId: step.id, placement, label })
+  const click = useStillClick()
+  const toggle = () => openStep(selected ? null : step.id)
+  // A field can't sit inside a button, so while renaming the card's body is a plain box.
+  const Body = renaming ? 'div' : 'button'
+  const bodyProps = renaming
+    ? {}
+    : {
+        type: 'button' as const,
+        ref: drag.keysRef,
+        ...drag.keys,
+        'aria-current': selected,
+        'aria-label': label,
+        onClick: toggle,
+        onKeyDown: (e: React.KeyboardEvent) => {
+          if (e.key === 'F2' && canEdit && e.target === e.currentTarget) {
+            e.preventDefault()
+            setRenaming(true)
+            return
+          }
+          ;(drag.keys as { onKeyDown?: React.KeyboardEventHandler }).onKeyDown?.(e)
+        },
+      }
   return (
     <div
       ref={refs(drag.ref, drop.ref)}
@@ -1401,18 +1453,33 @@ function StepCard({ card, dimmed }: { card: Card; dimmed: boolean }) {
       style={nodeStyle(colour)}
       {...drag.pointer}
     >
-      {/* Click or Enter opens the step; Space picks it up to move it. */}
-      <button
-        type="button"
-        ref={drag.keysRef}
-        {...drag.keys}
-        className={`card-open ${canEdit ? 'grab' : ''}`}
-        aria-current={selected}
-        aria-label={label}
-        onClick={() => openStep(selected ? null : step.id)}
-      >
+      {/* Click or Enter opens the step; a click on the title or F2 renames it; Space picks it up to move it. */}
+      <Body {...bodyProps} className={`card-open ${canEdit ? 'grab' : ''}`}>
         {(linked || canEdit) && <span className="corner-space" style={{ width: (linked ? 24 : 0) + (canEdit ? 26 : 0) }} aria-hidden />}
-        <span>{step.title}</span>
+        {renaming ? (
+          <TextInput
+            label={`New title for ${label}`}
+            initial={step.title}
+            className="title-input"
+            onDone={(title) => {
+              setRenaming(false)
+              if (title && title !== step.title) void run(() => api.patchStep(ws.slug, view.map.id, step.id, { title }))
+            }}
+          />
+        ) : (
+          <span
+            className={canEdit ? 'editable-title' : undefined}
+            title={canEdit ? 'Click to rename' : undefined}
+            onPointerDown={click.onPointerDown}
+            onClick={(e) => {
+              if (!canEdit) return
+              e.stopPropagation()
+              if (click.still(e)) setRenaming(true)
+            }}
+          >
+            {step.title}
+          </span>
+        )}
         <LabelChips ids={step.labelIds} />
         <span className="meta">
           <StatusLabel status={status} />
@@ -1444,7 +1511,7 @@ function StepCard({ card, dimmed }: { card: Card; dimmed: boolean }) {
             </span>
           )}
         </span>
-      </button>
+      </Body>
       {(linked || canEdit) && (
         <span className="step-corner">
           {linked && <DependencyMark stepId={step.id} stepKey={step.key} />}

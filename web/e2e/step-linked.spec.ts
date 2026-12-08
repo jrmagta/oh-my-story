@@ -83,7 +83,7 @@ test('one step on two maps: added from its panel, edited once, live on both, tak
   await expect(page.getByText(`took ${step.key} off “Web”`)).toBeVisible()
 
   // The other map's entry opens the step there.
-  await card.getByRole('button').first().click()
+  await card.getByRole('button').first().press('Enter')
   await maps.getByRole('link', { name: 'Mobile' }).click()
   await expect(page).toHaveURL(new RegExp(`/maps/${mobile.id}`))
   await expect(page.getByRole('complementary', { name: `Step ${step.key}` })).toBeVisible()

@@ -31,7 +31,7 @@ test('an image pasted into a description shows inline, after a reload and on a s
   const act = await post(`${api}/nodes`, { level: 'activity', title: 'Pay', parentId: obj.id })
   const { step } = await post(`${api}/steps`, { title: 'Card form', activityId: act.id, releaseId: null })
   await page.goto(`/w/${slug}/maps/${map.id}`)
-  await page.locator(`[data-step="${step.id}"]`).getByRole('button', { name: `${step.key} Card form`, exact: true }).click()
+  await page.locator(`[data-step="${step.id}"]`).getByRole('button', { name: `${step.key} Card form`, exact: true }).press('Enter')
 
   const description = page.getByRole('region', { name: 'Description' })
   await description.getByRole('button', { name: 'Edit' }).click()

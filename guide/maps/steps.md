@@ -1,6 +1,8 @@
 # Steps
 
-Click a step card to open its panel on the right. The panel has three tabs:
+Click a step card to open its panel on the right, anywhere but its title (which
+renames the step if you can edit the map), or focus the card and press Enter.
+The panel has three tabs:
 **Details**, **Comments** and **History**. The address in the browser includes
 the step, so you can send someone a link straight to it.
 
