@@ -553,27 +553,26 @@
     margin-top: 10px;
     padding: 6px 12px;
     border-radius: var(--oms-radius-md);
-    background: var(--oms-objective);
-    color: var(--oms-on-objective);
+    position: relative;
+    background: var(--oms-surface-raised);
+    color: var(--oms-ink);
+    border: 1px solid var(--oms-line);
     font-weight: 800;
     font-size: 14px;
   }
-  .rm-objective.coloured { background: var(--node-bg); color: var(--node-fg); }
   .rm-activity {
     position: sticky;
     left: 0;
     z-index: 1;
     grid-column: 1;
     padding: 8px 12px;
-    border: 2px solid var(--color-base-content);
+    border: 1px solid var(--oms-line);
     border-radius: var(--oms-radius-md);
-    background: var(--color-base-100);
+    background: var(--oms-surface-raised);
     font-weight: 800;
     font-size: 13px;
-    text-transform: uppercase;
     align-self: start;
   }
-  .rm-activity.coloured { background: var(--node-bg); color: var(--node-fg); border-color: var(--node-bg); }
 
   /* Export: the caption shows only in the exported picture, which gets some breathing room. */
   /* At least as wide as the page, so release bands run its full width; an export keeps only the map's own width. */
@@ -929,8 +928,10 @@
     min-width: 100%;
   }
   .map-obj {
-    background: var(--oms-objective);
-    color: var(--oms-on-objective);
+    background: var(--oms-surface-raised);
+    color: var(--oms-ink);
+    border: 1px solid var(--oms-line);
+    box-shadow: var(--oms-shadow-card);
     padding: 10px 14px;
     font-size: 17px;
     font-weight: 800;
@@ -939,7 +940,9 @@
   }
   .map-act {
     position: relative;
-    border: 2px solid var(--color-base-content);
+    background: var(--oms-surface-raised);
+    border: 1px solid var(--oms-line);
+    box-shadow: var(--oms-shadow-card);
     padding: 8px 12px;
     border-radius: var(--oms-radius-md);
   }
@@ -974,9 +977,9 @@
   }
   .side-add.before { left: 0; border-radius: var(--oms-radius-md) 0 0 var(--oms-radius-md); }
   .side-add.after { right: 0; border-radius: 0 var(--oms-radius-md) var(--oms-radius-md) 0; }
-  /* An activity's strips sit inside its 2px border. */
-  .map-act > .side-add.before { border-radius: calc(var(--oms-radius-md) - 2px) 0 0 calc(var(--oms-radius-md) - 2px); }
-  .map-act > .side-add.after { border-radius: 0 calc(var(--oms-radius-md) - 2px) calc(var(--oms-radius-md) - 2px) 0; }
+  /* The strips sit inside the card's 1px border. */
+  .map-obj > .side-add.before, .map-act > .side-add.before { border-radius: calc(var(--oms-radius-md) - 1px) 0 0 calc(var(--oms-radius-md) - 1px); }
+  .map-obj > .side-add.after, .map-act > .side-add.after { border-radius: 0 calc(var(--oms-radius-md) - 1px) calc(var(--oms-radius-md) - 1px) 0; }
   .map-obj:hover > .side-add,
   .map-act:hover > .side-add,
   .side-add:focus-visible { opacity: 1; pointer-events: auto; }
@@ -984,15 +987,29 @@
   .side-add:hover { background: color-mix(in srgb, currentColor 38%, transparent); }
   .side-add:focus-visible { outline: 3px solid var(--oms-focus); outline-offset: -3px; }
 
-  /* A colour chosen for a backbone card fills it; text turns black or white to suit. */
-  .map-obj.coloured,
-  .map-act.coloured {
-    background: var(--node-bg);
-    color: var(--node-fg);
-    border: 2px solid var(--node-bg);
-    border-radius: var(--oms-radius-md);
+  /* A card's colour is a thin strip along its top edge (#93); the card keeps its own ground and text.
+     An objective with no colour of its own shows a grey one, so the backbone still reads as one row. */
+  .map-obj::before,
+  .map-act.coloured::before,
+  .step-card.coloured::before,
+  .rm-objective::before,
+  .rm-activity.coloured::before {
+    content: "";
+    position: absolute;
+    top: -1px;
+    left: -1px;
+    right: -1px;
+    height: 4px;
+    border-radius: var(--oms-radius-md) var(--oms-radius-md) 0 0;
+    background: var(--oms-ink-muted);
+    pointer-events: none;
   }
-  .coloured .node-total { color: inherit; opacity: 0.75; }
+  .map-obj.coloured::before,
+  .map-act.coloured::before,
+  .step-card.coloured::before,
+  .rm-objective.coloured::before,
+  .rm-activity.coloured::before { background: var(--node-bg); }
+  .step-card.coloured::before { border-radius: var(--oms-radius-sm) var(--oms-radius-sm) 0 0; }
   .colour-grid {
     display: grid;
     grid-template-columns: repeat(3, 28px);
@@ -1080,9 +1097,7 @@
   }
   .node-head > .card-menu { position: absolute; float: none; margin: 0; top: -2px; right: -6px; z-index: 2; }
   .editable .node-head > .card-menu { right: 0; }
-  .map-obj { --card-bg: var(--oms-objective); }
-  .map-act { --card-bg: var(--color-base-100); }
-  .map-obj.coloured, .map-act.coloured { --card-bg: var(--node-bg); }
+  .map-obj, .map-act { --card-bg: var(--oms-surface-raised); }
   .node-head .menu-btn { background: color-mix(in srgb, currentColor 14%, var(--card-bg)); }
   .node-head .menu-btn:hover, .node-head .menu-btn:focus-visible { background: color-mix(in srgb, currentColor 28%, var(--card-bg)); }
   .node-head:hover .card-menu,
@@ -1270,11 +1285,6 @@
     width: 100%;
   }
   .step-card { position: relative; padding: 0; }
-  .step-card.coloured { background: var(--node-bg); color: var(--node-fg); border-color: var(--node-bg); }
-  .step-card.coloured .st,
-  .step-card.coloured .comment-count,
-  .step-card.coloured .linked-mark,
-  .step-card.coloured .step-key { color: inherit; opacity: 0.8; }
   .step-key { color: var(--oms-ink-muted); }
   /* The dependency mark and ⋯ menu, top right; .corner-space keeps the title out from under them. */
   .step-corner { position: absolute; top: 5px; right: 5px; z-index: 1; display: flex; align-items: center; gap: 2px; }
@@ -1348,7 +1358,7 @@
   }
   .add-step:hover { color: var(--color-base-content); }
 
-  /* Labels: a grey chip on cards and in the step panel; on a coloured card, a tint of its text colour. */
+  /* Labels: a grey chip on cards and in the step panel. */
   .chips {
     display: flex;
     flex-wrap: wrap;
@@ -1367,7 +1377,6 @@
     color: var(--color-base-content);
     background: color-mix(in srgb, var(--color-base-content) 13%, transparent);
   }
-  .step-card.coloured .tag { color: inherit; background: color-mix(in srgb, var(--node-fg) 22%, transparent); }
   .tag-chooser li i {
     display: inline-block;
     width: 8px;

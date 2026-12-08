@@ -10,7 +10,7 @@ The app is paper-white and ink, with one warm colour, marigold, kept for the mai
 
 | Question | Answer |
 |---|---|
-| Step card colour | No fill. The step's colour goes on a pill behind its key (reverses the M5-era fill) |
+| Card colour | No fill. Objective, activity and step cards show their colour as a 4px strip along the top edge; the card keeps its own ground and ink text (#93, replacing the earlier choice of a pill behind the step's key) |
 | Sequencing | The redesign goes first; M6 resumes at phase 2 afterwards |
 | Reference of record | `PLAN.md`'s Design section summarises the tokens and links the design system. Old mock-ups stay as history; no new mock-up |
 
