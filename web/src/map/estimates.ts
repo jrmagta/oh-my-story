@@ -7,11 +7,13 @@ import type { Category, MapView, Status } from '../api'
 export interface Total {
   steps: number
   hundredths: number
+  /** The estimates of the steps that are done. */
+  doneHundredths: number
   unestimated: number
   byCategory: Record<Category, number>
 }
 
-const empty = (): Total => ({ steps: 0, hundredths: 0, unestimated: 0, byCategory: { todo: 0, doing: 0, done: 0, blocked: 0 } })
+const empty = (): Total => ({ steps: 0, hundredths: 0, doneHundredths: 0, unestimated: 0, byCategory: { todo: 0, doing: 0, done: 0, blocked: 0 } })
 
 export interface Totals {
   map: Total
@@ -44,7 +46,10 @@ export function totals(view: MapView, statuses: Map<string, Status>, only?: Set<
       t.steps++
       t.byCategory[category]++
       if (s.estimate === null) t.unestimated++
-      else t.hundredths += Math.round(s.estimate * 100)
+      else {
+        t.hundredths += Math.round(s.estimate * 100)
+        if (category === 'done') t.doneHundredths += Math.round(s.estimate * 100)
+      }
     }
   }
   return out
@@ -59,4 +64,15 @@ export function formatEstimate(n: number): string {
 export function amount(hundredths: number, unit: string): string {
   const n = hundredths / 100
   return `${formatEstimate(n)} ${n === 1 && unit.endsWith('s') ? unit.slice(0, -1) : unit}`
+}
+
+/**
+ * How far along a group of steps is: "13 of 26 points done" when anything is estimated, else
+ * "3 of 5 steps done", with the share done (0 to 1) for a bar.
+ */
+export function progress(t: Total, unit: string): { text: string; share: number } {
+  if (t.hundredths > 0) {
+    return { text: `${formatEstimate(t.doneHundredths / 100)} of ${amount(t.hundredths, unit)} done`, share: t.doneHundredths / t.hundredths }
+  }
+  return { text: `${t.byCategory.done} of ${t.steps} step${t.steps === 1 ? '' : 's'} done`, share: t.steps ? t.byCategory.done / t.steps : 0 }
 }

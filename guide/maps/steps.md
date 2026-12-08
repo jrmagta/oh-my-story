@@ -35,7 +35,7 @@ Under **Dependencies**, **Blocked by** lists the steps that must be done first,
 and **Blocks** the steps waiting on this one. **+ Add** finds a step by key or
 title.
 
-A step with dependencies has a mark on its card. Click the mark to draw that
+A step with dependencies shows a count next to its estimate. Click it to draw that
 step's lines on the map, or turn on **Lines** to draw them all.
 
 ![Dependency lines between steps](../images/dependencies.png)

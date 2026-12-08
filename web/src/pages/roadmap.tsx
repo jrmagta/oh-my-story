@@ -3,7 +3,7 @@ import { nodeStyle } from '../map/colours'
 import { backbone, bands, cellKey, cells, nodeColour } from '../map/layout'
 import { UNSCHEDULED_BAND } from '../map/viewPrefs'
 import type { MapNode, Release } from '../api'
-import { Cell, estimated, formatDate, Meter, plural, useMap } from './map'
+import { Cell, formatDate, Progress, useMap } from './map'
 
 /** Today as YYYY-MM-DD in the viewer's time zone, to compare with target dates. */
 function today(): string {
@@ -18,7 +18,7 @@ function today(): string {
  * way, and the filter, focus and collapsed activities apply here too.
  */
 export function Roadmap() {
-  const { view, totals, prefs, ws } = useMap()
+  const { view, totals, prefs } = useMap()
   const bb = useMemo(() => backbone(view), [view])
   const byCell = useMemo(() => cells(view), [view])
   const all = useMemo(() => bands(view), [view])
@@ -52,10 +52,7 @@ export function Roadmap() {
               {late && <span className="pill late-pill">Late</span>}
             </span>
             <span className="rm-date">{b.release?.targetDate ? formatDate(b.release.targetDate) : b.release ? 'No date' : 'Not planned'}</span>
-            <span className="rm-sum">
-              {[plural(total?.steps ?? 0, 'step'), total && estimated(total, ws.estimateUnit)].filter(Boolean).join(' · ')}
-            </span>
-            {total && <Meter total={total} />}
+            <span className="rm-sum">{total ? <Progress total={total} label={name} /> : 'No steps'}</span>
           </div>
         )
       })}

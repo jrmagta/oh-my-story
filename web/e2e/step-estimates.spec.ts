@@ -19,7 +19,8 @@ const panel = (page: Page) => page.getByRole('complementary', { name: /^Step / }
 const total = (page: Page, node: string) => page.getByLabel(new RegExp(`^Total for ${node}: `))
 
 async function estimate(page: Page, key: string, value: string) {
-  await page.getByRole('button', { name: new RegExp(`^${key} `) }).click()
+  // The top row (the key): a click on the title renames it.
+  await page.getByRole('button', { name: new RegExp(`^${key} `) }).click({ position: { x: 12, y: 10 } })
   // Wait for the panel to show this step, or the fill lands in the previous one.
   const input = page.getByRole('complementary', { name: `Step ${key}` }).getByLabel('Estimate (points)')
   await input.fill(value)
@@ -63,9 +64,10 @@ test('estimates add up per activity, objective, release and map, live in a secon
   await expect(total(page, 'activity Card')).toHaveText('8 points')
   await expect(total(page, 'activity Invoice')).toHaveText('0.5 points')
   await expect(total(page, 'objective Pay')).toHaveText('8.5 points')
-  await expect(page.getByRole('heading', { name: 'Release MVP' })).toContainText('2 steps · 8 points')
-  await expect(page.getByRole('heading', { name: 'Release Unscheduled' })).toContainText('1 step · 0.5 points')
-  await expect(page.getByText(/· 3 steps · 8\.5 points/)).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Release MVP' })).toContainText('0 of 8 points done')
+  await expect(page.getByRole('heading', { name: 'Release Unscheduled' })).toContainText('0 of 0.5 points done')
+  await expect(page.getByText('1 objective · 2 activities · 3 steps')).toBeVisible()
+  await expect(page.locator('.map-progress')).toContainText('0 of 8.5 points done')
   await expect(page.getByRole('button', { name: 'EST-1 Enter card', exact: true })).toContainText('3')
 
   await expect(total(other, 'objective Pay')).toHaveText('8.5 points')

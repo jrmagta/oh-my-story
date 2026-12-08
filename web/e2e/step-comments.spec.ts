@@ -58,7 +58,7 @@ test('a commenter mentions someone, who is emailed and sees it live, and the thr
   // The owner sees it without reloading, and the card counts it.
   await expect(page.getByRole('article', { name: 'Comment by Cora Commenter' })).toContainText('Can we use @Olive Owner magic links?')
   await expect(page.getByRole('tab', { name: 'Comments (1)' })).toBeVisible()
-  await expect(page.locator('.step-card .comment-count')).toHaveText('1')
+  await expect(page.locator('.step-card .count')).toHaveText('1')
 
   // The mention emails the owner a link to the step.
   const link = await mailLink(owner.email, /http:\/\/localhost:18080\/w\/comments\/maps\/\S+/)

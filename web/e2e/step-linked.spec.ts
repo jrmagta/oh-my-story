@@ -38,7 +38,8 @@ test('one step on two maps: added from its panel, edited once, live on both, tak
   // Open it on Web and add it to Mobile, in that map's Beta release. Maps with another workflow are not offered.
   await page.goto(`/w/${slug}/maps/${web.id}`)
   const card = page.locator(`[data-step="${step.id}"]`)
-  await card.getByRole('button').first().click()
+  // The top row (the key): a click on the title renames it.
+  await card.getByRole('button').first().click({ position: { x: 12, y: 10 } })
   const maps = page.getByRole('region', { name: 'Maps' })
   await maps.getByRole('button', { name: '+ Add to a map' }).click()
   const pick = page.getByRole('group', { name: `Add ${step.key} to a map` })

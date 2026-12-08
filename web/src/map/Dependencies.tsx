@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import { Waypoints } from 'lucide-react'
 import { api, type Dependency, type MapView, type SearchHit, type Status } from '../api'
 import { useMap } from '../pages/map'
 
@@ -45,17 +46,14 @@ export function DependencyMark({ stepId, stepKey }: { stepId: string; stepKey: s
     <button
       type="button"
       data-no-drag
-      className={`dep-mark ${blocked ? 'blocked' : ''}`}
+      className={`dep-mark count ${blocked ? 'blocked' : ''}`}
       aria-label={`Dependency lines for ${stepKey}${blocked ? ' (blocked)' : ''}`}
       aria-pressed={depLines.has(stepId)}
       title={summary}
       onClick={() => toggleDepLines(stepId)}
     >
-      <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden>
-        <rect x="1" y="1.5" width="6" height="5" rx="1" fill="currentColor" />
-        <rect x="9" y="9.5" width="6" height="5" rx="1" fill="currentColor" />
-        <path d="M4 6.5V12h3M5.5 10.5 7 12l-1.5 1.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-      </svg>
+      <Waypoints size={12} strokeWidth={2} aria-hidden />
+      {blockedBy.length + blocks.length}
     </button>
   )
 }

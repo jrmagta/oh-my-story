@@ -1,15 +1,17 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type CSSProperties, type Dispatch, type ReactNode, type SetStateAction } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { ChevronDown, ChevronRight, Link2, MessageSquare, Paperclip, Plus } from 'lucide-react'
 import { Link, useOutletContext, useParams, useSearchParams } from 'react-router'
 import { api, ApiError, atLeast, type Category, type Level, type MapNode, type MapView, type Membership, type Release, type Status, type Step, type Attachment, type FileOwner, type Link as CardLink } from '../api'
 import { MapDnd, refs, useDrag, useDrop, useStillClick } from '../map/dnd'
 import { HistoryList } from '../map/HistoryList'
 import { liveLabel, useLiveMap, type LiveState, type PresentUser } from '../map/live'
 import { backbone, bands, cellKey, cells, inheritedColour, nodeColour, type Adding, type Band, type Card, type Column } from '../map/layout'
-import { amount, formatEstimate, totals, type Total, type Totals } from '../map/estimates'
+import { amount, formatEstimate, progress, totals, type Total, type Totals } from '../map/estimates'
 import { neutralSwatch, nodeStyle, palette } from '../map/colours'
 import { colourFor, TagChooser } from '../map/TagPicker'
 import { CardMenu, MenuItem } from '../map/CardMenu'
+import { Count, Estimate, StatusChip } from '../map/StepBits'
 import { matching, readFilter, writeFilter, type Filter } from '../map/filter'
 import { FilterBar } from '../map/FilterBar'
 import { toggled, UNSCHEDULED_BAND, useViewPrefs, type ViewPrefs } from '../map/viewPrefs'
@@ -442,7 +444,7 @@ export function MapHeader(props: {
   onRefresh?: () => void
 }) {
   const { panelOpen, live } = props
-  const { ws, view, canEdit, run, mode } = useMap()
+  const { ws, view, canEdit, run, mode, totals } = useMap()
   const [sharing, setSharing] = useState(false)
   const [exporting, setExporting] = useState<'idle' | 'busy' | string>('idle')
   const exportAs = async (kind: ExportKind) => {
@@ -471,6 +473,9 @@ export function MapHeader(props: {
             />
           </h1>
           <Summary />
+          <span className="map-progress">
+            <Progress total={totals.map} label="Map" />
+          </span>
         </div>
       </div>
       <div className="mhead-tools">
@@ -533,15 +538,14 @@ export function MapHeader(props: {
  * and each release's progress. They follow the filter, like the totals on the map.
  */
 function Summary() {
-  const { ws, view, totals } = useMap()
+  const { view, totals } = useMap()
   const [open, setOpen] = useState(false)
   const count = (level: Level) => view.nodes.filter((n) => n.level === level).length
   const facts = [
     plural(count('objective'), 'objective'),
     plural(count('activity'), 'activity').replace('activitys', 'activities'),
     plural(view.steps.length, 'step'),
-    estimated(totals.map, ws.estimateUnit),
-  ].filter(Boolean)
+  ]
   const releases = bands(view)
   return (
     <span
@@ -564,7 +568,7 @@ function Summary() {
           <div className="summary-status" aria-label="Steps by status">
             {categoryOrder.map((c) => (
               <span key={c.category}>
-                <span className={`ring-disc ${c.category}`}>{totals.map.byCategory[c.category]}</span>
+                <span className={`summary-n ${c.category}`}>{totals.map.byCategory[c.category]}</span>
                 {c.label}
               </span>
             ))}
@@ -575,10 +579,7 @@ function Summary() {
               return (
                 <li key={b.key}>
                   <span className="truncate">{b.release?.name ?? 'Unscheduled'}</span>
-                  {t ? <Meter total={t} /> : <span className="meter" />}
-                  <span className="text-ink-muted text-right">
-                    {t?.byCategory.done ?? 0}/{t?.steps ?? 0}
-                  </span>
+                  {t ? <Progress total={t} label={b.release?.name ?? 'Unscheduled'} /> : <span className="figures">No steps</span>}
                 </li>
               )
             })}
@@ -592,7 +593,7 @@ function Summary() {
 const levelLabel: Record<Level, string> = { objective: 'Objective', activity: 'Activity' }
 
 export function MapGrid() {
-  const { view, canEdit, prefs, adding } = useMap()
+  const { view, canEdit, prefs, adding, totals } = useMap()
   const bb = useMemo(() => backbone(view, adding), [view, adding])
   const all = useMemo(() => bands(view), [view])
   // A focused release shows alone; a focus on a release that no longer exists shows everything.
@@ -600,6 +601,10 @@ export function MapGrid() {
   const bs = focused.length ? focused : all
   const collapsed = (c: Column) => !!c.activity && prefs.collapsedActivities.includes(c.activity.id)
   const byCell = useMemo(() => cells(view), [view])
+  const currentRelease = all.find((b) => {
+    const t = b.release && totals.releases.get(b.release.id)
+    return t && t.byCategory.done < t.steps
+  })?.release?.id
 
   if (bb.columns.length === 0) {
     return (
@@ -666,7 +671,7 @@ export function MapGrid() {
             className={`map-act ${nodeColour(view, c.activity) ? 'coloured' : ''} ${collapsed(c) ? 'collapsed' : ''} ${canEdit && !collapsed(c) ? 'editable' : ''}`}
             style={{ ...col(i), ...nodeStyle(nodeColour(view, c.activity)) }}
           >
-            {collapsed(c) ? <CollapsedActivity node={c.activity} /> : <NodeHead node={c.activity} bold />}
+            {collapsed(c) ? <CollapsedActivity node={c.activity} /> : <NodeHead node={c.activity} />}
             {canEdit && !collapsed(c) && <SideAdds node={c.activity} />}
           </div>
         ) : c.objective ? (
@@ -692,6 +697,7 @@ export function MapGrid() {
           columns={bb.columns}
           byCell={byCell}
           isLast={!focused.length && i === bs.length - 1}
+          current={!!b.release && b.release.id === currentRelease}
           collapsedColumn={collapsed}
         />
       ))}
@@ -709,7 +715,7 @@ export function MapGrid() {
  * personas (objectives), collapses (activities) and deletes. Counts of its
  * comments and files open its details too.
  */
-function NodeHead({ node, bold }: { node: MapNode; bold?: boolean }) {
+function NodeHead({ node }: { node: MapNode }) {
   const { ws, view, canEdit, totals, run, openNode, selectedNode } = useMap()
   const label = `${node.level} ${node.title}`
   const selected = selectedNode === node.id
@@ -746,7 +752,7 @@ function NodeHead({ node, bold }: { node: MapNode; bold?: boolean }) {
         <TextInput
           label={`New name for ${label}`}
           initial={node.title}
-          className={`title-input ${bold ? 'text-[15px]' : ''}`}
+          className="title-input"
           onDone={(title) => {
             setRenaming(false)
             if (title && title !== node.title) void run(() => api.patchNode(ws.slug, view.map.id, node.id, { title }))
@@ -766,7 +772,7 @@ function NodeHead({ node, bold }: { node: MapNode; bold?: boolean }) {
             {...drag.keys}
             aria-label={label}
             aria-current={selected}
-            className={`node-title ${bold ? 'text-[15px] font-bold' : ''} ${canEdit ? 'grab' : ''}`}
+            className={`node-title ${canEdit ? 'grab' : ''}`}
             onClick={(e) => {
               e.stopPropagation()
               toggle()
@@ -805,13 +811,13 @@ function NodeHead({ node, bold }: { node: MapNode; bold?: boolean }) {
           {node.level === 'objective' && <PersonaBadges node={node} />}
         </div>
       )}
-      {sum && (
-        <span className="node-total" aria-label={`Total for ${label}: ${sum}`}>
-          {sum}
-        </span>
-      )}
-      {(node.commentCount > 0 || node.attachmentCount + node.linkCount > 0) && (
-        <span className="node-counts">
+      {(sum || node.commentCount > 0 || node.attachmentCount + node.linkCount > 0) && (
+        <span className="node-meta">
+          {sum && (
+            <span className="node-total" aria-label={`Total for ${label}: ${sum}`}>
+              {sum}
+            </span>
+          )}
           {node.commentCount > 0 && (
             <button
               type="button"
@@ -821,7 +827,7 @@ function NodeHead({ node, bold }: { node: MapNode; bold?: boolean }) {
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => openNode(node.id)}
             >
-              <SpeechBubble />
+              <MessageSquare size={12} strokeWidth={2} aria-hidden />
               {node.commentCount}
             </button>
           )}
@@ -834,7 +840,7 @@ function NodeHead({ node, bold }: { node: MapNode; bold?: boolean }) {
               onPointerDown={(e) => e.stopPropagation()}
               onClick={() => openNode(node.id)}
             >
-              <Paperclip />
+              <Paperclip size={12} strokeWidth={2} aria-hidden />
               {node.attachmentCount + node.linkCount}
             </button>
           )}
@@ -1019,7 +1025,8 @@ function StartAdd({ adding, label, short }: { adding: Adding; label: string; sho
   const { setAdding } = useMap()
   return (
     <button type="button" className="add-slot w-full" aria-label={label} onClick={() => setAdding(adding)}>
-      + {short ?? label}
+      <Plus size={14} strokeWidth={2} aria-hidden />
+      {short ?? label}
     </button>
   )
 }
@@ -1073,6 +1080,8 @@ function BandRows(props: {
   columns: Column[]
   byCell: Map<string, Card[]>
   isLast: boolean
+  /** The release being built: the first with steps not yet done. */
+  current: boolean
   collapsedColumn: (c: Column) => boolean
 }) {
   const { canEdit, totals, prefs } = useMap()
@@ -1082,7 +1091,7 @@ function BandRows(props: {
   return (
     <>
       {props.isLast && canEdit && <AddRelease />}
-      <BandHeader release={band.release} index={props.index} total={totals.releases.get(band.release?.id ?? '')} />
+      <BandHeader release={band.release} current={props.current} total={totals.releases.get(band.release?.id ?? '')} />
       {!bandCollapsed && columns.map((c, i) =>
         c.activity ? (
           <Cell
@@ -1092,6 +1101,7 @@ function BandRows(props: {
             release={band.release}
             bandName={name}
             narrow={props.collapsedColumn(c)}
+            alt={props.index % 2 === 1}
             cards={byCell.get(cellKey(c.activity.id, band.release?.id ?? null)) ?? []}
           />
         ) : (
@@ -1106,9 +1116,8 @@ export function formatDate(d: string): string {
   return new Date(`${d}T00:00:00`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
-function BandHeader({ release, index, total }: { release: Release | null; index: number; total: Total | undefined }) {
+function BandHeader({ release, current, total }: { release: Release | null; current: boolean; total: Total | undefined }) {
   const { ws, view, canEdit, run, prefs, setPrefs } = useMap()
-  const tone = release ? (index % 2 === 0 ? 'green' : 'amber') : 'unscheduled'
   const bandId = release?.id ?? UNSCHEDULED_BAND
   const collapsed = prefs.collapsedReleases.includes(bandId)
   const focused = prefs.focus === bandId
@@ -1127,7 +1136,7 @@ function BandHeader({ release, index, total }: { release: Release | null; index:
     <div
       ref={refs(drag.ref, drop.ref)}
       {...drag.id}
-      className={`band-row ${tone} ${drop.over ? 'drop' : ''} ${drag.dragging ? 'dragging' : ''}`}
+      className={`band-row ${release ? '' : 'unscheduled'} ${current ? 'current' : ''} ${drop.over ? 'drop' : ''} ${drag.dragging ? 'dragging' : ''}`}
       role="heading"
       aria-level={2}
       aria-label={`Release ${name}`}
@@ -1141,8 +1150,10 @@ function BandHeader({ release, index, total }: { release: Release | null; index:
         aria-label={`${collapsed ? 'Expand' : 'Collapse'} ${label}`}
         onClick={() => setPrefs({ ...prefs, collapsedReleases: toggled(prefs.collapsedReleases, bandId) })}
       >
-        {collapsed ? '▸' : '▾'}
+        {collapsed ? <ChevronRight size={16} strokeWidth={2} aria-hidden /> : <ChevronDown size={16} strokeWidth={2} aria-hidden />}
       </button>
+      <span className="release-name">
+      <span className="label-up kicker">{!release ? 'Not planned' : current ? 'Current release' : 'Release'}</span>
       {release && renaming ? (
         <TextInput
           label={`New name for ${label}`}
@@ -1164,14 +1175,14 @@ function BandHeader({ release, index, total }: { release: Release | null; index:
           {name}
         </span>
       )}
+      </span>
       {release && (
         <span data-no-drag>
           <TargetDate release={release} />
         </span>
       )}
       <span className="r">
-        <span>{[plural(total?.steps ?? 0, 'step'), total && estimated(total, ws.estimateUnit)].filter(Boolean).join(' · ')}</span>
-        {total && <Meter total={total} />}
+        {total ? <Progress total={total} label={name} /> : <span className="figures">No steps</span>}
         <button
           type="button"
           className="btn btn-xs btn-ol"
@@ -1215,20 +1226,18 @@ function BandHeader({ release, index, total }: { release: Release | null; index:
   )
 }
 
-/** Share of the release's steps done, in progress and blocked. */
-export function Meter({ total }: { total: Total }) {
-  const pct = (n: number) => `${(100 * n) / total.steps}%`
-  const done = total.byCategory.done
+/** Points (or steps) done, as words and a bar in the done colour. */
+export function Progress({ total, label }: { total: Total; label: string }) {
+  const { ws } = useMap()
+  const p = progress(total, ws.estimateUnit)
+  const pct = Math.round(p.share * 100)
   return (
-    <span
-      className="meter"
-      role="img"
-      aria-label={`${done} of ${total.steps} done, ${total.byCategory.doing} in progress, ${total.byCategory.blocked} blocked`}
-    >
-      <b className="done" style={{ width: pct(done) }} />
-      <b className="doing" style={{ width: pct(total.byCategory.doing) }} />
-      <b className="blocked" style={{ width: pct(total.byCategory.blocked) }} />
-    </span>
+    <>
+      <span className="figures">{p.text}</span>
+      <span className="bar" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${label} progress`}>
+        <span style={{ width: `${pct}%` }} />
+      </span>
+    </>
   )
 }
 
@@ -1279,7 +1288,8 @@ function AddRelease() {
         />
       ) : (
         <button type="button" className="add-slot add-release w-full" onClick={() => setOpen(true)}>
-          + Add release
+          <Plus size={14} strokeWidth={2} aria-hidden />
+          Add release
         </button>
       )}
     </div>
@@ -1287,7 +1297,8 @@ function AddRelease() {
 }
 
 /** narrow: the activity is collapsed, so the cell shows its count and still takes drops. */
-export function Cell(props: { column: number; activity: MapNode; release: Release | null; bandName: string; cards: Card[]; narrow: boolean }) {
+/** alt: the cell's lane is one of the alternate, sunken ones. */
+export function Cell(props: { column: number; activity: MapNode; release: Release | null; bandName: string; cards: Card[]; narrow: boolean; alt?: boolean }) {
   const { activity, release, bandName, cards } = props
   const { ws, view, canEdit, run, filter, match } = useMap()
   const [adding, setAdding] = useState(false)
@@ -1303,7 +1314,7 @@ export function Cell(props: { column: number; activity: MapNode; release: Releas
       ref={drop.ref}
       role="group"
       aria-label={`Steps in ${where}`}
-      className={`map-cell ${drop.over ? 'drop' : ''} ${props.narrow ? 'narrow' : ''}`}
+      className={`map-cell ${props.alt ? 'alt' : ''} ${drop.over ? 'drop' : ''} ${props.narrow ? 'narrow' : ''}`}
       style={{ gridColumn: props.column }}
     >
       {props.narrow ? (
@@ -1334,7 +1345,8 @@ export function Cell(props: { column: number; activity: MapNode; release: Releas
           />
         ) : (
           <button type="button" className="add-step" aria-label={`Add step to ${where}`} onClick={() => setAdding(true)}>
-            + Step
+            <Plus size={14} strokeWidth={2} aria-hidden />
+            Add step
           </button>
         ))}
     </div>
@@ -1342,7 +1354,7 @@ export function Cell(props: { column: number; activity: MapNode; release: Releas
 }
 
 export function StatusLabel({ status }: { status: Status | undefined }) {
-  return <span className={`st ${status?.category ?? 'todo'}`}>{status?.name ?? 'No status'}</span>
+  return <StatusChip category={status?.category ?? 'todo'} name={status?.name ?? 'No status'} />
 }
 
 /** The personas an objective serves, as pills after its title. */
@@ -1443,18 +1455,34 @@ function StepCard({ card, dimmed }: { card: Card; dimmed: boolean }) {
           ;(drag.keys as { onKeyDown?: React.KeyboardEventHandler }).onKeyDown?.(e)
         },
       }
+  const category = status?.category ?? 'todo'
+  const assignee = useMembers().find((m) => m.userId === step.assigneeId)
   return (
     <div
       ref={refs(drag.ref, drop.ref)}
       {...drag.id}
       data-step={step.id}
-      className={`step-card size-${prefs.size} ${colour ? 'coloured' : ''} ${drop.over ? 'drop' : ''} ${drag.dragging ? 'dragging' : ''} ${dimmed ? 'dimmed' : ''}`}
+      className={`step-card size-${prefs.size} ${category} ${colour ? 'coloured' : ''} ${linked ? 'linked' : ''} ${drop.over ? 'drop' : ''} ${drag.dragging ? 'dragging' : ''} ${dimmed ? 'dimmed' : ''}`}
       style={nodeStyle(colour)}
       {...drag.pointer}
     >
       {/* Click or Enter opens the step; a click on the title or F2 renames it; Space picks it up to move it. */}
       <Body {...bodyProps} className={`card-open ${canEdit ? 'grab' : ''}`}>
-        {(linked || canEdit) && <span className="corner-space" style={{ width: (linked ? 24 : 0) + (canEdit ? 26 : 0) }} aria-hidden />}
+        <span className="step-top">
+          <span className="step-key">{step.key}</span>
+          {elsewhere.length > 0 && (
+            <span className="linked-mark" title={`Also on ${elsewhere.map((e) => e.mapName).join(', ')}`}>
+              <Link2 size={12} strokeWidth={2} aria-hidden />
+              <span className="sr-only">Also on {elsewhere.map((e) => e.mapName).join(', ')}</span>
+            </span>
+          )}
+          <span className="flex-1" />
+          {step.estimate !== null && (
+            <Estimate value={formatEstimate(step.estimate)} category={category} title={amount(step.estimate * 100, ws.estimateUnit)} />
+          )}
+          {/* Room for the corner: the dependency count and the ⋯ menu, buttons of their own. */}
+          {(linked || canEdit) && <span className="corner-space" style={{ width: (linked ? 36 : 0) + (canEdit ? 24 : 0) }} aria-hidden />}
+        </span>
         {renaming ? (
           <TextInput
             label={`New title for ${label}`}
@@ -1466,47 +1494,40 @@ function StepCard({ card, dimmed }: { card: Card; dimmed: boolean }) {
             }}
           />
         ) : (
-          <span
-            className={canEdit ? 'editable-title' : undefined}
-            title={canEdit ? 'Click to rename' : undefined}
-            onPointerDown={click.onPointerDown}
-            onClick={(e) => {
-              if (!canEdit) return
-              e.stopPropagation()
-              if (click.still(e)) setRenaming(true)
-            }}
-          >
-            {step.title}
+          <span className="step-title">
+            <span
+              className={canEdit ? 'editable-title' : undefined}
+              title={canEdit ? 'Click to rename' : undefined}
+              onPointerDown={click.onPointerDown}
+              onClick={(e) => {
+                if (!canEdit) return
+                e.stopPropagation()
+                if (click.still(e)) setRenaming(true)
+              }}
+            >
+              {step.title}
+            </span>
           </span>
         )}
         <LabelChips ids={step.labelIds} />
-        <span className="meta">
-          <StatusLabel status={status} />
-          {step.commentCount > 0 && (
-            <span className="comment-count" title={`${step.commentCount} comment${step.commentCount === 1 ? '' : 's'}`}>
-              <SpeechBubble />
-              {step.commentCount}
-            </span>
-          )}
+        <span className="step-foot">
+          <StatusChip category={category} name={status?.name ?? 'No status'} compact={category === 'todo' || category === 'done'} />
           {step.attachmentCount + step.linkCount > 0 && (
-            <span className="comment-count" title={attachedLabel(step)}>
-              <Paperclip />
-              {step.attachmentCount + step.linkCount}
+            <Count icon={<Paperclip size={12} strokeWidth={2} aria-hidden />} n={step.attachmentCount + step.linkCount} title={attachedLabel(step)}>
               <span className="sr-only"> {step.linkCount > 0 ? 'files and links' : 'files'}</span>
-            </span>
+            </Count>
           )}
-          {elsewhere.length > 0 && (
-            <span className="linked-mark" title={`Also on ${elsewhere.map((e) => e.mapName).join(', ')}`}>
-              <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden>
-                <path d="M6.5 9.5l3-3M7 4.5l1-1a2.8 2.8 0 0 1 4 4l-1 1M9 11.5l-1 1a2.8 2.8 0 0 1-4-4l1-1" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-              </svg>
-              <span className="sr-only">Also on {elsewhere.map((e) => e.mapName).join(', ')}</span>
-            </span>
+          {step.commentCount > 0 && (
+            <Count
+              icon={<MessageSquare size={12} strokeWidth={2} aria-hidden />}
+              n={step.commentCount}
+              title={`${step.commentCount} comment${step.commentCount === 1 ? '' : 's'}`}
+            />
           )}
-          <span className="step-key ml-auto text-[11px] font-extrabold">{step.key}</span>
-          {step.estimate !== null && (
-            <span className={`ring-disc est ${status?.category ?? 'todo'}`} title={amount(step.estimate * 100, ws.estimateUnit)}>
-              {formatEstimate(step.estimate)}
+          <span className="flex-1" />
+          {assignee && (
+            <span title={`Assigned to ${assignee.displayName}`}>
+              <Avatar id={assignee.userId} name={assignee.displayName} size={20} />
             </span>
           )}
         </span>
@@ -1514,13 +1535,18 @@ function StepCard({ card, dimmed }: { card: Card; dimmed: boolean }) {
       {(linked || canEdit) && (
         <span className="step-corner">
           {linked && <DependencyMark stepId={step.id} stepKey={step.key} />}
-          {canEdit && (
-            <CardMenu label={label}>{(close) => <StepMenu step={step} label={label} close={close} />}</CardMenu>
-          )}
+          {canEdit && <CardMenu label={label}>{(close) => <StepMenu step={step} label={label} close={close} />}</CardMenu>}
         </span>
       )}
     </div>
   )
+}
+
+/** The workspace's members, for names and avatars; none on a shared link, which has no access to them. */
+function useMembers() {
+  const { ws, shared } = useMap()
+  const members = useQuery({ queryKey: ['ws', ws.slug, 'members'], queryFn: () => api.members(ws.slug), enabled: !shared })
+  return members.data ?? []
 }
 
 /** Everything that happened on the map, newest first. */
@@ -1545,27 +1571,5 @@ function ActivityPanel({ onClose }: { onClose: () => void }) {
         onStep={openStep}
       />
     </aside>
-  )
-}
-
-function SpeechBubble() {
-  return (
-    <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden>
-      <path d="M2 3h12v8H7l-3 3v-3H2z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-    </svg>
-  )
-}
-
-function Paperclip() {
-  return (
-    <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden>
-      <path
-        d="M10.5 5 6 9.5a1.4 1.4 0 0 0 2 2L13 6.5a2.8 2.8 0 0 0-4-4L3.8 7.7a4.2 4.2 0 0 0 6 6L13 10.5"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-    </svg>
   )
 }

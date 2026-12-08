@@ -31,7 +31,8 @@ test('labels are created from a step, shown on its card, and renamed in settings
   await page.goto(mapUrl)
 
   const card = page.getByRole('button', { name: 'LAB-1 Enter password', exact: true })
-  await card.click()
+  // The top row (the key): a click on the title renames it.
+  await card.click({ position: { x: 12, y: 10 } })
   const panel = page.getByRole('complementary', { name: 'Step LAB-1' })
   const picker = panel.getByRole('group', { name: 'Labels' })
 

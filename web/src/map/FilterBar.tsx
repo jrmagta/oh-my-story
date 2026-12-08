@@ -5,6 +5,7 @@ import { useMap } from '../pages/map'
 import { SavedViews } from './SavedViews'
 import { UNSCHEDULED_BAND, type ViewPrefs } from './viewPrefs'
 import { emptyFilter, isActive, listFields, UNASSIGNED, UNSCHEDULED, type Filter } from './filter'
+import { ListFilter, Waypoints } from 'lucide-react'
 
 type Field = (typeof listFields)[number]
 interface Option {
@@ -76,7 +77,8 @@ export function FilterBar({ panelOpen }: { panelOpen: boolean }) {
           if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
         }}
       >
-        <button type="button" className="btn btn-sm btn-ol" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <button type="button" className="btn btn-sm btn-ghost" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+          <ListFilter size={16} strokeWidth={1.75} aria-hidden />
           Filter{chosen > 0 && ` (${chosen})`}
         </button>
         {open && (
@@ -143,11 +145,12 @@ export function FilterBar({ panelOpen }: { panelOpen: boolean }) {
       {view.dependencies.length > 0 && (
         <button
           type="button"
-          className="btn btn-xs btn-ol"
+          className="btn btn-sm btn-ghost"
           aria-pressed={prefs.lines}
           title="Draw arrows from each step to the steps it blocks"
           onClick={() => setPrefs({ ...prefs, lines: !prefs.lines })}
         >
+          <Waypoints size={16} strokeWidth={1.75} aria-hidden />
           Lines
         </button>
       )}

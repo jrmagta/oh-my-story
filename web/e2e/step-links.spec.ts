@@ -67,8 +67,8 @@ test('links attach to steps and activities, count on the card, open in a new tab
   await expect(links).toContainText('example.com · Olive Owner · just now')
   await expect(links.getByRole('link', { name: 'https://git.example.com/shop/pull/42' })).toBeVisible()
   await expect(section.getByRole('heading', { name: 'Attachments (2)' })).toBeVisible()
-  await expect(card.locator('.comment-count', { hasText: '2' })).toHaveAttribute('title', '2 links')
-  await expect(otherCard.locator('.comment-count', { hasText: '2' })).toBeVisible()
+  await expect(card.locator('.count', { hasText: '2' })).toHaveAttribute('title', '2 links')
+  await expect(otherCard.locator('.count', { hasText: '2' })).toBeVisible()
 
   // Deleting offers Undo; the other browser's open panel follows.
   await otherCard.getByRole('button', { name: `${step.key} Card form`, exact: true }).press('Enter')
