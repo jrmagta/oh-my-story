@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { useOutletContext } from 'react-router'
+import { useNavigate, useOutletContext } from 'react-router'
 import { api, atLeast, type Membership } from '../api'
 import { refreshSession } from '../session'
 import { ErrorAlert, Field, Notice } from '../ui'
@@ -78,7 +78,48 @@ export function SettingsPage() {
         {canManage && <ApiTokens ws={ws} />}
         {canManage && <Webhooks ws={ws} />}
         {canManage && <Jira ws={ws} />}
+        {ws.role === 'owner' && <DeleteWorkspace ws={ws} />}
       </main>
     </>
+  )
+}
+
+/** Owners only. Typing the workspace's name confirms; there's no undo. */
+function DeleteWorkspace({ ws }: { ws: Membership }) {
+  const qc = useQueryClient()
+  const navigate = useNavigate()
+  const [typed, setTyped] = useState('')
+  const remove = useMutation({
+    mutationFn: () => api.deleteWorkspace(ws.slug),
+    onSuccess: async () => {
+      await refreshSession(qc)
+      qc.removeQueries({ queryKey: ['ws', ws.slug] })
+      navigate('/', { replace: true })
+    },
+  })
+  return (
+    <section className="box" aria-labelledby="delete-ws-h">
+      <h2 id="delete-ws-h" className="box-title">
+        Delete workspace
+      </h2>
+      <p className="text-ink-muted mt-1 mb-4 text-sm font-medium">
+        Deletes {ws.name} and everything in it: its maps, steps, comments, files and history, its members, labels,
+        personas and workflows, and its API tokens, webhooks, share links and Jira connection. It can't be undone.
+      </p>
+      <ErrorAlert error={remove.error} />
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          remove.mutate()
+        }}
+      >
+        <Field label={`Type ${ws.name} to confirm`}>
+          <input className="input w-full" autoComplete="off" value={typed} onChange={(e) => setTyped(e.target.value)} />
+        </Field>
+        <button className="btn btn-error mt-2" disabled={remove.isPending || typed.trim() !== ws.name}>
+          Delete workspace
+        </button>
+      </form>
+    </section>
   )
 }

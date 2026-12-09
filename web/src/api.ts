@@ -479,6 +479,7 @@ export const api = {
   workspace: (slug: string) => request<Membership>('GET', ws(slug)),
   updateWorkspace: (slug: string, b: { name?: string; keyPrefix?: string; estimateUnit?: string }) =>
     request<Membership>('PATCH', ws(slug), b),
+  deleteWorkspace: (slug: string) => request<void>('DELETE', ws(slug)),
   members: (slug: string) => request<Member[]>('GET', `${ws(slug)}/members`),
   setRole: (slug: string, userId: string, role: Role) =>
     request<Member>('PATCH', `${ws(slug)}/members/${encodeURIComponent(userId)}`, { role }),

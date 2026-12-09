@@ -13,3 +13,10 @@ change them; everyone else can read them.
   wherever estimates do.
 
 Below the settings are [API tokens and webhooks](integrations.md).
+
+## Deleting a workspace
+
+Owners see **Delete workspace** at the bottom of Settings. It deletes the
+workspace and everything in it: maps, steps, comments, files and history;
+members, labels, personas and workflows; API tokens, webhooks, share links and
+the Jira connection. Type the workspace's name to confirm. There's no undo.
