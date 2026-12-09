@@ -90,6 +90,7 @@ function UserMenu() {
           current={user.avatar}
           clearLabel="Use initials"
           save={api.putMyAvatar}
+          upload={api.uploadMyAvatar}
           close={() => {
             setChoosing(false)
             button.current?.focus()

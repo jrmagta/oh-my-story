@@ -37,6 +37,7 @@ func (s *Server) mapRoutes(mux *http.ServeMux) {
 		{"POST " + ws + "/personas", role.Edit, s.createPersona},
 		{"PATCH " + ws + "/personas/{id}", role.Edit, s.patchPersona},
 		{"PUT " + ws + "/personas/{id}/avatar", role.Edit, s.putPersonaAvatar},
+		{"POST " + ws + "/personas/{id}/avatar/image", role.Edit, s.postPersonaAvatarImage},
 		{"DELETE " + ws + "/personas/{id}", role.Edit, s.deletePersona},
 
 		{"GET " + ws + "/api-tokens", role.ManageSettings, s.listAPITokens},

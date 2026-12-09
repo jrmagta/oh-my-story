@@ -72,12 +72,26 @@ func (s *Store) UpdatePersona(ctx context.Context, actor, workspaceID, personaID
 	return per, err
 }
 
-// SetPersonaAvatar sets a persona's avatar; nil goes back to its colour dot.
-// The change is a persona update event, so open maps and webhooks get it.
+// SetPersonaAvatar sets a persona's generated avatar; nil goes back to its
+// colour dot. The change is a persona update event, so open maps and webhooks
+// get it.
 func (s *Store) SetPersonaAvatar(ctx context.Context, actor, workspaceID, personaID uuid.UUID, a *Avatar) (Persona, error) {
-	if a != nil && !a.Valid() {
+	if a != nil && !a.validChoice() {
 		return Persona{}, errBadAvatar
 	}
+	return s.setPersonaAvatar(ctx, actor, workspaceID, personaID, func(pgx.Tx) (*Avatar, error) { return a, nil })
+}
+
+// SetPersonaAvatarImage makes an uploaded image the persona's avatar.
+func (s *Store) SetPersonaAvatarImage(ctx context.Context, actor, workspaceID, personaID uuid.UUID, up AvatarUpload) (Persona, error) {
+	return s.setPersonaAvatar(ctx, actor, workspaceID, personaID, func(tx pgx.Tx) (*Avatar, error) {
+		return insertImage(ctx, tx, workspaceID, up)
+	})
+}
+
+// setPersonaAvatar points the persona at the avatar made gives, once the
+// persona is known to be in the workspace, and deletes the image it replaces.
+func (s *Store) setPersonaAvatar(ctx context.Context, actor, workspaceID, personaID uuid.UUID, made func(pgx.Tx) (*Avatar, error)) (Persona, error) {
 	var per Persona
 	err := s.write(ctx, actor, workspaceID, uuid.Nil, func(tx pgx.Tx) ([]change, error) {
 		before, err := scanPersona(tx.QueryRow(ctx,
@@ -85,8 +99,15 @@ func (s *Store) SetPersonaAvatar(ctx context.Context, actor, workspaceID, person
 		if err != nil {
 			return nil, err
 		}
+		a, err := made(tx)
+		if err != nil {
+			return nil, err
+		}
 		if per, err = scanPersona(tx.QueryRow(ctx,
 			`UPDATE personas SET avatar = $2, updated_at = now() WHERE id = $1 RETURNING `+personaCols, personaID, a)); err != nil {
+			return nil, err
+		}
+		if err := dropReplacedImage(ctx, tx, before.Avatar, a); err != nil {
 			return nil, err
 		}
 		if c, ok := updated(uuid.Nil, "persona", personaID, "update", before, per); ok {
@@ -103,10 +124,14 @@ func (s *Store) SetPersonaAvatar(ctx context.Context, actor, workspaceID, person
 func (s *Store) DeletePersona(ctx context.Context, actor, workspaceID, personaID uuid.UUID) error {
 	return s.write(ctx, actor, workspaceID, uuid.Nil, func(tx pgx.Tx) ([]change, error) {
 		var name string
-		err := tx.QueryRow(ctx, `DELETE FROM personas WHERE id = $1 AND workspace_id = $2 RETURNING name`, personaID, workspaceID).
-			Scan(&name)
+		var a *Avatar
+		err := tx.QueryRow(ctx, `DELETE FROM personas WHERE id = $1 AND workspace_id = $2 RETURNING name, avatar`, personaID, workspaceID).
+			Scan(&name, &a)
 		if err != nil {
 			return nil, notFound(err)
+		}
+		if err := dropReplacedImage(ctx, tx, a, nil); err != nil {
+			return nil, err
 		}
 		return []change{gone(uuid.Nil, "persona", personaID, "delete", map[string]any{"name": name})}, nil
 	})

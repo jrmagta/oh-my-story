@@ -61,7 +61,7 @@ erDiagram
 ```sql
 users (
   id uuid pk, email citext unique not null, display_name text not null,
-  avatar jsonb,                                 -- {style, seed} (docs/M7.md); null: initials
+  avatar jsonb,                                 -- {style, seed} or {image} (docs/M7.md); null: initials
   password_hash text,                           -- null for OIDC-only users
   is_active bool not null default true,
   created_at, updated_at
@@ -181,8 +181,12 @@ placements (                                     -- where a step sits on a map
 ```sql
 personas (
   id uuid pk, workspace_id fk, name citext not null, description text not null default '', colour text not null,
-  avatar jsonb,                                   -- {style, seed}, as users.avatar; null: the colour dot
+  avatar jsonb,                                   -- {style, seed} or {image}, as users.avatar; null: the colour dot
   unique (workspace_id, name)
+)
+avatar_images (                                  -- uploaded pictures, 256 px, re-encoded; never changed
+  id uuid pk, workspace_id fk null on delete cascade,  -- a persona's workspace; null for a person's
+  data bytea not null, content_type text not null, created_at
 )
 persona_nodes (                                  -- personas linked to objectives
   persona_id fk, node_id fk,                     -- node.level = 'objective'

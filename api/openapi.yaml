@@ -255,7 +255,7 @@ paths:
           application/json:
             schema:
               oneOf:
-                - $ref: "#/components/schemas/Avatar"
+                - $ref: "#/components/schemas/AvatarChoice"
                 - type: "null"
       responses:
         "200":
@@ -275,6 +275,78 @@ paths:
           $ref: "#/components/responses/BadRequest"
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /api/me/avatar/image:
+    post:
+      tags: ["Account"]
+      summary: "Upload a picture as your avatar"
+      operationId: postMyAvatarImage
+      description: >-
+        The picture's bytes, as application/octet-stream: a PNG, JPEG or WebP of
+        at most 2 MB (the type is sniffed; SVG and GIF are refused). The server
+        crops it to its centre square, turns it upright from its EXIF
+        orientation, scales it to 256 px and encodes it again without its
+        metadata. It replaces your avatar, and any image you uploaded before is
+        deleted. A signed-in person (session cookie); API tokens are refused.
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: "string"
+              format: "binary"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  avatar:
+                    $ref: "#/components/schemas/Avatar"
+                required: ["avatar"]
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "413":
+          description: "The image is larger than 2 MB."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+  /api/avatars/{id}:
+    get:
+      tags: ["Account"]
+      summary: "An uploaded avatar"
+      operationId: getAvatarsId
+      description: >-
+        Anyone signed in can fetch a person's picture; a persona's only members
+        of its workspace (404 otherwise). A signed-in person (session cookie);
+        API tokens are refused.
+      security:
+        - sessionCookie: []
+      parameters:
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: "The image: a 256 px square JPEG, or PNG when it has transparency. Cached for good (a new upload has a new id)."
+          content:
+            image/jpeg:
+              schema:
+                type: "string"
+                format: "binary"
+            image/png:
+              schema:
+                type: "string"
+                format: "binary"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /api/invites/{token}:
     get:
       tags: ["Account"]
@@ -487,6 +559,30 @@ paths:
                 format: "binary"
         "304":
           description: "Not modified"
+        "404":
+          $ref: "#/components/responses/NotFound"
+  /api/shared/{token}/avatars/{id}:
+    get:
+      tags: ["Share links"]
+      summary: "A persona's uploaded avatar on a share link"
+      operationId: getSharedTokenAvatarsId
+      description: "No sign-in needed. Only pictures of personas in the link's workspace; anything else is 404."
+      security: []
+      parameters:
+        - $ref: "#/components/parameters/token"
+        - $ref: "#/components/parameters/id"
+      responses:
+        "200":
+          description: "The image: a 256 px square JPEG, or PNG when it has transparency. Cached for good (a new upload has a new id)."
+          content:
+            image/jpeg:
+              schema:
+                type: "string"
+                format: "binary"
+            image/png:
+              schema:
+                type: "string"
+                format: "binary"
         "404":
           $ref: "#/components/responses/NotFound"
   /api/workspaces:
@@ -797,6 +893,26 @@ paths:
           $ref: "#/components/responses/NotFound"
         "409":
           $ref: "#/components/responses/Conflict"
+  /api/workspaces/{slug}/members/{userId}/avatar/image:
+    delete:
+      tags: ["Members"]
+      summary: "Take away a member's uploaded picture"
+      operationId: deleteWorkspacesSlugMembersUserIdAvatarImage
+      description: >-
+        The member goes back to initials and the image is deleted. A generated
+        avatar, or none, is left as it is. Admins and owners.
+      parameters:
+        - $ref: "#/components/parameters/slug"
+        - $ref: "#/components/parameters/userId"
+      responses:
+        "204":
+          description: "Done"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /api/workspaces/{slug}/invites:
     get:
       tags: ["Members"]
@@ -1728,7 +1844,7 @@ paths:
           application/json:
             schema:
               oneOf:
-                - $ref: "#/components/schemas/Avatar"
+                - $ref: "#/components/schemas/AvatarChoice"
                 - type: "null"
       responses:
         "200":
@@ -1745,6 +1861,46 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /api/workspaces/{slug}/personas/{id}/avatar/image:
+    post:
+      tags: ["Personas"]
+      summary: "Upload a picture as a persona's avatar"
+      operationId: postWorkspacesSlugPersonasIdAvatarImage
+      description: >-
+        As POST /api/me/avatar/image, for a persona. Editor or above, or a
+        write token. Members of the workspace and share links to its maps can
+        fetch the picture. A persona update event.
+      parameters:
+        - $ref: "#/components/parameters/slug"
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/octet-stream:
+            schema:
+              type: "string"
+              format: "binary"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Persona"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "413":
+          description: "The image is larger than 2 MB."
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
   /api/workspaces/{slug}/search:
     get:
       tags: ["Search"]
@@ -3698,8 +3854,26 @@ components:
       required: ["id", "email", "displayName", "avatar"]
       additionalProperties: false
     Avatar:
+      description: >-
+        A person's or persona's picture: a generated avatar ({style, seed}, drawn
+        in the browser with DiceBear) or an uploaded image ({image}, fetched from
+        /api/avatars/{image}, or /api/shared/{token}/avatars/{image} on a share
+        link). Null in its place means initials, or a persona's colour dot.
+      oneOf:
+        - $ref: "#/components/schemas/AvatarChoice"
+        - $ref: "#/components/schemas/AvatarImage"
+    AvatarImage:
       type: "object"
-      description: "A generated avatar, drawn in the browser with DiceBear from the style and seed. Null in its place means initials."
+      description: "An uploaded picture."
+      properties:
+        image:
+          type: "string"
+          format: "uuid"
+      required: ["image"]
+      additionalProperties: false
+    AvatarChoice:
+      type: "object"
+      description: "A generated avatar to choose. Images are set by uploading them."
       properties:
         style:
           type: "string"

@@ -1,36 +1,46 @@
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { Shuffle, X } from 'lucide-react'
+import { Shuffle, Upload, X } from 'lucide-react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
-import { avatarStyles, type AvatarChoice, type AvatarStyle } from '../api'
+import { ApiError, avatarStyles, generated, type Avatar, type AvatarChoice, type AvatarStyle } from '../api'
 import { avatarStyleNames, randomSeed, useAvatarImage } from '../avatars'
 import { ErrorAlert } from '../ui'
 
 const optionCount = 9
 const freshSeeds = () => Array.from({ length: optionCount }, randomSeed)
 
+/** The server's limit on an uploaded picture. */
+const maxUpload = 2 << 20
+
 /**
  * Choosing an avatar, for yourself or a persona: a style tab, then one of nine drawn from random seeds
- * (Shuffle draws nine more). Picking one saves it; the clear button (Use initials, Use colour dot) goes
- * back to none.
+ * (Shuffle draws nine more), or an uploaded picture. Picking or uploading saves it; the clear button
+ * (Use initials, Use colour dot) goes back to none.
  */
 export function AvatarChooser(props: {
   title: string
   /** What it looks like now, beside the title. */
   preview: ReactNode
-  current: AvatarChoice | null
+  current: Avatar | null
   clearLabel: string
   save: (a: AvatarChoice | null) => Promise<unknown>
+  upload: (file: File) => Promise<unknown>
   close: () => void
 }) {
-  const { current, close } = props
+  const { close } = props
+  const current = generated(props.current)
   const qc = useQueryClient()
+  const file = useRef<HTMLInputElement>(null)
   const [style, setStyle] = useState<AvatarStyle>(current?.style ?? avatarStyles[0])
   const [seeds, setSeeds] = useState(freshSeeds)
   // The current avatar leads its own style's options, so it can be seen and kept.
   const shown = current?.style === style ? [current.seed, ...seeds.slice(1)] : seeds
   const save = useMutation({
-    mutationFn: props.save,
+    mutationFn: (to: AvatarChoice | null | File) => {
+      if (!(to instanceof File)) return props.save(to)
+      if (to.size > maxUpload) return Promise.reject(new ApiError(413, 'too_large', 'pictures can be at most 2 MB'))
+      return props.upload(to)
+    },
     onSuccess: async () => {
       // Every list that names people (members, comments, presence on reconnect) picks it up.
       await qc.invalidateQueries()
@@ -83,11 +93,28 @@ export function AvatarChooser(props: {
             <Shuffle size={14} strokeWidth={1.75} aria-hidden />
             Shuffle
           </button>
+          <button type="button" className="btn btn-sm btn-ol" disabled={save.isPending} onClick={() => file.current?.click()}>
+            <Upload size={14} strokeWidth={1.75} aria-hidden />
+            Upload image
+          </button>
+          <input
+            ref={file}
+            type="file"
+            className="hidden"
+            aria-label="Picture to upload"
+            accept="image/png,image/jpeg,image/webp"
+            onChange={(e) => {
+              const f = e.target.files?.[0]
+              e.target.value = ''
+              if (f) save.mutate(f)
+            }}
+          />
           <span className="flex-1" />
-          <button type="button" className="btn btn-sm btn-ghost" disabled={!current || save.isPending} onClick={() => save.mutate(null)}>
+          <button type="button" className="btn btn-sm btn-ghost" disabled={!props.current || save.isPending} onClick={() => save.mutate(null)}>
             {props.clearLabel}
           </button>
         </div>
+        <p className="text-ink-muted text-[13px] font-medium">A picture can be a PNG, JPEG or WebP of up to 2 MB. It is cropped to a square.</p>
       </div>
     </div>,
     document.body,

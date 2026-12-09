@@ -11,6 +11,7 @@ import { deriveMap, mapKey, MapCanvas, MapHeader, MapProvider, ModeSwitch, useDe
 import { MapViewport } from '../map/navigation'
 import { NodePanel, StepPanel } from './step-panel'
 import { X } from 'lucide-react'
+import { AvatarImageURL } from '../avatars'
 
 const expiries: [number | null, string][] = [
   [7, '7 days'],
@@ -160,11 +161,13 @@ export function SharedMapPage() {
     }
   }, [token, shared.data, filter, setFilter, prefs, setPrefs, mode, setMode, selectedStep, openStep, selectedNode, openNode, depLines, toggleDepLines])
 
+  // Personas' uploaded pictures come through the link too.
+  const avatarURL = useMemo(() => (id: string) => api.sharedAvatarURL(token, id), [token])
   const stepOpen = !!ctx?.selectedStep && ctx.view.steps.some((s) => s.id === ctx.selectedStep)
   const nodeOpen = !stepOpen && !!ctx?.selectedNode && ctx.view.nodes.some((n) => n.id === ctx.selectedNode)
   const panelOpen = stepOpen || nodeOpen
   return (
-    <>
+    <AvatarImageURL.Provider value={avatarURL}>
       <header className="topbar">
         <Logo />
         {ctx && (
@@ -211,6 +214,6 @@ export function SharedMapPage() {
           {nodeOpen && <NodePanel nodeId={ctx.selectedNode!} />}
         </MapProvider>
       )}
-    </>
+    </AvatarImageURL.Provider>
   )
 }

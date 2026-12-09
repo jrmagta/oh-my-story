@@ -17,17 +17,23 @@ export function atLeast(role: Role, minimum: Role): boolean {
 export const avatarStyles = ['notionists', 'notionists-neutral', 'open-peeps', 'pixel-art', 'shapes', 'rings'] as const
 export type AvatarStyle = (typeof avatarStyles)[number]
 
-/** A generated avatar, drawn in the browser from its style and seed. null in its place means initials. */
+/** A generated avatar, drawn in the browser from its style and seed. */
 export interface AvatarChoice {
   style: AvatarStyle
   seed: string
 }
 
+/** A generated avatar or an uploaded picture. null in its place means initials (or a persona's colour dot). */
+export type Avatar = AvatarChoice | { image: string }
+
+/** a when it is a generated avatar; null for an uploaded picture or none. */
+export const generated = (a: Avatar | null | undefined): AvatarChoice | null => (a && 'style' in a ? a : null)
+
 export interface User {
   id: string
   email: string
   displayName: string
-  avatar: AvatarChoice | null
+  avatar: Avatar | null
 }
 
 export interface Workspace {
@@ -55,7 +61,7 @@ export interface Member {
   firstName: string | null
   lastName: string | null
   role: Role
-  avatar: AvatarChoice | null
+  avatar: Avatar | null
 }
 
 export interface Invite {
@@ -137,7 +143,7 @@ export interface Persona {
   description: string
   colour: string
   /** Drawn in place of the colour dot; null shows the dot. */
-  avatar: AvatarChoice | null
+  avatar: Avatar | null
 }
 
 export interface Release {
@@ -218,7 +224,7 @@ export interface Comment {
   parentId: string | null
   authorId: string | null
   authorName: string
-  authorAvatar: AvatarChoice | null
+  authorAvatar: Avatar | null
   /** Empty when deleted; a deleted comment is listed only while it has replies. */
   bodyMd: string
   mentionIds: string[]
@@ -474,7 +480,11 @@ export const api = {
     request<User>('POST', `/api/auth/reset/${encodeURIComponent(token)}`, b),
 
   /** Sets your own avatar; null goes back to initials. */
-  putMyAvatar: (avatar: AvatarChoice | null) => request<{ avatar: AvatarChoice | null }>('PUT', '/api/me/avatar', avatar),
+  putMyAvatar: (avatar: AvatarChoice | null) => request<{ avatar: Avatar | null }>('PUT', '/api/me/avatar', avatar),
+  /** Makes a picture (PNG, JPEG or WebP, up to 2 MB) your avatar; the server crops it square. */
+  uploadMyAvatar: (file: Blob) => upload<{ avatar: Avatar }>('/api/me/avatar/image', file),
+  /** An uploaded avatar, signed in. */
+  avatarURL: (id: string) => `/api/avatars/${encodeURIComponent(id)}`,
 
   /** The signed-in user, or null when there is no session. */
   me: async (): Promise<Me | null> => {
@@ -503,6 +513,9 @@ export const api = {
     request<Member>('PATCH', `${ws(slug)}/members/${encodeURIComponent(userId)}`, { role }),
   removeMember: (slug: string, userId: string) =>
     request<void>('DELETE', `${ws(slug)}/members/${encodeURIComponent(userId)}`),
+  /** For admins: takes away a member's uploaded picture, back to initials. */
+  clearMemberAvatarImage: (slug: string, userId: string) =>
+    request<void>('DELETE', `${ws(slug)}/members/${encodeURIComponent(userId)}/avatar/image`),
   invites: (slug: string) => request<Invite[]>('GET', `${ws(slug)}/invites`),
   invite: (slug: string, b: { email: string; role: Role }) => request<Invite>('POST', `${ws(slug)}/invites`, b),
   revokeInvite: (slug: string, id: string) => request<void>('DELETE', `${ws(slug)}/invites/${encodeURIComponent(id)}`),
@@ -525,6 +538,8 @@ export const api = {
   /** Sets a persona's avatar; null goes back to its colour dot. */
   putPersonaAvatar: (slug: string, id: string, avatar: AvatarChoice | null) =>
     request<Persona>('PUT', `${ws(slug)}/personas/${encodeURIComponent(id)}/avatar`, avatar),
+  uploadPersonaAvatar: (slug: string, id: string, file: Blob) =>
+    upload<Persona>(`${ws(slug)}/personas/${encodeURIComponent(id)}/avatar/image`, file),
   deletePersona: (slug: string, id: string) => request<void>('DELETE', `${ws(slug)}/personas/${encodeURIComponent(id)}`),
   createWorkflow: (slug: string, b: { name: string }) => request<Workflow>('POST', `${ws(slug)}/workflows`, b),
   renameWorkflow: (slug: string, id: string, b: { name: string }) =>
@@ -647,6 +662,7 @@ export const api = {
     request<Attachment[]>('GET', `/api/shared/${encodeURIComponent(token)}/${owner.kind}s/${encodeURIComponent(owner.id)}/attachments`),
   sharedLinks: (token: string, owner: FileOwner) =>
     request<Link[]>('GET', `/api/shared/${encodeURIComponent(token)}/${owner.kind}s/${encodeURIComponent(owner.id)}/links`),
+  sharedAvatarURL: (token: string, id: string) => `/api/shared/${encodeURIComponent(token)}/avatars/${encodeURIComponent(id)}`,
   sharedAttachmentURL: (token: string, id: string) => `/api/shared/${encodeURIComponent(token)}/attachments/${encodeURIComponent(id)}`,
   views: (slug: string, mapId: string) => request<SavedView[]>('GET', `${mp(slug, mapId)}/views`),
   /** shared: true needs editor. */

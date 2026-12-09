@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react'
-import type { AvatarChoice, AvatarStyle } from './api'
+import { createContext, useContext, useEffect, useState } from 'react'
+import { api, generated, type Avatar, type AvatarChoice, type AvatarStyle } from './api'
 
 /** The chooser's names for the styles, in the order it shows them. */
 export const avatarStyleNames: Record<AvatarStyle, string> = {
@@ -42,18 +42,27 @@ export async function drawAvatar(a: AvatarChoice): Promise<string> {
   return uri
 }
 
-/** a drawn as a data: URL, or null while it loads and when a is null (show initials). */
-export function useAvatarImage(a: AvatarChoice | null | undefined): string | null {
-  const key = a ? keyOf(a) : null
+/** Where an uploaded avatar is fetched: through the session, or through the link on a share page. */
+export const AvatarImageURL = createContext<(id: string) => string>(api.avatarURL)
+
+/**
+ * The URL to show a as: an uploaded picture's, or a generated avatar drawn as a data: URL. null
+ * while a generated one loads, and when a is null (show initials).
+ */
+export function useAvatarImage(a: Avatar | null | undefined): string | null {
+  const imageURL = useContext(AvatarImageURL)
+  const g = generated(a)
+  const key = g ? keyOf(g) : null
   const [, redraw] = useState(0)
   useEffect(() => {
-    if (!a || drawn.has(keyOf(a))) return
+    if (!g || drawn.has(keyOf(g))) return
     let live = true
-    void drawAvatar(a).then(() => live && redraw((n) => n + 1))
+    void drawAvatar(g).then(() => live && redraw((n) => n + 1))
     return () => {
       live = false
     }
-  }, [key]) // key stands for a
+  }, [key]) // key stands for g
+  if (a && 'image' in a) return imageURL(a.image)
   return key ? (drawn.get(key) ?? null) : null
 }
 

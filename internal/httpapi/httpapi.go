@@ -75,6 +75,9 @@ func (s *Server) register(mux *http.ServeMux, ui http.Handler) {
 	s.handle(mux, "GET /api/auth/providers", s.providers)
 	s.handle(mux, "GET /api/me", s.authed(s.me))
 	s.handle(mux, "PUT /api/me/avatar", s.authed(s.putMyAvatar))
+	s.handle(mux, "POST /api/me/avatar/image", s.authed(s.postMyAvatarImage))
+	s.handle(mux, "GET /api/avatars/{id}", s.authed(s.getAvatarImage))
+	s.handle(mux, "GET /api/shared/{token}/avatars/{id}", s.sharedAvatarImage)
 	s.handle(mux, "GET /auth/oidc/login", s.oidcLogin)
 	s.handle(mux, "GET /auth/oidc/callback", s.oidcCallback)
 
@@ -94,6 +97,7 @@ func (s *Server) register(mux *http.ServeMux, ui http.Handler) {
 	s.handle(mux, "PATCH /api/workspaces/{slug}/members/{userId}", s.inWorkspace(role.ManageMembers, s.patchMember))
 	// Removing yourself only needs membership; the handler checks ManageMembers for anyone else.
 	s.handle(mux, "DELETE /api/workspaces/{slug}/members/{userId}", s.inWorkspace(role.View, s.deleteMember))
+	s.handle(mux, "DELETE /api/workspaces/{slug}/members/{userId}/avatar/image", s.inWorkspace(role.ManageMembers, s.deleteMemberAvatarImage))
 	s.handle(mux, "POST /api/workspaces/{slug}/members", s.inWorkspace(role.ManageMembers, s.addDirectoryMember))
 	s.handle(mux, "GET /api/workspaces/{slug}/directory", s.inWorkspace(role.ManageMembers, s.directorySearch))
 	s.handle(mux, "GET /api/workspaces/{slug}/invites", s.inWorkspace(role.ManageMembers, s.listInvites))
