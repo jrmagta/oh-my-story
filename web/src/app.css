@@ -1077,6 +1077,8 @@
     gap: 6px;
     padding: 2px;
   }
+  /* The default button is wider than the three swatches above it; it keeps to one line. */
+  .colour-grid > .btn { justify-self: start; white-space: nowrap; }
   .swatch {
     width: 28px;
     height: 28px;
@@ -1194,6 +1196,8 @@
     letter-spacing: normal;
     cursor: default;
   }
+  /* A card's menu: drawn in <body>, fixed to the window and placed by CardMenu, hidden until it has been. */
+  .menu-pop.floating { position: fixed; top: 0; left: 0; right: auto; visibility: hidden; z-index: 45; }
   .menu-item {
     display: flex;
     align-items: center;
