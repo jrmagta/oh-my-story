@@ -2,6 +2,28 @@
 
 Releases are tags `vX.Y.Z` on `main`. Each one publishes the image `ghcr.io/jrmagta/oh-my-story:X.Y.Z` (also `:X.Y` and `:latest`) and the chart `oci://ghcr.io/jrmagta/charts/oh-my-story` version `X.Y.Z` (`.github/workflows/release.yml`). The tag sets the chart's version and appVersion, so `Chart.yaml` is not bumped by hand. There are no GitHub Release pages; this file is the record.
 
+## v0.9.0 — 2026-12-10
+
+Avatars for people and personas (M7, #106).
+
+**Your avatar** (#110, #112)
+- **Avatar…** in the account menu opens a chooser. Pick a drawn avatar in one of six styles (Notionists, Notionists Neutral, Open Peeps, Pixel Art, Shapes, Rings; **Shuffle** draws more), upload a picture, or go back to initials with **Use initials**.
+- Drawn avatars are made in the browser with DiceBear 9.4.3, bundled with the app and loaded on first use, so nothing is fetched from another site.
+- An uploaded picture is a PNG, JPEG or WebP of up to 2 MB. The server crops it to a 256 px square, turns phone photos upright and saves it again without metadata such as location. GIF and SVG are refused. Anyone signed in can see it.
+- Your avatar shows in the top bar, beside your comments, on cards assigned to you, in Members and in who is on a map. Anyone without one keeps their initials.
+- Admins can take away a member's uploaded picture with **Remove picture** in Members.
+
+**Persona avatars** (#111, #112)
+- Editors give a persona a drawn avatar or a picture from the Personas page; **Use colour dot** goes back to the dot. It shows on the persona's chips on objectives, live on open maps and on share links. A persona's picture can be seen by the workspace's members and through share links to its maps.
+
+**API**
+- `PUT /api/me/avatar`, `POST /api/me/avatar/image`, `PUT` and `POST …/personas/{id}/avatar(/image)`, `DELETE …/members/{userId}/avatar/image`, `GET /api/avatars/{id}` and `GET /api/shared/{token}/avatars/{id}`.
+- `avatar` is on users, members, presence and personas, and `authorAvatar` on comments: `{style, seed}`, `{image}` or null.
+- Migrations 0022 to 0024 add `users.avatar`, `personas.avatar` and `avatar_images`, and drop the unused `users.avatar_url`.
+
+**Guide** (#113)
+- Getting started, Personas and labels, and Members and roles cover avatars, with new screenshots.
+
 ## v0.8.0 — 2026-12-10
 
 A banner for deployments that need one, workspaces can be deleted, and card menus open over the map.
