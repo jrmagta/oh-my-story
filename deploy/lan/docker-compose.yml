@@ -27,6 +27,8 @@ x-app-env: &app-env
   OMS_OIDC_CLIENT_ID: oh-my-story
   OMS_OIDC_NAME: Keycloak
   OMS_OIDC_DIRECTORY: keycloak
+  # The red banner bars; empty turns them off.
+  OMS_BANNER_TEXT: ${OMS_BANNER_TEXT:-}
   # Trust the test CA (for Keycloak) as well as the usual public roots (for webhooks).
   SSL_CERT_DIR: /etc/oms-ca
 

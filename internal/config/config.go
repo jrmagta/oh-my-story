@@ -7,6 +7,8 @@ import (
 	"net/url"
 	"strconv"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/jrmagta/oh-my-story/internal/jira"
 )
@@ -30,7 +32,14 @@ type Config struct {
 	// JiraKey encrypts Jira tokens at rest (OMS_JIRA_ENCRYPTION_KEY). Nil:
 	// Jira can't be connected.
 	JiraKey []byte
+
+	// Banner is shown in a red bar at the top and bottom of every page
+	// (OMS_BANNER_TEXT). Empty: no bars.
+	Banner string
 }
+
+// MaxBannerRunes bounds OMS_BANNER_TEXT, which has to fit on one slim line.
+const MaxBannerRunes = 200
 
 // DefaultAttachmentMaxBytes is 10 MB, Jira Data Center's default.
 const DefaultAttachmentMaxBytes = 10 << 20
@@ -95,6 +104,10 @@ func FromEnv(getenv func(string) string) (Config, error) {
 			return Config{}, errors.New("OMS_ATTACHMENT_MAX_MB must be a whole number of megabytes from 1 to 1024")
 		}
 		c.AttachmentMaxBytes = int64(mb) << 20
+	}
+	c.Banner = strings.TrimSpace(getenv("OMS_BANNER_TEXT"))
+	if utf8.RuneCountInString(c.Banner) > MaxBannerRunes || strings.ContainsFunc(c.Banner, unicode.IsControl) {
+		return Config{}, fmt.Errorf("OMS_BANNER_TEXT must be one line of at most %d characters", MaxBannerRunes)
 	}
 	if v := getenv("OMS_JIRA_ENCRYPTION_KEY"); v != "" {
 		if c.JiraKey, err = jira.ParseKey(v); err != nil {

@@ -54,6 +54,10 @@ jira-encryption-key: {{ .Values.jira.encryptionKey | b64enc }}
   value: ":8080"
 - name: OMS_ATTACHMENT_MAX_MB
   value: {{ include "oms.attachmentMaxMB" . | quote }}
+{{- with .Values.banner.text }}
+- name: OMS_BANNER_TEXT
+  value: {{ . | quote }}
+{{- end }}
 {{- if include "oms.caBundle" . }}
 - name: SSL_CERT_DIR
   value: /etc/oms-ca

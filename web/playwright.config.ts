@@ -45,6 +45,9 @@ export default defineConfig({
         OMS_OIDC_DIRECTORY: 'keycloak',
         // Test-only key; any 32 bytes in base64 will do.
         OMS_JIRA_ENCRYPTION_KEY: 'ZTJlLW9ubHktamlyYS1rZXktMzItYnl0ZXMtbG9uZyE=',
+        // The banner bars are on for every spec, so each one also checks they cover nothing it
+        // needs; the guide's screenshots are taken without them.
+        OMS_BANNER_TEXT: process.env.GUIDE_SHOTS ? '' : 'E2E TEST BANNER',
       },
     },
   ],

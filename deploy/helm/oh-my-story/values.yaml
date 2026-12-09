@@ -76,6 +76,12 @@ jira:
   # jira-encryption-key instead.
   encryptionKey: ""
 
+# One line shown in a slim red bar, white and centred, at the top and bottom of
+# every page (for example a classification such as "OFFICIAL"). Up to 200
+# characters. Empty: no bars.
+banner:
+  text: ""
+
 attachments:
   # The largest file people can attach, in MB (1 to 1024). Files are stored in
   # Postgres, so this also bounds how fast the database and its backups grow.

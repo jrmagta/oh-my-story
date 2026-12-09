@@ -5,7 +5,9 @@
 package web
 
 import (
+	"bytes"
 	"embed"
+	"html"
 	"io/fs"
 	"net/http"
 	"path"
@@ -42,9 +44,11 @@ const helpCSP = "default-src 'self'; img-src 'self' data:; font-src 'self' data:
 // Handler serves the app from fsys and the guide from help under /help/,
 // where a directory serves its index.html and nothing falls back to the app. Any other path without a
 // file extension is an app route, so it gets index.html and the client router
-// takes over.
-func Handler(fsys, help fs.FS) http.Handler {
+// takes over. A non-empty banner is written into every page as a bar at the top
+// and the bottom of the window.
+func Handler(fsys, help fs.FS, banner string) http.Handler {
 	index, indexErr := fs.ReadFile(fsys, "index.html")
+	index = withBanner(index, banner, "")
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
 		h.Set("Content-Security-Policy", csp)
@@ -54,7 +58,7 @@ func Handler(fsys, help fs.FS) http.Handler {
 
 		name := strings.TrimPrefix(path.Clean("/"+r.URL.Path), "/")
 		if name == "help" || strings.HasPrefix(name, "help/") {
-			serveHelp(w, r, help, strings.TrimPrefix(strings.TrimPrefix(name, "help"), "/"))
+			serveHelp(w, r, help, strings.TrimPrefix(strings.TrimPrefix(name, "help"), "/"), banner)
 			return
 		}
 
@@ -88,7 +92,7 @@ func Handler(fsys, help fs.FS) http.Handler {
 }
 
 // serveHelp serves name, a path inside the guide ("" for its home page).
-func serveHelp(w http.ResponseWriter, r *http.Request, fsys fs.FS, name string) {
+func serveHelp(w http.ResponseWriter, r *http.Request, fsys fs.FS, name, banner string) {
 	h := w.Header()
 	h.Set("Content-Security-Policy", helpCSP)
 	h.Set("Cache-Control", "no-cache")
@@ -112,5 +116,56 @@ func serveHelp(w http.ResponseWriter, r *http.Request, fsys fs.FS, name string) 
 		http.NotFound(w, r)
 		return
 	}
+	if banner != "" && path.Ext(name) == ".html" {
+		page, err := fs.ReadFile(fsys, name)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusInternalServerError)
+			return
+		}
+		h.Set("Content-Type", "text/html; charset=utf-8")
+		_, _ = w.Write(withBanner(page, banner, helpBannerStyle))
+		return
+	}
 	http.ServeFileFS(w, r, fsys, name)
+}
+
+// The app styles its bars in app.css (its CSP allows no inline styles). The
+// guide's pages are not ours to restyle, so they get this sheet with the bars:
+// the page moves down under the top bar and up over the bottom one, and the
+// guide's sticky header and sidebars stop below the top bar.
+const helpBannerStyle = `<style>
+.oms-banner { position: fixed; left: 0; right: 0; z-index: 1000; height: 15px; line-height: 15px; padding: 0 8px;
+  background: #c8102e; color: #fff; font: 600 11px/15px system-ui, sans-serif; letter-spacing: .04em; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.oms-banner-top { top: 0; } .oms-banner-bottom { bottom: 0; }
+body { padding: 15px 0 !important; }
+.md-header, .md-tabs { top: 15px !important; }
+.md-sidebar { top: calc(2.4rem + 15px) !important; }
+</style>`
+
+// withBanner writes the banner bars into page, after <body> and before
+// </body>. The text is escaped; an empty banner leaves the page as it is.
+func withBanner(page []byte, banner, style string) []byte {
+	if banner == "" || page == nil {
+		return page
+	}
+	text := html.EscapeString(banner)
+	top := style + `<div class="oms-banner oms-banner-top" role="note">` + text + `</div>`
+	bottom := `<div class="oms-banner oms-banner-bottom" aria-hidden="true">` + text + `</div>`
+	open := bytes.Index(page, []byte("<body"))
+	if open < 0 {
+		return page
+	}
+	gt := bytes.IndexByte(page[open:], '>')
+	end := bytes.LastIndex(page, []byte("</body>"))
+	if gt < 0 || end < open+gt {
+		return page
+	}
+	at := open + gt + 1
+	out := make([]byte, 0, len(page)+len(top)+len(bottom))
+	out = append(out, page[:at]...)
+	out = append(out, top...)
+	out = append(out, page[at:end]...)
+	out = append(out, bottom...)
+	return append(out, page[end:]...)
 }

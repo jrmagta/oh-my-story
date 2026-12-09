@@ -1,6 +1,9 @@
 package config
 
-import "testing"
+import (
+	"strings"
+	"testing"
+)
 
 func env(m map[string]string) func(string) string {
 	return func(k string) string { return m[k] }
@@ -71,6 +74,8 @@ func TestFromEnvRejects(t *testing.T) {
 		"attachment limit zero":         {"OMS_DATABASE_URL": dbURL, "OMS_ATTACHMENT_MAX_MB": "0"},
 		"attachment limit not a number": {"OMS_DATABASE_URL": dbURL, "OMS_ATTACHMENT_MAX_MB": "10MB"},
 		"Jira key too short":            {"OMS_DATABASE_URL": dbURL, "OMS_JIRA_ENCRYPTION_KEY": "c2hvcnQ="},
+		"banner over two lines":         {"OMS_DATABASE_URL": dbURL, "OMS_BANNER_TEXT": "OFFICIAL\nSENSITIVE"},
+		"banner too long":               {"OMS_DATABASE_URL": dbURL, "OMS_BANNER_TEXT": strings.Repeat("x", 201)},
 	} {
 		if _, err := FromEnv(env(m)); err == nil {
 			t.Errorf("%s: want error, got nil", name)
@@ -93,5 +98,12 @@ func TestJiraKey(t *testing.T) {
 	c, err = FromEnv(env(map[string]string{"OMS_DATABASE_URL": dbURL, "OMS_JIRA_ENCRYPTION_KEY": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8="}))
 	if err != nil || len(c.JiraKey) != 32 || c.JiraKey[31] != 31 {
 		t.Errorf("key: %v, %v", c.JiraKey, err)
+	}
+}
+
+func TestBanner(t *testing.T) {
+	c, err := FromEnv(env(map[string]string{"OMS_DATABASE_URL": dbURL, "OMS_BANNER_TEXT": "  OFFICIAL  "}))
+	if err != nil || c.Banner != "OFFICIAL" {
+		t.Errorf("Banner = %q, %v", c.Banner, err)
 	}
 }

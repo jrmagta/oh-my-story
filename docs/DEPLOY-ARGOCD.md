@@ -28,6 +28,7 @@ A brief for an agent working in the target environment. It describes what the He
 | `OMS_OIDC_DIRECTORY` | no | `keycloak` turns on "Add from Keycloak" in Members |
 | `OMS_SMTP_ADDR`, `OMS_SMTP_USERNAME`, `OMS_SMTP_PASSWORD`, `OMS_MAIL_FROM` | no | No `OMS_SMTP_ADDR`: emails are logged, not sent. The password is a secret |
 | `OMS_ATTACHMENT_MAX_MB` | no | The largest file people can attach, 1 to 1024; default 10. The chart sets it from `attachments.maxMB` |
+| `OMS_BANNER_TEXT` | no | One line, up to 200 characters, shown in a slim red bar at the top and bottom of every page, the guide at `/help/` included. Empty: no bars. The chart sets it from `banner.text` |
 | `OMS_WEBHOOK_BLOCK_PRIVATE` | no | `true` also stops webhooks posting to private addresses. **The chart does not expose it yet** |
 
 - `/healthz` pings Postgres. The chart uses it for readiness and a TCP check for liveness, so a database outage takes pods out of the Service without restarting them.

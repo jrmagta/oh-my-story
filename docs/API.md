@@ -330,6 +330,7 @@ The upgrade needs the session cookie and an `Origin` equal to `OMS_BASE_URL`'s h
 | `OMS_OIDC_DIRECTORY` | empty | `keycloak`: admins add people from the realm in Members (see `docs/SSO.md`) |
 | `OMS_WEBHOOK_BLOCK_PRIVATE` | empty (off) | `true` stops webhooks posting to loopback and private addresses |
 | `OMS_ATTACHMENT_MAX_MB` | `10` | largest file an upload may carry, 1 to 1024 |
+| `OMS_BANNER_TEXT` | empty: no bars | one line, up to 200 characters, in a red bar at the top and bottom of every page (the app and `/help/`); the server writes it into the pages it serves |
 | `OMS_JIRA_ENCRYPTION_KEY` | empty: Jira can't be connected | 32 random bytes in base64 (`openssl rand -base64 32`) that seal Jira tokens. With another key, saved tokens must be entered again |
 
 ## Password reset
