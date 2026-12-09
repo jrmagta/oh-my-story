@@ -26,7 +26,7 @@ func TestHandler(t *testing.T) {
 		"theme.js":          {Data: []byte("// theme")},
 		"assets/app-abc.js": {Data: []byte("console.log(1)")},
 		".gitkeep":          {Data: nil},
-	}, fstest.MapFS{})
+	}, fstest.MapFS{}, "")
 
 	for _, path := range []string{"/", "/login", "/w/acme/members", "/invites/tok_en-123", "/index.html"} {
 		res, body := get(t, h, path)
@@ -56,7 +56,7 @@ func TestHandler(t *testing.T) {
 }
 
 func TestHandlerUnbuilt(t *testing.T) {
-	res, body := get(t, web.Handler(fstest.MapFS{".gitkeep": {}}, fstest.MapFS{}), "/")
+	res, body := get(t, web.Handler(fstest.MapFS{".gitkeep": {}}, fstest.MapFS{}, ""), "/")
 	if res.StatusCode != 503 || !strings.Contains(body, "make web") {
 		t.Errorf("unbuilt: %d %q", res.StatusCode, body)
 	}
@@ -68,7 +68,7 @@ func TestHandlerHelp(t *testing.T) {
 		"maps/steps/index.html":   {Data: []byte("<html>steps</html>")},
 		"assets/main.css":         {Data: []byte("body{}")},
 		"assets/external/.hidden": {Data: nil},
-	})
+	}, "")
 
 	for path, want := range map[string]string{"/help/": "<html>guide</html>", "/help/maps/steps/": "<html>steps</html>", "/help/assets/main.css": "body{}"} {
 		res, body := get(t, h, path)
@@ -97,8 +97,31 @@ func TestHandlerHelp(t *testing.T) {
 }
 
 func TestHandlerHelpUnbuilt(t *testing.T) {
-	res, body := get(t, web.Handler(fstest.MapFS{"index.html": {Data: []byte("<html>app</html>")}}, fstest.MapFS{".gitkeep": {}}), "/help/")
+	res, body := get(t, web.Handler(fstest.MapFS{"index.html": {Data: []byte("<html>app</html>")}}, fstest.MapFS{".gitkeep": {}}, ""), "/help/")
 	if res.StatusCode != 404 || !strings.Contains(body, "make help") {
 		t.Errorf("unbuilt guide: %d %q", res.StatusCode, body)
+	}
+}
+
+func TestHandlerBanner(t *testing.T) {
+	h := web.Handler(fstest.MapFS{
+		"index.html": {Data: []byte(`<html><body class="x"><div id="root"></div></body></html>`)},
+	}, fstest.MapFS{
+		"index.html":      {Data: []byte("<html><body><p>guide</p></body></html>")},
+		"assets/main.css": {Data: []byte("body{}")},
+	}, "OFFICIAL <SENSITIVE>")
+
+	const top = `<div class="oms-banner oms-banner-top" role="note">OFFICIAL &lt;SENSITIVE&gt;</div>`
+	const bottom = `<div class="oms-banner oms-banner-bottom" aria-hidden="true">OFFICIAL &lt;SENSITIVE&gt;</div>`
+	_, body := get(t, h, "/w/acme")
+	if body != `<html><body class="x">`+top+`<div id="root"></div>`+bottom+`</body></html>` {
+		t.Errorf("app shell: %q", body)
+	}
+	_, body = get(t, h, "/help/")
+	if !strings.Contains(body, "<style>") || !strings.Contains(body, top+"<p>guide</p>"+bottom+"</body>") {
+		t.Errorf("guide page: %q", body)
+	}
+	if _, body = get(t, h, "/help/assets/main.css"); body != "body{}" {
+		t.Errorf("guide asset changed: %q", body)
 	}
 }

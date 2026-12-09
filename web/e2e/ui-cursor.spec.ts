@@ -44,11 +44,13 @@ test('a big map scrolls inside the window, so its scrollbars are always in view'
   const m = await page.evaluate(() => {
     const s = document.querySelector('.map-scroll')!
     const r = s.getBoundingClientRect()
-    return { page: document.documentElement.scrollHeight, win: innerHeight, bottom: r.bottom, wide: s.scrollWidth > s.clientWidth, tall: s.scrollHeight > s.clientHeight }
+    // The deployment's banner bar, when there is one (e2e turns it on), takes the window's bottom edge.
+    const bar = document.querySelector('.oms-banner-bottom')?.getBoundingClientRect().height ?? 0
+    return { page: document.documentElement.scrollHeight, win: innerHeight, edge: innerHeight - bar, bottom: r.bottom, wide: s.scrollWidth > s.clientWidth, tall: s.scrollHeight > s.clientHeight }
   })
   // The page itself does not scroll; the map does, and its box ends at the window's bottom edge.
   expect(m.page).toBeLessThanOrEqual(m.win)
-  expect(Math.round(m.bottom)).toBe(m.win)
+  expect(Math.round(m.bottom)).toBe(m.edge)
   expect(m.wide && m.tall).toBe(true)
 })
 

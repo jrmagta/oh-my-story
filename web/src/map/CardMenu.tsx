@@ -51,8 +51,10 @@ export function CardMenu({ label, children }: { label: string; children: (close:
       const w = el.offsetWidth
       const h = el.offsetHeight
       const left = Math.max(edge, Math.min(b.right - w, window.innerWidth - edge - w))
+      // Keep clear of the deployment's banner bars too, at the window's top and bottom.
+      const bar = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--oms-banner-height')) || 0
       const below = b.bottom + 4
-      const top = below + h > window.innerHeight - edge && b.top - 4 - h >= edge ? b.top - 4 - h : below
+      const top = below + h > window.innerHeight - edge - bar && b.top - 4 - h >= edge + bar ? b.top - 4 - h : below
       el.style.left = `${left}px`
       el.style.top = `${top}px`
       el.style.visibility = 'visible'

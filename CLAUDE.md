@@ -20,6 +20,7 @@ Since M5:
 - The UI is softer: rounded buttons and fields, 1px borders, and sentence-case outline buttons. The design rule in `docs/PLAN.md` was changed to match.
 - Objectives and activities open a details panel when clicked, as steps do (`?node=` in the URL). For editors a click on a card's title text renames it in place (F2 from the keyboard, #88); a click elsewhere on the card, or Enter, opens the panel; a drag still starts anywhere, title included. It has a description, files, comments and its own history; counts show on the card. Comments belong to a step or a node.
 - Step history includes the step's comments.
+- A deployment can set `OMS_BANNER_TEXT` (chart: `banner.text`) for a slim red bar with that text at the top and bottom of every page, `/help/` included (#108). The server writes the bars into the HTML (`web/web.go`); `--oms-banner-height` in `app.css` is 0 without them, and layouts that fill the window subtract it. e2e runs with a banner on.
 - Link attachments (#75): steps, objectives and activities carry links (`links` table: http/https URL and optional title), listed above files in the Attachments section and counted with files on the card's paperclip (`linkCount`). Events, history, webhooks (`link.*`) and share links like files.
 
 The app and the guide follow the Oh My Story design system (#84, done; how and where the app departs from it in `docs/REDESIGN.md`).

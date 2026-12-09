@@ -176,6 +176,9 @@
   --oms-control-sm: 28px;
   --oms-control-md: 36px;
   --oms-topbar-height: 52px;
+  /* The deployment's banner (OMS_BANNER_TEXT): 0 when there is none, so pages that fill the
+     window can always subtract it. */
+  --oms-banner-height: 0px;
   --oms-card-width: 184px;
   --oms-panel-width: 480px;
 }
@@ -230,8 +233,31 @@
   --root-bg: var(--oms-canvas);
 }
 
+/* The server writes the bars into the page when OMS_BANNER_TEXT is set (web/web.go). Same red and
+   white in both themes, fixed to the window's top and bottom edges over everything. */
+:root:has(body > .oms-banner) { --oms-banner-height: 20px; }
+.oms-banner {
+  position: fixed;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  height: var(--oms-banner-height);
+  padding: 0 8px;
+  background: #c8102e;
+  color: #fff;
+  font: 600 12px/20px var(--font-sans, system-ui, sans-serif);
+  letter-spacing: 0.04em;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.oms-banner-top { top: 0; }
+.oms-banner-bottom { bottom: 0; }
+
 @layer base {
   body {
+    padding: var(--oms-banner-height) 0;
     @apply bg-canvas text-ink font-sans;
     font-size: 14px;
     line-height: 20px;
@@ -405,7 +431,7 @@
   .box-title { font-size: 18px; line-height: 24px; font-weight: 700; }
   .box-sub { font-size: 13px; color: var(--oms-ink-muted); }
   /* Sign-in, setup, invite and reset: the lockup over a 400px box. */
-  .auth { min-height: 100dvh; display: flex; flex-direction: column; align-items: center; padding: var(--oms-space-12) var(--oms-space-4); }
+  .auth { min-height: calc(100dvh - 2 * var(--oms-banner-height)); display: flex; flex-direction: column; align-items: center; padding: var(--oms-space-12) var(--oms-space-4); }
   .auth-top { position: relative; display: flex; justify-content: center; width: 100%; max-width: 400px; margin-bottom: var(--oms-space-8); }
   .auth-top .iconbtn { position: absolute; right: 0; top: 50%; transform: translateY(-50%); }
   .auth-box {
@@ -897,7 +923,7 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    height: calc(100dvh - var(--oms-topbar-height));
+    height: calc(100dvh - var(--oms-topbar-height) - 2 * var(--oms-banner-height));
   }
   /* Empty space on the map pans when dragged. */
   .map-scroll { cursor: grab; }
@@ -1254,7 +1280,7 @@
   .member-rows > li.member-row { display: grid; }
 
   /* /docs/api: Swagger UI has one, light, look, so it sits on a light panel in either theme. */
-  .api-docs { background: #fff; color: #1b1b1b; min-height: calc(100dvh - var(--oms-topbar-height)); padding: 12px 0 40px; }
+  .api-docs { background: #fff; color: #1b1b1b; min-height: calc(100dvh - var(--oms-topbar-height) - 2 * var(--oms-banner-height)); padding: 12px 0 40px; }
   .api-docs-note { max-width: 1460px; margin: 0 auto; padding: 8px 20px; font-size: 14px; font-weight: 500; color: #3b4151; }
 
   /* Settings → Webhooks. */
@@ -1617,8 +1643,8 @@
   .step-panel {
     position: fixed;
     right: 0;
-    top: var(--oms-topbar-height);
-    bottom: 0;
+    top: calc(var(--oms-topbar-height) + var(--oms-banner-height));
+    bottom: var(--oms-banner-height);
     width: var(--oms-panel-width);
     max-width: 100vw;
     background: var(--oms-surface);
@@ -1718,7 +1744,7 @@
   .toasts {
     position: fixed;
     left: 50%;
-    bottom: var(--oms-space-6);
+    bottom: calc(var(--oms-space-6) + var(--oms-banner-height));
     transform: translateX(-50%);
     display: flex;
     flex-direction: column;
