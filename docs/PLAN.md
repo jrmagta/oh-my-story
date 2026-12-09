@@ -101,7 +101,7 @@ Objectives and activities are one ordered tree of nodes with a `level`. Steps ar
 | Link attachments: a URL and optional title on steps, objectives and activities, listed with their files and counted on the card | done (#75) |
 | Figma embeds: a live preview in the panel for Figma links. Needs `figma.com` allowed in an iframe CSP; each viewer sees it only if their Figma account can open the file; offline installs and share links show the plain link | on hold |
 | Activity / audit history | in |
-| Avatars for personas and users: a generic avatar from an open-source set, or an uploaded image (#91) | next, after M6 (see M7 below) |
+| Avatars for personas and users: a generic avatar from an open-source set, or an uploaded image (#91) | next (see M7 below) |
 
 ### Tier 3 — integrations
 | Feature | Status |
@@ -130,8 +130,8 @@ Objectives and activities are one ordered tree of nodes with a `level`. Steps ar
 | M5 | Attachments | Files on steps, objectives, activities and comments, stored in Postgres (10 MB a file, any type); inline images in descriptions and comments; counts on cards (`docs/M5.md`) |
 | Link attachments | | Done (#75) |
 | On hold | | Figma embeds; Mattermost (M4), Slack and Teams notifications; Azure DevOps, GitHub, Linear and Trello |
-| M6 | Jira sync | Jira Data Center sync (`docs/M6.md`, #73) |
-| M7 | Avatars | Avatars for personas and users, after M6 (#91; sketch below, phase plan in `docs/M7.md` when it starts) |
+| M6 | Jira sync | Jira Data Center sync (`docs/M6.md`, #73). Phase 1 (connection) built; paused before phase 2 until there's an account for the sync to act as |
+| M7 | Avatars | Avatars for personas and users (#91; sketch below, phase plan in `docs/M7.md` when it starts) |
 
 ## M7 — Avatars (sketch, #91)
 
