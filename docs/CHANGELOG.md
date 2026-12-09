@@ -2,6 +2,24 @@
 
 Releases are tags `vX.Y.Z` on `main`. Each one publishes the image `ghcr.io/jrmagta/oh-my-story:X.Y.Z` (also `:X.Y` and `:latest`) and the chart `oci://ghcr.io/jrmagta/charts/oh-my-story` version `X.Y.Z` (`.github/workflows/release.yml`). The tag sets the chart's version and appVersion, so `Chart.yaml` is not bumped by hand. There are no GitHub Release pages; this file is the record.
 
+## v0.8.0 — 2026-12-10
+
+A banner for deployments that need one, workspaces can be deleted, and card menus open over the map.
+
+**Banner** (#108; #109)
+- A deployment can set `OMS_BANNER_TEXT` (chart value `banner.text`) to show one line, up to 200 characters, in a slim red bar with white centred text at the top and bottom of every page: the app, sign-in, share links and the guide at `/help/`. The bars are 15px high and the same in both themes. Empty: no bars.
+- The server writes the bars into the pages it serves, so they show before the app loads. The map, the details panel, toasts and card menus stop at the bars.
+
+**Workspaces** (#101; #102)
+- An owner can delete a workspace from Settings, by typing its name to confirm. Its maps, steps, files, comments, share links and everything else go with it.
+
+**Fixes** (#103; #104)
+- A card's ⋯ menu opens over the map: the add buttons behind it no longer show through, and a menu near the window's edge stays inside the window.
+
+**Planning**
+- M6, the Jira sync, is paused after its first phase, as there is no Jira service account to sync as (#73; #105). Settings → Jira stays.
+- M7, avatars for people and personas, is planned in `docs/M7.md` (#106; #107).
+
 ## v0.7.0 — 2026-12-09
 
 A new look: the app and its guide move to the Oh My Story design system. Cards are renamed by clicking their title.
