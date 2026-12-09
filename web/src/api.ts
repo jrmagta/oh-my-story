@@ -136,6 +136,8 @@ export interface Persona {
   name: string
   description: string
   colour: string
+  /** Drawn in place of the colour dot; null shows the dot. */
+  avatar: AvatarChoice | null
 }
 
 export interface Release {
@@ -520,6 +522,9 @@ export const api = {
     request<Persona>('POST', `${ws(slug)}/personas`, b),
   patchPersona: (slug: string, id: string, b: { name?: string; description?: string; colour?: string }) =>
     request<Persona>('PATCH', `${ws(slug)}/personas/${encodeURIComponent(id)}`, b),
+  /** Sets a persona's avatar; null goes back to its colour dot. */
+  putPersonaAvatar: (slug: string, id: string, avatar: AvatarChoice | null) =>
+    request<Persona>('PUT', `${ws(slug)}/personas/${encodeURIComponent(id)}/avatar`, avatar),
   deletePersona: (slug: string, id: string) => request<void>('DELETE', `${ws(slug)}/personas/${encodeURIComponent(id)}`),
   createWorkflow: (slug: string, b: { name: string }) => request<Workflow>('POST', `${ws(slug)}/workflows`, b),
   renameWorkflow: (slug: string, id: string, b: { name: string }) =>

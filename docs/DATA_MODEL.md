@@ -181,6 +181,7 @@ placements (                                     -- where a step sits on a map
 ```sql
 personas (
   id uuid pk, workspace_id fk, name citext not null, description text not null default '', colour text not null,
+  avatar jsonb,                                   -- {style, seed}, as users.avatar; null: the colour dot
   unique (workspace_id, name)
 )
 persona_nodes (                                  -- personas linked to objectives

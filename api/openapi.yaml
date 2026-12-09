@@ -1713,6 +1713,38 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
+  /api/workspaces/{slug}/personas/{id}/avatar:
+    put:
+      tags: ["Personas"]
+      summary: "Set a persona's avatar"
+      operationId: putWorkspacesSlugPersonasIdAvatar
+      description: "A generated avatar (a style and a seed), or null to go back to the colour dot. Editor or above, or a write token. Open maps get it as a persona update event."
+      parameters:
+        - $ref: "#/components/parameters/slug"
+        - $ref: "#/components/parameters/id"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/Avatar"
+                - type: "null"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Persona"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /api/workspaces/{slug}/search:
     get:
       tags: ["Search"]
@@ -3815,7 +3847,12 @@ components:
         colour:
           type: "string"
           pattern: "^#[0-9A-Fa-f]{6}$"
-      required: ["id", "name", "description", "colour"]
+        avatar:
+          description: "Drawn in place of the colour dot; null shows the dot"
+          oneOf:
+            - $ref: "#/components/schemas/Avatar"
+            - type: "null"
+      required: ["id", "name", "description", "colour", "avatar"]
       additionalProperties: false
     Map:
       type: "object"
