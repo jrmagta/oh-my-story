@@ -16,7 +16,7 @@ import { matching, readFilter, writeFilter, type Filter } from '../map/filter'
 import { FilterBar } from '../map/FilterBar'
 import { toggled, UNSCHEDULED_BAND, useViewPrefs, type ViewPrefs } from '../map/viewPrefs'
 import { applyMove, type Move } from '../map/moves'
-import { Avatar, ErrorAlert, errorMessage, InlineText, Loading, TextInput, Toasts, type ToastMessage } from '../ui'
+import { Avatar, ErrorAlert, errorMessage, InlineText, Loading, PersonaMark, TextInput, Toasts, type ToastMessage } from '../ui'
 import { InTopBar, PageHead } from './app'
 import { NodePanel, StepPanel } from './step-panel'
 import { ShareDialog } from './share'
@@ -1371,7 +1371,7 @@ function PersonaBadges({ node }: { node: MapNode }) {
     <span className="personas" aria-label={`Personas: ${ps.map((p) => p.name).join(', ')}`}>
       {ps.map((p) => (
         <span key={p.id} className="persona" title={p.description || undefined}>
-          <i style={{ background: p.colour }} aria-hidden />
+          <PersonaMark persona={p} size={16} dot={8} />
           {p.name}
         </span>
       ))}

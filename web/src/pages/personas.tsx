@@ -3,7 +3,8 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useOutletContext } from 'react-router'
 import { api, atLeast, type Membership, type Persona } from '../api'
 import { colourFor } from '../map/TagPicker'
-import { ConfirmButton, ErrorAlert, Field, InlineText, Loading } from '../ui'
+import { ConfirmButton, ErrorAlert, Field, InlineText, Loading, PersonaMark } from '../ui'
+import { AvatarChooser } from './avatar-chooser'
 import { PageHead } from './app'
 
 const personasKey = (slug: string) => ['ws', slug, 'personas'] as const
@@ -53,9 +54,27 @@ export function PersonasPage() {
 
 function PersonaRow(props: { ws: Membership; persona: Persona; canEdit: boolean; busy: boolean; write: (w: () => Promise<unknown>) => void }) {
   const { ws, persona: p, canEdit, write } = props
+  const [choosing, setChoosing] = useState(false)
   return (
     <li>
       {canEdit ? (
+        <button type="button" className="persona-avatar-btn" aria-label={`Avatar for ${p.name}`} onClick={() => setChoosing(true)}>
+          <PersonaMark persona={p} size={32} dot={32} />
+        </button>
+      ) : (
+        <PersonaMark persona={p} size={32} dot={32} />
+      )}
+      {choosing && (
+        <AvatarChooser
+          title={`Avatar for ${p.name}`}
+          preview={<PersonaMark persona={p} size={40} dot={40} />}
+          current={p.avatar}
+          clearLabel="Use colour dot"
+          save={(a) => api.putPersonaAvatar(ws.slug, p.id, a)}
+          close={() => setChoosing(false)}
+        />
+      )}
+      {canEdit && (
         <input
           type="color"
           className="h-8 w-8 cursor-pointer"
@@ -66,8 +85,6 @@ function PersonaRow(props: { ws: Membership; persona: Persona; canEdit: boolean;
             if (el) el.onchange = () => write(() => api.patchPersona(ws.slug, p.id, { colour: el.value.toUpperCase() }))
           }}
         />
-      ) : (
-        <span className="h-8 w-8 rounded-full" style={{ background: p.colour }} aria-hidden />
       )}
       <span className="min-w-0 flex-1">
         <span className="block font-semibold">

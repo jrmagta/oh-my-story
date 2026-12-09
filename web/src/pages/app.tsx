@@ -85,7 +85,11 @@ function UserMenu() {
       )}
       {choosing && (
         <AvatarChooser
-          user={user}
+          title="Your avatar"
+          preview={<Avatar id={user.id} name={user.displayName} avatar={user.avatar} size={40} />}
+          current={user.avatar}
+          clearLabel="Use initials"
+          save={api.putMyAvatar}
           close={() => {
             setChoosing(false)
             button.current?.focus()

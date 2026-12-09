@@ -14,13 +14,15 @@ type Persona struct {
 	Name        string    `json:"name"`
 	Description string    `json:"description"`
 	Colour      string    `json:"colour"`
+	// Avatar is drawn in place of the colour dot; null shows the dot.
+	Avatar *Avatar `json:"avatar"`
 }
 
-const personaCols = `id, name, description, colour`
+const personaCols = `id, name, description, colour, avatar`
 
 func scanPersona(row pgx.Row) (Persona, error) {
 	var per Persona
-	err := row.Scan(&per.ID, &per.Name, &per.Description, &per.Colour)
+	err := row.Scan(&per.ID, &per.Name, &per.Description, &per.Colour, &per.Avatar)
 	return per, notFound(err)
 }
 
@@ -60,6 +62,31 @@ func (s *Store) UpdatePersona(ctx context.Context, actor, workspaceID, personaID
 			`UPDATE personas SET name = COALESCE($2, name), description = COALESCE($3, description),
 			   colour = COALESCE($4, colour), updated_at = now()
 			 WHERE id = $1 RETURNING `+personaCols, personaID, p.Name, p.Description, p.Colour)); err != nil {
+			return nil, err
+		}
+		if c, ok := updated(uuid.Nil, "persona", personaID, "update", before, per); ok {
+			return []change{c}, nil
+		}
+		return nil, nil
+	})
+	return per, err
+}
+
+// SetPersonaAvatar sets a persona's avatar; nil goes back to its colour dot.
+// The change is a persona update event, so open maps and webhooks get it.
+func (s *Store) SetPersonaAvatar(ctx context.Context, actor, workspaceID, personaID uuid.UUID, a *Avatar) (Persona, error) {
+	if a != nil && !a.Valid() {
+		return Persona{}, errBadAvatar
+	}
+	var per Persona
+	err := s.write(ctx, actor, workspaceID, uuid.Nil, func(tx pgx.Tx) ([]change, error) {
+		before, err := scanPersona(tx.QueryRow(ctx,
+			`SELECT `+personaCols+` FROM personas WHERE id = $1 AND workspace_id = $2 FOR UPDATE`, personaID, workspaceID))
+		if err != nil {
+			return nil, err
+		}
+		if per, err = scanPersona(tx.QueryRow(ctx,
+			`UPDATE personas SET avatar = $2, updated_at = now() WHERE id = $1 RETURNING `+personaCols, personaID, a)); err != nil {
 			return nil, err
 		}
 		if c, ok := updated(uuid.Nil, "persona", personaID, "update", before, per); ok {

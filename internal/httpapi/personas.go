@@ -64,6 +64,16 @@ func (s *Server) patchPersona(q mapRequest) (int, any, error) {
 	return http.StatusOK, out, err
 }
 
+// putPersonaAvatar sets a persona's generated avatar, or with null goes back to its colour dot.
+func (s *Server) putPersonaAvatar(q mapRequest) (int, any, error) {
+	var in *store.Avatar
+	if err := q.read(&in); err != nil {
+		return 0, nil, err
+	}
+	p, err := s.store.SetPersonaAvatar(q.r.Context(), q.user, q.ws, q.id, in)
+	return http.StatusOK, p, err
+}
+
 func (s *Server) deletePersona(q mapRequest) (int, any, error) {
 	return 0, nil, s.store.DeletePersona(q.r.Context(), q.user, q.ws, q.id)
 }

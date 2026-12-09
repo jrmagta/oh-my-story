@@ -68,3 +68,51 @@ func TestMyAvatar(t *testing.T) {
 		t.Errorf("signed out: %d", r.status)
 	}
 }
+
+func TestPersonaAvatar(t *testing.T) {
+	h := newHarness(t, harnessOpts{})
+	owner := h.bootstrap()
+	b := buildMap(owner)
+	viewer, _ := h.join(owner, "vera@example.com", "viewer")
+	persona := str(owner.must(201, "POST", acme+"/personas", map[string]any{"name": "Shopper"}).body, "id")
+	owner.must(200, "PATCH", b.path+"/nodes/"+b.obj, map[string]any{"personaIds": []string{persona}})
+	path := acme + "/personas/" + persona + "/avatar"
+	if a := owner.must(200, "GET", acme+"/personas", nil).list[0].(map[string]any)["avatar"]; a != nil {
+		t.Fatalf("avatar before a choice = %v", a)
+	}
+
+	// An editor sets it; open maps get it as a persona update.
+	conn := owner.mustDial(b.path, lastEventID(owner, b.path))
+	chosen := map[string]any{"style": "notionists", "seed": "shopper-1"}
+	if got := owner.must(200, "PUT", path, chosen).body; !reflect.DeepEqual(got["avatar"], chosen) || got["name"] != "Shopper" {
+		t.Errorf("PUT answered %v", got)
+	}
+	ev := events(t, conn, 1)[0].Event
+	if ev.Entity != "persona" || ev.Action != "update" || !reflect.DeepEqual(ev.After["avatar"], chosen) {
+		t.Errorf("event = %+v", ev)
+	}
+
+	// It is on the persona everywhere it is read: the list, the map and a share link.
+	if a := owner.must(200, "GET", acme+"/personas", nil).list[0].(map[string]any)["avatar"]; !reflect.DeepEqual(a, chosen) {
+		t.Errorf("list avatar = %v", a)
+	}
+	personaIn := func(view map[string]any) any { return view["personas"].([]any)[0].(map[string]any)["avatar"] }
+	if a := personaIn(owner.must(200, "GET", b.path, nil).body); !reflect.DeepEqual(a, chosen) {
+		t.Errorf("map avatar = %v", a)
+	}
+	url := str(owner.must(201, "POST", b.path+"/share-links", map[string]any{}).body, "url")
+	shared := h.client().must(200, "GET", "/api/shared/"+url[strings.LastIndex(url, "/s/")+3:], nil)
+	if a := personaIn(shared.body["view"].(map[string]any)); !reflect.DeepEqual(a, chosen) {
+		t.Errorf("shared avatar = %v", a)
+	}
+
+	// Viewers can't change it; bad shapes and other workspaces' ids are refused.
+	viewer.must(403, "PUT", path, chosen)
+	owner.must(400, "PUT", path, map[string]any{"style": "rings", "seed": ""})
+	owner.must(404, "PUT", acme+"/personas/"+b.obj+"/avatar", chosen)
+
+	// null goes back to the colour dot.
+	if got := owner.must(200, "PUT", path, json.RawMessage("null")).body; got["avatar"] != nil {
+		t.Errorf("after null = %v", got)
+	}
+}

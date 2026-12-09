@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { CircleHelp, Moon, Sun, X } from 'lucide-react'
-import { ApiError, type AvatarChoice } from './api'
+import { ApiError, type AvatarChoice, type Persona } from './api'
 import { useAvatarImage } from './avatars'
 import { neutralSwatch, palette, textOn } from './map/colours'
 
@@ -89,6 +89,13 @@ export function Avatar({ id, name, avatar, size = 28 }: { id: string; name: stri
       {initials(name)}
     </span>
   )
+}
+
+/** A persona's avatar, or (without one, and while it loads) its colour as a dot of dot px. */
+export function PersonaMark({ persona, size, dot }: { persona: Persona; size: number; dot: number }) {
+  const src = useAvatarImage(persona.avatar)
+  if (src) return <img className="oms-avatar" src={src} width={size} height={size} alt="" aria-hidden />
+  return <i className="persona-dot" style={{ width: dot, height: dot, background: persona.colour }} aria-hidden />
 }
 
 /** Sign-in, setup and invite: the lockup over one box on the canvas. */

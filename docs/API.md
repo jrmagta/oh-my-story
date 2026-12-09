@@ -120,6 +120,7 @@ Personas belong to the workspace and link to objectives. A persona is `{id, name
 | `GET /personas` | viewer | → `[persona]`, by name |
 | `POST /personas` | editor | `{name, description?, colour?}` → `201` persona. `name` 1 to 100 characters, `409` when taken ignoring case; `description` up to 2,000; `colour` defaults to `#8A8A93` |
 | `PATCH /personas/{id}` | editor | `{name?, description?, colour?}` → persona |
+| `PUT /personas/{id}/avatar` | editor | `{style, seed}` or `null` → persona, as `PUT /api/me/avatar`. A persona's `avatar` is drawn in place of its colour dot; it is a `persona` update event and is on share links |
 | `DELETE /personas/{id}` | editor | → `204`. Unlinks it from every objective, with one `persona` delete event |
 
 An objective's personas are its `personaIds`, set with `PATCH .../nodes/{id}`; activities refuse them.
