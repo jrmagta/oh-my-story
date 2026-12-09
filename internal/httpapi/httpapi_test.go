@@ -272,6 +272,27 @@ func TestRoleMatrix(t *testing.T) {
 	}
 }
 
+// Deleting a workspace takes everything in it, however much there is.
+func TestDeleteWorkspaceWithContent(t *testing.T) {
+	h := newHarness(t, harnessOpts{})
+	owner := h.bootstrap()
+	b := buildMap(owner)
+	a := str(owner.must(201, "POST", b.path+"/steps", map[string]any{"title": "Email field", "activityId": b.act1, "releaseId": b.rel}).body, "step", "id")
+	c := str(owner.must(201, "POST", b.path+"/steps", map[string]any{"title": "Confirm", "activityId": b.act2}).body, "step", "id")
+	owner.must(200, "PATCH", b.path+"/steps/"+a, map[string]any{"statusId": b.doneID})
+	owner.must(201, "POST", b.path+"/dependencies", map[string]any{"blockerId": a, "blockedId": c})
+	owner.must(201, "POST", b.path+"/steps/"+a+"/comments", map[string]any{"bodyMd": "Looks good"})
+	owner.must(201, "POST", b.path+"/steps/"+a+"/links", map[string]any{"url": "https://wiki.example.com/a"})
+	owner.upload(201, b.path+"/steps/"+a, "notes.txt", []byte("hello"))
+	owner.must(201, "POST", b.path+"/share-links", map[string]any{})
+
+	owner.must(204, "DELETE", acme, map[string]string{})
+	owner.must(404, "GET", acme, nil)
+	if ws := owner.must(200, "GET", "/api/me", nil).body["workspaces"].([]any); len(ws) != 0 {
+		t.Errorf("workspaces after delete = %v", ws)
+	}
+}
+
 func TestOwnerRules(t *testing.T) {
 	h := newHarness(t, harnessOpts{})
 	owner := h.bootstrap()
