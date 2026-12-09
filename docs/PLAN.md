@@ -101,7 +101,7 @@ Objectives and activities are one ordered tree of nodes with a `level`. Steps ar
 | Link attachments: a URL and optional title on steps, objectives and activities, listed with their files and counted on the card | done (#75) |
 | Figma embeds: a live preview in the panel for Figma links. Needs `figma.com` allowed in an iframe CSP; each viewer sees it only if their Figma account can open the file; offline installs and share links show the plain link | on hold |
 | Activity / audit history | in |
-| Avatars for personas and users: a generic avatar from an open-source set, or an uploaded image (#91) | next (see M7 below) |
+| Avatars for personas and users: a generic avatar from an open-source set, or an uploaded image (#106) | now (M7) |
 
 ### Tier 3 — integrations
 | Feature | Status |
@@ -131,20 +131,14 @@ Objectives and activities are one ordered tree of nodes with a `level`. Steps ar
 | Link attachments | | Done (#75) |
 | On hold | | Figma embeds; Mattermost (M4), Slack and Teams notifications; Azure DevOps, GitHub, Linear and Trello |
 | M6 | Jira sync | Jira Data Center sync (`docs/M6.md`, #73). Phase 1 (connection) built; paused before phase 2 until there's an account for the sync to act as |
-| M7 | Avatars | Avatars for personas and users (#91; sketch below, phase plan in `docs/M7.md` when it starts) |
+| M7 | Avatars | Avatars for personas and users (#106; `docs/M7.md`) |
 
-## M7 — Avatars (sketch, #91)
+## M7 — Avatars (#106; phase plan in `docs/M7.md`)
 
-Personas and users get a picture: a generic avatar from an open-source set, or an image they upload. It replaces the initials discs wherever people and personas show: the top bar, presence, members, assignees, comments, history, and persona badges on objectives.
+Personas and users get a picture: a generic avatar from an open-source set, or an image they upload. It replaces the initials discs wherever people and personas show: the top bar, presence, members, assignees, comments, and persona badges on objectives. Anyone without a choice keeps initials.
 
-**Generic avatars: [DiceBear](https://www.dicebear.com/) (recommended).** Its code is MIT, and many of its styles are CC0, so they need no attribution: Notionists, Lorelei and Open Peeps among them. Only CC0 styles are offered, and each style's licence is checked when it is added. The `@dicebear/core` library and the style packages draw the SVG in the browser from a style and a seed, so nothing is fetched from outside and offline installs keep working. A choice is stored as `{style, seed}`, not as an image. A person or persona with no choice gets a generated default from their id, or initials, whichever the user prefers.
+**Generic avatars: [DiceBear](https://www.dicebear.com/) 9,** drawn in the browser from bundled packages, so nothing is fetched from outside. Six CC0 styles are offered: Notionists, Notionists Neutral, Open Peeps, Pixel Art, Shapes and Rings. A choice is stored as `{style, seed}`, not as an image.
 
-**Uploaded images.** PNG, JPEG or WebP, up to 2 MB, stored in Postgres like attachments (M5). The server decodes the image, crops it square, re-encodes it at 256 px (which drops metadata such as GPS) and serves it as an image. SVG uploads are refused, since an SVG can carry script.
+**Uploaded images:** PNG, JPEG or WebP up to 2 MB, stored in Postgres. The server crops and scales them to a 256 px square and re-encodes them, dropping metadata. SVG is refused.
 
-**Who sets them.** Each user sets their own in a profile menu. Editors set persona avatars where personas are edited. Admins can clear a user's uploaded image.
-
-**To settle when M7 starts:**
-- Which CC0 styles to offer, and the default for people without a choice: generated or initials.
-- Whether Keycloak users take their `picture` claim when they have no choice of their own.
-- Whether share links show persona avatars (they already hide assignees).
-- The size limit, and whether a size other than 256 px is needed for any surface.
+**Who sets them:** each user their own, from the account menu; editors for personas; admins can clear a member's uploaded image. Share links show persona avatars. Keycloak's `picture` claim isn't used.
