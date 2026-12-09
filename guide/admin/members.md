@@ -20,6 +20,10 @@ Change someone's role with the menu on their row.
 - Only an owner can make someone an owner, or change or remove an owner.
 - A workspace always keeps at least one owner.
 - Anyone can **Leave** a workspace. **Remove** takes someone else out.
+- When someone has uploaded a picture as their avatar, admins see
+  **Remove picture** on their row. It deletes the picture and puts their
+  initials back, for example when a picture isn't suitable. A drawn avatar
+  can't be removed this way.
 
 ## Adding people
 

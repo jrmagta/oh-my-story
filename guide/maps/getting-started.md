@@ -26,7 +26,28 @@ map's name after the workspace's instead, and the map's views (see
 [The map](the-map.md)); the workspace's name takes you back to its pages. On the
 right are **Search** (see [Filter, views and search](finding.md#search)), help
 (**?**), the light and dark theme toggle, and your avatar, whose menu has
-**Sign out**.
+**Avatar…** and **Sign out**.
+
+## Your avatar
+
+Until you choose one, your avatar is your initials on a colour. To change it,
+open the menu on your avatar in the top bar and choose **Avatar…**:
+
+- **A drawn avatar:** pick a style along the top (Notionists, Notionists
+  Neutral, Open Peeps, Pixel Art, Shapes or Rings), then one of the nine
+  options. **Shuffle** draws nine more. Choosing one saves it.
+- **Your own picture:** choose **Upload image** and pick a PNG, JPEG or WebP of
+  up to 2 MB. It is cropped to a square from the middle, and anything stored in
+  the file besides the picture, such as where a photo was taken, is dropped.
+- **Use initials** goes back to your initials.
+
+![Choosing an avatar](../images/avatar-chooser.png)
+
+Your avatar shows in the top bar, beside comments you write, on cards assigned
+to you, in **Members**, and in the list of who is on a map. The drawn avatars
+are made in your browser, so choosing one sends nothing to another site.
+Anyone signed in to Oh My Story can see a picture you upload. Workspace admins
+can remove an uploaded picture (see [Members and roles](../admin/members.md)).
 
 ## Maps
 

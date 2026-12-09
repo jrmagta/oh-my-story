@@ -46,6 +46,9 @@ test('seed a demo workspace', async () => {
   const status = (c: string) => flows[0]!.statuses.find((s) => s.category === c)!.id
 
   const shopper = await call('post', `${ws}/personas`, { name: 'Shopper', description: 'Buys things, often on a phone', colour: '#3B82C4' })
+  // Fixed seeds, so the drawn avatars are the same on every run. Store admin keeps its colour dot.
+  expect((await page.request.put(`${ws}/personas/${shopper.id}/avatar`, { data: { style: 'notionists', seed: 'shopper-3' } })).ok()).toBe(true)
+  expect((await page.request.put('/api/me/avatar', { data: { style: 'notionists', seed: 'alex-rivera' } })).ok()).toBe(true)
   await call('post', `${ws}/personas`, { name: 'Store admin', description: 'Runs the catalogue and orders', colour: '#7E57C2' })
   const mvpLabel = await call('post', `${ws}/labels`, { name: 'payments' })
   await call('post', `${ws}/labels`, { name: 'search' })
@@ -248,6 +251,25 @@ test('admin pages', async () => {
   await page.getByRole('region', { name: 'API tokens' }).scrollIntoViewIfNeeded()
   await shot('api-tokens', page.getByRole('region', { name: 'API tokens' }))
   await shot('webhooks', page.getByRole('region', { name: 'Webhooks' }))
+})
+
+test('avatars', async () => {
+  // The chooser's options come from random seeds; number them instead, so the picture is stable.
+  await page.evaluate(() => {
+    let n = 0
+    crypto.randomUUID = () => `guide-${++n}-0000-0000-0000-000000000000` as `${string}-${string}-${string}-${string}-${string}`
+  })
+  await page.getByRole('button', { name: /^Account:/ }).click()
+  await page.getByRole('button', { name: 'Avatar…' }).click()
+  const chooser = page.getByRole('dialog', { name: 'Your avatar' })
+  await expect(chooser.locator('.avatar-option img')).toHaveCount(9)
+  await shot('avatar-chooser', chooser)
+  await page.keyboard.press('Escape')
+
+  await page.goto(mapUrl)
+  const buy = page.locator('.map-obj', { hasText: 'Buy' })
+  await expect(buy.locator('.persona img')).toBeVisible()
+  await shot('persona-chips', buy)
 })
 
 test('API docs', async () => {

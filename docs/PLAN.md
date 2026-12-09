@@ -101,7 +101,7 @@ Objectives and activities are one ordered tree of nodes with a `level`. Steps ar
 | Link attachments: a URL and optional title on steps, objectives and activities, listed with their files and counted on the card | done (#75) |
 | Figma embeds: a live preview in the panel for Figma links. Needs `figma.com` allowed in an iframe CSP; each viewer sees it only if their Figma account can open the file; offline installs and share links show the plain link | on hold |
 | Activity / audit history | in |
-| Avatars for personas and users: a generic avatar from an open-source set, or an uploaded image (#106) | now (M7) |
+| Avatars for personas and users: a generic avatar from an open-source set, or an uploaded image (#106) | done (M7) |
 
 ### Tier 3 — integrations
 | Feature | Status |
@@ -131,14 +131,14 @@ Objectives and activities are one ordered tree of nodes with a `level`. Steps ar
 | Link attachments | | Done (#75) |
 | On hold | | Figma embeds; Mattermost (M4), Slack and Teams notifications; Azure DevOps, GitHub, Linear and Trello |
 | M6 | Jira sync | Jira Data Center sync (`docs/M6.md`, #73). Phase 1 (connection) built; paused before phase 2 until there's an account for the sync to act as |
-| M7 | Avatars | Avatars for personas and users (#106; `docs/M7.md`) |
+| M7 | Avatars | Done: avatars for personas and users, drawn (DiceBear) or uploaded (#106; `docs/M7.md`; #110, #111, #112, #113) |
 
-## M7 — Avatars (#106; phase plan in `docs/M7.md`)
+## M7 — Avatars (#106; phase plan in `docs/M7.md`) — done
 
 Personas and users get a picture: a generic avatar from an open-source set, or an image they upload. It replaces the initials discs wherever people and personas show: the top bar, presence, members, assignees, comments, and persona badges on objectives. Anyone without a choice keeps initials.
 
-**Generic avatars: [DiceBear](https://www.dicebear.com/) 9,** drawn in the browser from bundled packages, so nothing is fetched from outside. Six CC0 styles are offered: Notionists, Notionists Neutral, Open Peeps, Pixel Art, Shapes and Rings. A choice is stored as `{style, seed}`, not as an image.
+**Generic avatars: [DiceBear](https://www.dicebear.com/) 9 (9.4.3, pinned: DiceBear 11 no longer publishes the styles as separate packages),** drawn in the browser from bundled packages, so nothing is fetched from outside. Six CC0 styles are offered: Notionists, Notionists Neutral, Open Peeps, Pixel Art, Shapes and Rings. A choice is stored as `{style, seed}`, not as an image.
 
-**Uploaded images:** PNG, JPEG or WebP up to 2 MB, stored in Postgres. The server crops and scales them to a 256 px square and re-encodes them, dropping metadata. SVG is refused.
+**Uploaded images:** PNG, JPEG or WebP up to 2 MB, stored in Postgres. The server crops and scales them to a 256 px square, turns phone photos upright and re-encodes them, dropping metadata. SVG and GIF are refused. An avatar is stored as `{image: id}`; the app fetches it from `/api/avatars/{id}`, or through the link on a share page.
 
 **Who sets them:** each user their own, from the account menu; editors for personas; admins can clear a member's uploaded image. Share links show persona avatars. Keycloak's `picture` claim isn't used.

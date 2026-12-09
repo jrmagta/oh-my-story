@@ -9,6 +9,16 @@ on the objective, and you can [filter](../maps/finding.md) by them.
 
 ![The Personas page](../images/personas.png)
 
+A persona can also have an avatar, which its chips on objectives show in place
+of the colour dot. On the **Personas** page an editor clicks the persona's
+picture (its colour dot until it has an avatar) and chooses one as for
+[your own avatar](../maps/getting-started.md#your-avatar): a drawn avatar, or
+**Upload image**. **Use colour dot** goes back to the dot. A persona's uploaded
+picture can be seen by the workspace's members and through
+[share links](../maps/sharing.md) to its maps.
+
+![A persona with an avatar on an objective](../images/persona-chips.png)
+
 ## Labels
 
 Labels tag steps, for example by theme or team. Anyone who can edit a step can
