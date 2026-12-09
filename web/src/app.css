@@ -235,7 +235,7 @@
 
 /* The server writes the bars into the page when OMS_BANNER_TEXT is set (web/web.go). Same red and
    white in both themes, fixed to the window's top and bottom edges over everything. */
-:root:has(body > .oms-banner) { --oms-banner-height: 20px; }
+:root:has(body > .oms-banner) { --oms-banner-height: 15px; }
 .oms-banner {
   position: fixed;
   left: 0;
@@ -245,7 +245,7 @@
   padding: 0 8px;
   background: #c8102e;
   color: #fff;
-  font: 600 12px/20px var(--font-sans, system-ui, sans-serif);
+  font: 600 11px/15px var(--font-sans, system-ui, sans-serif);
   letter-spacing: 0.04em;
   text-align: center;
   white-space: nowrap;

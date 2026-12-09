@@ -16,8 +16,8 @@ async function bars(page: Page) {
     await expect(bar).toHaveCSS('color', 'rgb(255, 255, 255)')
     await expect(bar).toHaveCSS('text-align', 'center')
   }
-  expect(await top.boundingBox()).toMatchObject({ y: 0, height: 20 })
-  expect(await bottom.boundingBox()).toMatchObject({ y: height - 20, height: 20 })
+  expect(await top.boundingBox()).toMatchObject({ y: 0, height: 15 })
+  expect(await bottom.boundingBox()).toMatchObject({ y: height - 15, height: 15 })
   // Only the top bar is read out.
   await expect(page.getByRole('note')).toHaveText(text)
 }
@@ -40,9 +40,9 @@ test('the banner sits at the top and bottom of every page, clear of what is unde
   // The top bar of the app starts under the banner, and the map ends above the bottom one,
   // so the page itself doesn't scroll.
   const height = page.viewportSize()!.height
-  expect((await page.locator('.topbar').boundingBox())!.y).toBe(20)
+  expect((await page.locator('.topbar').boundingBox())!.y).toBe(15)
   const mapPage = (await page.locator('.map-page').boundingBox())!
-  expect(mapPage.y + mapPage.height).toBe(height - 20)
+  expect(mapPage.y + mapPage.height).toBe(height - 15)
   expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(height)
 
   // The theme changes the app, not the banner.

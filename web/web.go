@@ -134,13 +134,13 @@ func serveHelp(w http.ResponseWriter, r *http.Request, fsys fs.FS, name, banner 
 // the page moves down under the top bar and up over the bottom one, and the
 // guide's sticky header and sidebars stop below the top bar.
 const helpBannerStyle = `<style>
-.oms-banner { position: fixed; left: 0; right: 0; z-index: 1000; height: 20px; line-height: 20px; padding: 0 8px;
-  background: #c8102e; color: #fff; font: 600 12px/20px system-ui, sans-serif; letter-spacing: .04em; text-align: center;
+.oms-banner { position: fixed; left: 0; right: 0; z-index: 1000; height: 15px; line-height: 15px; padding: 0 8px;
+  background: #c8102e; color: #fff; font: 600 11px/15px system-ui, sans-serif; letter-spacing: .04em; text-align: center;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .oms-banner-top { top: 0; } .oms-banner-bottom { bottom: 0; }
-body { padding: 20px 0 !important; }
-.md-header, .md-tabs { top: 20px !important; }
-.md-sidebar { top: calc(2.4rem + 20px) !important; }
+body { padding: 15px 0 !important; }
+.md-header, .md-tabs { top: 15px !important; }
+.md-sidebar { top: calc(2.4rem + 15px) !important; }
 </style>`
 
 // withBanner writes the banner bars into page, after <body> and before
