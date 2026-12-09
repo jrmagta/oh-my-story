@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { CircleHelp, Moon, Sun, X } from 'lucide-react'
-import { ApiError, type AvatarChoice, type Persona } from './api'
+import { ApiError, type Avatar as AvatarValue, type Persona } from './api'
 import { useAvatarImage } from './avatars'
 import { neutralSwatch, palette, textOn } from './map/colours'
 
@@ -74,7 +74,7 @@ function initials(name: string): string {
  * The person's chosen avatar, drawn in the browser; otherwise (and while DiceBear loads) initials on a
  * swatch picked from their id, so they keep their colour everywhere.
  */
-export function Avatar({ id, name, avatar, size = 28 }: { id: string; name: string; avatar?: AvatarChoice | null; size?: number }) {
+export function Avatar({ id, name, avatar, size = 28 }: { id: string; name: string; avatar?: AvatarValue | null; size?: number }) {
   const src = useAvatarImage(avatar)
   if (src) return <img className="oms-avatar" src={src} width={size} height={size} alt="" aria-hidden />
   let h = 0

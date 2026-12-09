@@ -85,6 +85,14 @@ function MemberRow({ ws, m, onError }: { ws: Membership; m: Member; onError: (e:
     onSuccess: refresh,
     onError,
   })
+  // An admin can take away someone's uploaded picture, say one that isn't suitable.
+  const canClearPicture = !self && atLeast(ws.role, 'admin') && !!m.avatar && 'image' in m.avatar
+  const clearPicture = useMutation({
+    mutationFn: () => api.clearMemberAvatarImage(ws.slug, m.userId),
+    onMutate: () => onError(null),
+    onSuccess: refresh,
+    onError,
+  })
   const remove = useMutation({
     mutationFn: () => api.removeMember(ws.slug, m.userId),
     onMutate: () => onError(null),
@@ -138,7 +146,16 @@ function MemberRow({ ws, m, onError }: { ws: Membership; m: Member; onError: (e:
       ) : (
         <span className="label-up">{m.role}</span>
       )}
-      <div className="text-right">
+      <div className="flex justify-end gap-2">
+        {canClearPicture && (
+          <ConfirmButton
+            label="Remove picture"
+            confirm="Confirm remove picture"
+            name={m.displayName}
+            busy={clearPicture.isPending}
+            onConfirm={() => clearPicture.mutate()}
+          />
+        )}
         {(self || canTouch) && (
           <ConfirmButton
             label={self ? 'Leave' : 'Remove'}

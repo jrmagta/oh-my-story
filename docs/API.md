@@ -47,6 +47,9 @@ Extra rules:
 | `POST /api/auth/logout` | session | → `204`, clears session |
 | `GET /api/me` | session | → `{user, workspaces: [{slug, name, role}]}`. `user.avatar` is `{style, seed}` or null (initials) |
 | `PUT /api/me/avatar` | session | `{style, seed}` or `null` → `{avatar}`. `style` is one of `notionists`, `notionists-neutral`, `open-peeps`, `pixel-art`, `shapes`, `rings`; `seed` is 1 to 64 characters on one line. The browser draws it with DiceBear. Members (`avatar`), comments (`authorAvatar`) and presence (`users[].avatar`) carry it |
+| `POST /api/me/avatar/image` | session | the picture's bytes (`application/octet-stream`): PNG, JPEG or WebP up to 2 MB, sniffed; SVG, GIF and anything else `400`, larger `413` → `{avatar: {image}}`. Cropped to its centre square, turned upright from EXIF, scaled to 256 px and re-encoded (JPEG, or PNG with transparency) without metadata. The image it replaces is deleted, as is an uploaded image when a generated avatar or `null` is chosen |
+| `GET /api/avatars/{id}` | session | the image, `Cache-Control: private, max-age=31536000, immutable` (a new upload has a new id). A person's picture for anyone signed in; a persona's for members of its workspace; otherwise `404` |
+| `GET /api/shared/{token}/avatars/{id}` | none | a persona's picture through a share link to a map of its workspace; people's pictures are never shown on share links |
 | `GET /api/auth/providers` | none | → `{oidc: {enabled, name}}` |
 | `POST /api/auth/reset` | none | `{email}` → `204`, always (see Password reset) |
 | `GET /api/auth/reset/{token}` | none | → `{email}`; used, replaced or expired: `gone` |
@@ -64,6 +67,7 @@ Extra rules:
 | `GET /api/workspaces/{slug}/directory?q=` | admin | → up to 20 `{id, email, firstName, lastName, name, member}`: enabled people with an email in the identity provider matching `q` (name, username or email, 1 to 100 characters). `id` is their provider user id |
 | `PATCH /api/workspaces/{slug}/members/{userId}` | admin | `{role}` → member |
 | `DELETE /api/workspaces/{slug}/members/{userId}` | admin, or self | → `204` |
+| `DELETE /api/workspaces/{slug}/members/{userId}/avatar/image` | admin | → `204`; takes away the member's uploaded picture (back to initials) and deletes it. A generated avatar, or none, is left as it is |
 | `GET /api/workspaces/{slug}/invites` | admin | → open invites |
 | `POST /api/workspaces/{slug}/invites` | admin | `{email, role}` → `201` invite; sends the email. If sending fails: `email_failed`, and the invite is not kept |
 | `DELETE /api/workspaces/{slug}/invites/{id}` | admin | → `204` |
@@ -120,6 +124,7 @@ Personas belong to the workspace and link to objectives. A persona is `{id, name
 | `GET /personas` | viewer | → `[persona]`, by name |
 | `POST /personas` | editor | `{name, description?, colour?}` → `201` persona. `name` 1 to 100 characters, `409` when taken ignoring case; `description` up to 2,000; `colour` defaults to `#8A8A93` |
 | `PATCH /personas/{id}` | editor | `{name?, description?, colour?}` → persona |
+| `POST /personas/{id}/avatar/image` | editor | a picture, as `POST /api/me/avatar/image` → persona. Deleting the persona or the workspace deletes it |
 | `PUT /personas/{id}/avatar` | editor | `{style, seed}` or `null` → persona, as `PUT /api/me/avatar`. A persona's `avatar` is drawn in place of its colour dot; it is a `persona` update event and is on share links |
 | `DELETE /personas/{id}` | editor | → `204`. Unlinks it from every objective, with one `persona` delete event |
 

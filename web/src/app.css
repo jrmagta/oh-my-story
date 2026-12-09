@@ -1276,7 +1276,7 @@
   /* Members: one row per person, under column headings. */
   .member-row {
     display: grid;
-    grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr) 7.5rem 6.5rem;
+    grid-template-columns: 28px minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr) 7.5rem 11.5rem;
     align-items: center;
     gap: 12px;
   }

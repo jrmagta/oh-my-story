@@ -71,6 +71,7 @@ function PersonaRow(props: { ws: Membership; persona: Persona; canEdit: boolean;
           current={p.avatar}
           clearLabel="Use colour dot"
           save={(a) => api.putPersonaAvatar(ws.slug, p.id, a)}
+          upload={(f) => api.uploadPersonaAvatar(ws.slug, p.id, f)}
           close={() => setChoosing(false)}
         />
       )}
