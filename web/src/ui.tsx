@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { CircleHelp, Moon, Sun, X } from 'lucide-react'
-import { ApiError } from './api'
+import { ApiError, type AvatarChoice } from './api'
+import { useAvatarImage } from './avatars'
 import { neutralSwatch, palette, textOn } from './map/colours'
 
 type Theme = 'oms-dark' | 'oms-light'
@@ -69,8 +70,13 @@ function initials(name: string): string {
   return ((parts[0]?.[0] ?? '?') + (parts.length > 1 ? (parts[parts.length - 1]?.[0] ?? '') : '')).toUpperCase()
 }
 
-/** Initials on a swatch picked from the person's id, so they keep their colour everywhere. */
-export function Avatar({ id, name, size = 28 }: { id: string; name: string; size?: number }) {
+/**
+ * The person's chosen avatar, drawn in the browser; otherwise (and while DiceBear loads) initials on a
+ * swatch picked from their id, so they keep their colour everywhere.
+ */
+export function Avatar({ id, name, avatar, size = 28 }: { id: string; name: string; avatar?: AvatarChoice | null; size?: number }) {
+  const src = useAvatarImage(avatar)
+  if (src) return <img className="oms-avatar" src={src} width={size} height={size} alt="" aria-hidden />
   let h = 0
   for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0
   const bg = palette[h % palette.length]?.hex ?? neutralSwatch

@@ -23,7 +23,8 @@ type liveMsg struct {
 		After    map[string]any `json:"after"`
 	} `json:"event"`
 	Users []struct {
-		Name string `json:"name"`
+		Name   string         `json:"name"`
+		Avatar map[string]any `json:"avatar"`
 	} `json:"users"`
 }
 

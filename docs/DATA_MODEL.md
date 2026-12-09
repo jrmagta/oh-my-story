@@ -61,7 +61,8 @@ erDiagram
 ```sql
 users (
   id uuid pk, email citext unique not null, display_name text not null,
-  avatar_url text, password_hash text,          -- null for OIDC-only users
+  avatar jsonb,                                 -- {style, seed} (docs/M7.md); null: initials
+  password_hash text,                           -- null for OIDC-only users
   is_active bool not null default true,
   created_at, updated_at
 )

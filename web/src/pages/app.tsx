@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
-import { LogOut } from 'lucide-react'
+import { LogOut, SmilePlus } from 'lucide-react'
 import { createPortal } from 'react-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, Navigate, NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router'
@@ -9,6 +9,7 @@ import { Avatar, ErrorAlert, Field, HelpLink, Loading, Logo, ThemeToggle } from 
 import { menuKeys } from '../map/CardMenu'
 import { ProjectKeyField } from './project-key'
 import { SearchPalette } from './search'
+import { AvatarChooser } from './avatar-chooser'
 
 /** Gate for every signed-in screen: sends visitors to setup or sign-in. */
 export function RequireAuth() {
@@ -32,6 +33,7 @@ function UserMenu() {
   const qc = useQueryClient()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
+  const [choosing, setChoosing] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
   const signOut = async () => {
     await api.logout()
@@ -55,7 +57,7 @@ function UserMenu() {
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
       >
-        <Avatar id={user.id} name={user.displayName} size={28} />
+        <Avatar id={user.id} name={user.displayName} avatar={user.avatar} size={28} />
       </button>
       {open && (
         <div className="menu-pop w-64">
@@ -64,11 +66,31 @@ function UserMenu() {
             <p className="text-ink-muted text-[13px] break-all">{user.email}</p>
           </div>
           <div className="menu-sep" />
+          <button
+            type="button"
+            className="menu-item"
+            onClick={() => {
+              setOpen(false)
+              setChoosing(true)
+            }}
+          >
+            <SmilePlus size={16} strokeWidth={1.75} aria-hidden className="text-ink-muted" />
+            Avatar…
+          </button>
           <button type="button" className="menu-item" onClick={signOut}>
             <LogOut size={16} strokeWidth={1.75} aria-hidden className="text-ink-muted" />
             Sign out
           </button>
         </div>
+      )}
+      {choosing && (
+        <AvatarChooser
+          user={user}
+          close={() => {
+            setChoosing(false)
+            button.current?.focus()
+          }}
+        />
       )}
     </div>
   )

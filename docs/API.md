@@ -45,7 +45,8 @@ Extra rules:
 | `POST /api/setup` | none | `{email, displayName, password}` → `201` user, sets session |
 | `POST /api/auth/login` | none | `{email, password}` → user, sets session. Wrong email or password: `unauthenticated` (same message for both) |
 | `POST /api/auth/logout` | session | → `204`, clears session |
-| `GET /api/me` | session | → `{user, workspaces: [{slug, name, role}]}` |
+| `GET /api/me` | session | → `{user, workspaces: [{slug, name, role}]}`. `user.avatar` is `{style, seed}` or null (initials) |
+| `PUT /api/me/avatar` | session | `{style, seed}` or `null` → `{avatar}`. `style` is one of `notionists`, `notionists-neutral`, `open-peeps`, `pixel-art`, `shapes`, `rings`; `seed` is 1 to 64 characters on one line. The browser draws it with DiceBear. Members (`avatar`), comments (`authorAvatar`) and presence (`users[].avatar`) carry it |
 | `GET /api/auth/providers` | none | → `{oidc: {enabled, name}}` |
 | `POST /api/auth/reset` | none | `{email}` → `204`, always (see Password reset) |
 | `GET /api/auth/reset/{token}` | none | → `{email}`; used, replaced or expired: `gone` |

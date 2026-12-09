@@ -387,7 +387,7 @@ function Presence({ users, state }: { users: PresentUser[]; state: LiveState }) 
       <ul className="flex -space-x-1">
         {users.map((u) => (
           <li key={u.id} title={u.name}>
-            <Avatar id={u.id} name={u.name} size={30} />
+            <Avatar id={u.id} name={u.name} avatar={u.avatar} size={30} />
             <span className="sr-only">{u.name}</span>
           </li>
         ))}
@@ -1532,7 +1532,7 @@ function StepCard({ card, dimmed }: { card: Card; dimmed: boolean }) {
           <span className="flex-1" />
           {assignee && (
             <span title={`Assigned to ${assignee.displayName}`}>
-              <Avatar id={assignee.userId} name={assignee.displayName} size={20} />
+              <Avatar id={assignee.userId} name={assignee.displayName} avatar={assignee.avatar} size={20} />
             </span>
           )}
         </span>
