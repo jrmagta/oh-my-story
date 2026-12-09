@@ -33,8 +33,9 @@ const (
 
 // User is a person shown as present on a map.
 type User struct {
-	ID   uuid.UUID `json:"id"`
-	Name string    `json:"name"`
+	ID     uuid.UUID     `json:"id"`
+	Name   string        `json:"name"`
+	Avatar *store.Avatar `json:"avatar"`
 }
 
 // Message is what a subscriber receives.

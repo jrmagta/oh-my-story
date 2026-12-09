@@ -72,7 +72,7 @@ function CommentView({ c, me, members }: { c: Comment; me: string; members: Memb
   if (c.deleted) return <p className="comment deleted">Comment deleted</p>
   return (
     <article className="comment" aria-label={`Comment by ${c.authorName}`}>
-      <Avatar id={c.authorId ?? c.id} name={c.authorName || '?'} size={c.parentId ? 24 : 32} />
+      <Avatar id={c.authorId ?? c.id} name={c.authorName || '?'} avatar={c.authorAvatar} size={c.parentId ? 24 : 32} />
       <div className="comment-body">
         <header>
           <strong>{c.authorName || 'A former member'}</strong>

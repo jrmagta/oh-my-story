@@ -241,6 +241,40 @@ paths:
                 additionalProperties: false
         "401":
           $ref: "#/components/responses/Unauthenticated"
+  /api/me/avatar:
+    put:
+      tags: ["Account"]
+      summary: "Set your own avatar"
+      operationId: putMyAvatar
+      description: "A generated avatar (a style and a seed), or null to go back to initials. A signed-in person (session cookie); API tokens are refused."
+      security:
+        - sessionCookie: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/Avatar"
+                - type: "null"
+      responses:
+        "200":
+          description: "OK"
+          content:
+            application/json:
+              schema:
+                type: "object"
+                properties:
+                  avatar:
+                    oneOf:
+                      - $ref: "#/components/schemas/Avatar"
+                      - type: "null"
+                required: ["avatar"]
+                additionalProperties: false
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthenticated"
   /api/invites/{token}:
     get:
       tags: ["Account"]
@@ -3483,7 +3517,7 @@ paths:
             type: "integer"
       responses:
         "101":
-          description: "Switching to the WebSocket protocol. Messages: {type: event, event}, {type: presence, users}, {type: resync}."
+          description: "Switching to the WebSocket protocol. Messages: {type: event, event}, {type: presence, users}, {type: resync}. Each of users is {id, name, avatar}, avatar as in User."
         "401":
           $ref: "#/components/responses/Unauthenticated"
         "404":
@@ -3625,7 +3659,24 @@ components:
           type: "string"
         displayName:
           type: "string"
-      required: ["id", "email", "displayName"]
+        avatar:
+          oneOf:
+            - $ref: "#/components/schemas/Avatar"
+            - type: "null"
+      required: ["id", "email", "displayName", "avatar"]
+      additionalProperties: false
+    Avatar:
+      type: "object"
+      description: "A generated avatar, drawn in the browser with DiceBear from the style and seed. Null in its place means initials."
+      properties:
+        style:
+          type: "string"
+          enum: ["notionists", "notionists-neutral", "open-peeps", "pixel-art", "shapes", "rings"]
+        seed:
+          type: "string"
+          minLength: 1
+          maxLength: 64
+      required: ["style", "seed"]
       additionalProperties: false
     Workspace:
       type: "object"
@@ -3680,7 +3731,11 @@ components:
         role:
           type: "string"
           enum: ["viewer", "commenter", "editor", "admin", "owner"]
-      required: ["userId", "email", "displayName", "firstName", "lastName", "role"]
+        avatar:
+          oneOf:
+            - $ref: "#/components/schemas/Avatar"
+            - type: "null"
+      required: ["userId", "email", "displayName", "firstName", "lastName", "role", "avatar"]
       additionalProperties: false
     Invite:
       type: "object"
@@ -4092,6 +4147,10 @@ components:
           format: "uuid"
         authorName:
           type: "string"
+        authorAvatar:
+          oneOf:
+            - $ref: "#/components/schemas/Avatar"
+            - type: "null"
         bodyMd:
           type: "string"
         mentionIds:
@@ -4113,7 +4172,7 @@ components:
           description: "The comment's files, oldest first; empty once it is deleted"
           items:
             $ref: "#/components/schemas/Attachment"
-      required: ["id", "stepId", "nodeId", "parentId", "authorId", "authorName", "bodyMd", "mentionIds", "resolved", "edited", "deleted", "createdAt", "attachments"]
+      required: ["id", "stepId", "nodeId", "parentId", "authorId", "authorName", "authorAvatar", "bodyMd", "mentionIds", "resolved", "edited", "deleted", "createdAt", "attachments"]
       additionalProperties: false
     ShareLink:
       type: "object"

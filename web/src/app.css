@@ -667,6 +667,22 @@
 
   /* Share links. */
   .share-dialog { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+  /* Your avatar: style tabs over a 3 × 3 grid of drawn options. */
+  .avatar-chooser { width: min(30rem, 92vw); padding: 18px 20px; display: flex; flex-direction: column; gap: 14px; }
+  .avatar-styles { flex-wrap: wrap; align-self: flex-start; }
+  .avatar-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .avatar-option {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    padding: 10px 0;
+    border: 1px solid var(--oms-line);
+    border-radius: var(--oms-radius-md);
+    background: var(--oms-surface);
+  }
+  .avatar-option:hover:not(:disabled) { border-color: var(--oms-line-strong); background: var(--oms-surface-hover); }
+  .avatar-option[aria-pressed="true"] { border-color: var(--oms-brand); box-shadow: 0 0 0 2px var(--oms-brand); }
+  .avatar-option-wait { width: 64px; height: 64px; border-radius: var(--oms-radius-pill); background: var(--oms-surface-sunken); }
   .share-made { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: center; }
   .share-links li { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-top: 1px solid var(--oms-line); }
 

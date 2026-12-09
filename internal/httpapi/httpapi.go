@@ -74,6 +74,7 @@ func (s *Server) register(mux *http.ServeMux, ui http.Handler) {
 	s.handle(mux, "POST /api/auth/logout", s.logout)
 	s.handle(mux, "GET /api/auth/providers", s.providers)
 	s.handle(mux, "GET /api/me", s.authed(s.me))
+	s.handle(mux, "PUT /api/me/avatar", s.authed(s.putMyAvatar))
 	s.handle(mux, "GET /auth/oidc/login", s.oidcLogin)
 	s.handle(mux, "GET /auth/oidc/callback", s.oidcCallback)
 

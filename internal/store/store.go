@@ -38,6 +38,7 @@ type User struct {
 	ID          uuid.UUID `json:"id"`
 	Email       string    `json:"email"`
 	DisplayName string    `json:"displayName"`
+	Avatar      *Avatar   `json:"avatar"`
 }
 
 type Workspace struct {
@@ -61,6 +62,7 @@ type Member struct {
 	FirstName *string   `json:"firstName"`
 	LastName  *string   `json:"lastName"`
 	Role      role.Role `json:"role"`
+	Avatar    *Avatar   `json:"avatar"`
 }
 
 type Invite struct {
@@ -133,8 +135,8 @@ func (s *Store) UserForLogin(ctx context.Context, email string) (User, string, e
 	var u User
 	var hash *string
 	err := s.pool.QueryRow(ctx,
-		`SELECT id, email, display_name, password_hash FROM users WHERE email = $1 AND is_active`, email).
-		Scan(&u.ID, &u.Email, &u.DisplayName, &hash)
+		`SELECT id, email, display_name, avatar, password_hash FROM users WHERE email = $1 AND is_active`, email).
+		Scan(&u.ID, &u.Email, &u.DisplayName, &u.Avatar, &hash)
 	if err != nil {
 		return User{}, "", notFound(err)
 	}
@@ -165,9 +167,9 @@ func (s *Store) CreateSession(ctx context.Context, userID uuid.UUID, tokenHash [
 func (s *Store) UserBySession(ctx context.Context, tokenHash []byte) (User, error) {
 	var u User
 	err := s.pool.QueryRow(ctx,
-		`SELECT u.id, u.email, u.display_name FROM sessions s JOIN users u ON u.id = s.user_id
+		`SELECT u.id, u.email, u.display_name, u.avatar FROM sessions s JOIN users u ON u.id = s.user_id
 		 WHERE s.token_hash = $1 AND s.expires_at > now() AND u.is_active`, tokenHash).
-		Scan(&u.ID, &u.Email, &u.DisplayName)
+		Scan(&u.ID, &u.Email, &u.DisplayName, &u.Avatar)
 	return u, notFound(err)
 }
 
@@ -450,7 +452,7 @@ func (s *Store) DeleteWorkspace(ctx context.Context, id uuid.UUID) error {
 
 func (s *Store) Members(ctx context.Context, workspaceID uuid.UUID) ([]Member, error) {
 	rows, err := s.pool.Query(ctx,
-		`SELECT u.id, u.email, u.display_name, u.first_name, u.last_name, m.role FROM workspace_members m JOIN users u ON u.id = m.user_id
+		`SELECT u.id, u.email, u.display_name, u.first_name, u.last_name, m.role, u.avatar FROM workspace_members m JOIN users u ON u.id = m.user_id
 		 WHERE m.workspace_id = $1 ORDER BY coalesce(u.first_name, u.display_name), u.last_name NULLS FIRST, u.email`, workspaceID)
 	if err != nil {
 		return nil, err
@@ -460,7 +462,7 @@ func (s *Store) Members(ctx context.Context, workspaceID uuid.UUID) ([]Member, e
 	for rows.Next() {
 		var m Member
 		var r string
-		if err := rows.Scan(&m.UserID, &m.Email, &m.DisplayName, &m.FirstName, &m.LastName, &r); err != nil {
+		if err := rows.Scan(&m.UserID, &m.Email, &m.DisplayName, &m.FirstName, &m.LastName, &r, &m.Avatar); err != nil {
 			return nil, err
 		}
 		if m.Role, err = role.Parse(r); err != nil {
@@ -482,9 +484,9 @@ func (s *Store) changeMember(ctx context.Context, workspaceID, userID uuid.UUID,
 		}
 		var r string
 		err := tx.QueryRow(ctx,
-			`SELECT u.id, u.email, u.display_name, u.first_name, u.last_name, m.role FROM workspace_members m JOIN users u ON u.id = m.user_id
+			`SELECT u.id, u.email, u.display_name, u.first_name, u.last_name, m.role, u.avatar FROM workspace_members m JOIN users u ON u.id = m.user_id
 			 WHERE m.workspace_id = $1 AND m.user_id = $2`, workspaceID, userID).
-			Scan(&m.UserID, &m.Email, &m.DisplayName, &m.FirstName, &m.LastName, &r)
+			Scan(&m.UserID, &m.Email, &m.DisplayName, &m.FirstName, &m.LastName, &r, &m.Avatar)
 		if err != nil {
 			return notFound(err)
 		}

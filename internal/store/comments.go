@@ -51,30 +51,32 @@ func (o Owner) changes(ctx context.Context, tx pgx.Tx, c change) ([]change, erro
 // or a reply to one. A deleted comment keeps its place, with no body, while
 // it has replies; otherwise it is left out.
 type Comment struct {
-	ID         uuid.UUID   `json:"id"`
-	StepID     *uuid.UUID  `json:"stepId"` // one of these two is set
-	NodeID     *uuid.UUID  `json:"nodeId"`
-	ParentID   *uuid.UUID  `json:"parentId"`
-	AuthorID   *uuid.UUID  `json:"authorId"`
-	AuthorName string      `json:"authorName"`
-	BodyMD     string      `json:"bodyMd"`
-	MentionIDs []uuid.UUID `json:"mentionIds"`
-	Resolved   bool        `json:"resolved"`
-	Edited     bool        `json:"edited"`
-	Deleted    bool        `json:"deleted"`
-	CreatedAt  time.Time   `json:"createdAt"`
+	ID         uuid.UUID  `json:"id"`
+	StepID     *uuid.UUID `json:"stepId"` // one of these two is set
+	NodeID     *uuid.UUID `json:"nodeId"`
+	ParentID   *uuid.UUID `json:"parentId"`
+	AuthorID   *uuid.UUID `json:"authorId"`
+	AuthorName string     `json:"authorName"`
+	// AuthorAvatar is the author's generated avatar; null for initials.
+	AuthorAvatar *Avatar     `json:"authorAvatar"`
+	BodyMD       string      `json:"bodyMd"`
+	MentionIDs   []uuid.UUID `json:"mentionIds"`
+	Resolved     bool        `json:"resolved"`
+	Edited       bool        `json:"edited"`
+	Deleted      bool        `json:"deleted"`
+	CreatedAt    time.Time   `json:"createdAt"`
 	// Attachments are the comment's files, oldest first; none once deleted.
 	Attachments []Attachment `json:"attachments"`
 }
 
-const commentCols = `c.id, c.step_id, c.node_id, c.parent_id, c.author_id, coalesce(u.display_name, ''),
+const commentCols = `c.id, c.step_id, c.node_id, c.parent_id, c.author_id, coalesce(u.display_name, ''), u.avatar,
 	CASE WHEN c.deleted_at IS NULL THEN c.body_md ELSE '' END,
 	coalesce((SELECT array_agg(mn.user_id ORDER BY mn.user_id) FROM mentions mn WHERE mn.comment_id = c.id), '{}'),
 	c.resolved_at IS NOT NULL, c.edited_at IS NOT NULL, c.deleted_at IS NOT NULL, c.created_at`
 
 func scanComment(row pgx.Row) (Comment, error) {
 	var c Comment
-	err := row.Scan(&c.ID, &c.StepID, &c.NodeID, &c.ParentID, &c.AuthorID, &c.AuthorName, &c.BodyMD, &c.MentionIDs,
+	err := row.Scan(&c.ID, &c.StepID, &c.NodeID, &c.ParentID, &c.AuthorID, &c.AuthorName, &c.AuthorAvatar, &c.BodyMD, &c.MentionIDs,
 		&c.Resolved, &c.Edited, &c.Deleted, &c.CreatedAt)
 	return c, notFound(err)
 }

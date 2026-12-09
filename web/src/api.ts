@@ -13,10 +13,21 @@ export function atLeast(role: Role, minimum: Role): boolean {
   return rank[role] >= rank[minimum]
 }
 
+/** The DiceBear styles people can choose; the server accepts these ids. */
+export const avatarStyles = ['notionists', 'notionists-neutral', 'open-peeps', 'pixel-art', 'shapes', 'rings'] as const
+export type AvatarStyle = (typeof avatarStyles)[number]
+
+/** A generated avatar, drawn in the browser from its style and seed. null in its place means initials. */
+export interface AvatarChoice {
+  style: AvatarStyle
+  seed: string
+}
+
 export interface User {
   id: string
   email: string
   displayName: string
+  avatar: AvatarChoice | null
 }
 
 export interface Workspace {
@@ -44,6 +55,7 @@ export interface Member {
   firstName: string | null
   lastName: string | null
   role: Role
+  avatar: AvatarChoice | null
 }
 
 export interface Invite {
@@ -204,6 +216,7 @@ export interface Comment {
   parentId: string | null
   authorId: string | null
   authorName: string
+  authorAvatar: AvatarChoice | null
   /** Empty when deleted; a deleted comment is listed only while it has replies. */
   bodyMd: string
   mentionIds: string[]
@@ -457,6 +470,9 @@ export const api = {
   /** Sets the password, ends the user's other sessions and signs this browser in. */
   resetPassword: (token: string, b: { password: string }) =>
     request<User>('POST', `/api/auth/reset/${encodeURIComponent(token)}`, b),
+
+  /** Sets your own avatar; null goes back to initials. */
+  putMyAvatar: (avatar: AvatarChoice | null) => request<{ avatar: AvatarChoice | null }>('PUT', '/api/me/avatar', avatar),
 
   /** The signed-in user, or null when there is no session. */
   me: async (): Promise<Me | null> => {

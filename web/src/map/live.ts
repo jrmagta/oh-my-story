@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useQueryClient, type QueryKey } from '@tanstack/react-query'
-import type { Dependency, Label, MapNode, MapView, Persona, Placement, Release, Step } from '../api'
+import type { AvatarChoice, Dependency, Label, MapNode, MapView, Persona, Placement, Release, Step } from '../api'
 
 /** One row of the event log, as the live socket sends it (docs/API.md, Live). */
 export interface LiveEvent {
@@ -17,6 +17,7 @@ export interface LiveEvent {
 export interface PresentUser {
   id: string
   name: string
+  avatar: AvatarChoice | null
 }
 
 /** A presence message leaves users out when nobody is on the map (the server omits an empty list). */

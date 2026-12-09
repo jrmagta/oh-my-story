@@ -120,6 +120,20 @@ func (s *Server) me(w http.ResponseWriter, r *http.Request, u store.User) {
 	writeJSON(w, http.StatusOK, map[string]any{"user": u, "workspaces": ms})
 }
 
+// putMyAvatar sets the caller's generated avatar, or with null goes back to initials.
+func (s *Server) putMyAvatar(w http.ResponseWriter, r *http.Request, u store.User) {
+	var in *store.Avatar
+	if err := readJSON(w, r, &in); err != nil {
+		writeError(w, err)
+		return
+	}
+	if err := s.store.SetAvatar(r.Context(), u.ID, in); err != nil {
+		writeError(w, err)
+		return
+	}
+	writeJSON(w, http.StatusOK, map[string]any{"avatar": in})
+}
+
 func (s *Server) providers(w http.ResponseWriter, r *http.Request) {
 	o := map[string]any{"enabled": false}
 	if s.oidc != nil {

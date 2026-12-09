@@ -101,7 +101,7 @@ function MemberRow({ ws, m, onError }: { ws: Membership; m: Member; onError: (e:
 
   return (
     <li className="member-row">
-      <Avatar id={m.userId} name={m.displayName} size={34} />
+      <Avatar id={m.userId} name={m.displayName} avatar={m.avatar} size={34} />
       {/* Accounts made with a password have one name, shown across both name columns. */}
       {m.firstName || m.lastName ? (
         <>

@@ -53,7 +53,7 @@ func (s *Server) liveMap(w http.ResponseWriter, r *http.Request, u store.User, m
 	// The client never sends; reading only notices it leave.
 	ctx := conn.CloseRead(r.Context())
 
-	sub := s.hub.Subscribe(ctx, m.ID, mapID, live.User{ID: u.ID, Name: u.DisplayName})
+	sub := s.hub.Subscribe(ctx, m.ID, mapID, live.User{ID: u.ID, Name: u.DisplayName, Avatar: u.Avatar})
 	defer s.hub.Unsubscribe(sub)
 
 	write := func(msg live.Message) error {
