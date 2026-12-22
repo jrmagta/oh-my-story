@@ -4,7 +4,7 @@ DATABASE_URL ?= postgres://oms:oms@localhost:5432/oms?sslmode=disable
 
 E2E_DATABASE_URL ?= postgres://oms:oms@localhost:5432/oms_e2e?sslmode=disable
 
-.PHONY: up down ps db-up db-down test migrate run build web e2e lan lan-down lan-certs lan-reset-keycloak lan-services lan-app guide-shots guide help
+.PHONY: up down ps db-up db-down test model migrate run build web e2e lan lan-down lan-certs lan-reset-keycloak lan-services lan-app guide-shots guide help
 
 # Full dev stack: postgres, migrate, app, keycloak, mailpit.
 up:
@@ -30,6 +30,21 @@ test:
 	TEST_OIDC_ISSUER=http://localhost:8180/realms/oms \
 	TEST_SMTP_ADDR=localhost:1025 TEST_MAILPIT_URL=http://localhost:8025 \
 	$(GO) test ./...
+
+# Model-checks internal/live/EventLog.model with TLC and replays traces of the
+# real code into it (docs/VERIFICATION.md). Needs Java 11 or later and Postgres.
+TLA2TOOLS := $(CURDIR)/.cache/tla2tools-1.7.4.jar
+TLA2TOOLS_SHA256 := 936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88
+
+$(TLA2TOOLS):
+	mkdir -p $(@D)
+	curl -fsSL --retry 3 -o $@.tmp https://github.com/tlaplus/tlaplus/releases/download/v1.7.4/tla2tools.jar
+	echo '$(TLA2TOOLS_SHA256)  $@.tmp' | sha256sum -c -
+	mv $@.tmp $@
+
+model: $(TLA2TOOLS)
+	TEST_DATABASE_URL='$(DATABASE_URL)' TLA2TOOLS_JAR='$(TLA2TOOLS)' \
+	$(GO) test -count=1 -run '^TestEventLog' ./internal/httpapi
 
 migrate:
 	OMS_DATABASE_URL='$(DATABASE_URL)' $(GO) run ./cmd/oh-my-story migrate

@@ -64,6 +64,24 @@ jobs:
         if: failure()
         run: $COMPOSE logs --no-color
 
+  # Model-checks the event log's design and replays the real code against it
+  # (docs/VERIFICATION.md).
+  model:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Start Postgres
+        run: $COMPOSE up -d --wait postgres
+      - run: make model GO=go
+
   e2e:
     runs-on: ubuntu-24.04
     timeout-minutes: 20

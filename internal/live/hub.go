@@ -56,7 +56,8 @@ type Sub struct {
 }
 
 // C delivers messages. It is closed when the hub drops a subscriber that fell
-// too far behind; the client must then reload the map.
+// too far behind, or that was watching before the hub first read the log; the
+// client must then reload the map.
 func (s *Sub) C() <-chan Message { return s.ch }
 
 type Hub struct {
@@ -123,7 +124,8 @@ func (h *Hub) Start(ctx context.Context) {
 
 // connect opens a connection that LISTENs for good, so it leaves the pool.
 // The first time it succeeds it also sets the cursor to the log's end; later
-// reconnects keep the cursor and catch up from it.
+// reconnects keep the cursor and catch up from it. EventLog.model checks that
+// this, the event log's lock and resuming clients together lose no event.
 func (h *Hub) connect(ctx context.Context) (*pgx.Conn, error) {
 	h.mu.Lock()
 	started := h.started
@@ -144,6 +146,13 @@ func (h *Hub) connect(ctx context.Context) (*pgx.Conn, error) {
 		}
 		h.mu.Lock()
 		h.last, h.started = last, true
+		// Anyone already watching may have read the log before last was
+		// written; the events in between will not be handed out. Reload them.
+		for _, subs := range h.subs {
+			for s := range subs {
+				h.drop(s)
+			}
+		}
 		h.mu.Unlock()
 	}
 	pc, err := h.pool.Acquire(ctx)
@@ -226,6 +235,13 @@ func (h *Hub) send(s *Sub, m Message) {
 	select {
 	case s.ch <- m:
 	default:
+		h.drop(s)
+	}
+}
+
+// drop closes a subscriber's channel, which tells its browser to reload. Holds h.mu.
+func (h *Hub) drop(s *Sub) {
+	if !s.dropped {
 		s.dropped = true
 		close(s.ch)
 	}
@@ -252,10 +268,7 @@ func (h *Hub) Unsubscribe(s *Sub) {
 	if len(h.subs[s.mapID]) == 0 {
 		delete(h.subs, s.mapID)
 	}
-	if !s.dropped {
-		s.dropped = true
-		close(s.ch)
-	}
+	h.drop(s)
 	h.mu.Unlock()
 	// The request context is gone by now; leaving is still worth announcing.
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
