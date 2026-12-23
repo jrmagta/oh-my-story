@@ -4,7 +4,7 @@ Tests check examples. For the parts of Oh My Story where a rare ordering of even
 
 ## Run it
 
-`make model` needs Postgres (`make db-up`) and Java 11 or later, and takes about a minute. CI runs it in the `model` job. `make test` skips it.
+`make model` needs Postgres (`make db-up`) and Java 11 or later, and takes a minute or two. CI runs it in the `model` job. `make test` skips it.
 
 ## The event log
 
@@ -40,14 +40,31 @@ A model says nothing about the code unless the two agree. `TestEventLogTraces` r
 - The test plays the browser. The TypeScript that applies events isn't run.
 - The model assumes the browser applies every event it receives. When it can't, it reloads the map, and that reload isn't modelled. `web/e2e/step-live-reload.spec.ts` covers a reload that fails (#117).
 
+## Dependency loops
+
+`internal/store/DependencyLoops.model/DependencyLoops.tla` models people adding and removing links between steps at the same moment, through different maps (`internal/store/dependencies.go`). It checks that the links never form a loop (`NoLoops`), and that changes never wait for each other in a circle (a deadlock, which Postgres ends by failing one of them).
+
+| Configuration | Expected result |
+|---|---|
+| `DependencyLoops.cfg`: the app as written | No loops, no deadlock |
+| `NoDepsLock.cfg`: without the workspace's `oms.deps.` lock | Breaks `NoLoops` |
+| `OneSnapshot.cfg`: under `REPEATABLE READ` instead of `READ COMMITTED` | Breaks `NoLoops`: a change that waited for the lock checks links as they were before it waited |
+| `MapsForUpdate.cfg`: maps locked `FOR UPDATE` | Deadlocks. This was a real bug (#119), found by `TestDependencyRaces` and then added to the model |
+
+Changes repeat without end, so the model covers any number of them, but only for three steps, two maps and three changes in progress at once.
+
+Two tests race the real server, in `make test`:
+
+- **`TestDependencyRaces`** links every pair of four steps both ways at once, each step on its own map. Of each two opposite links exactly one must be refused, and the rest must not form a loop. It fails if the lock, the loop check or the isolation level is changed.
+- **`TestLinkedStepRaces`** edits one step through two maps at once; every edit must succeed.
+
 ## Changing the code
 
-When you change how events are written, followed or streamed, change the model in the same PR. If `make model` fails:
+When you change how events are written, followed or streamed, or how links or maps are locked, change the model in the same PR. If `make model` fails:
 
-- **`TestEventLogModel`:** the design has a flaw, or a rule changed. Run TLC by hand to see the steps that lead to it: `java -cp .cache/tla2tools-1.7.4.jar tlc2.TLC -config EventLog.cfg EventLog.tla` in the model's folder, with an absolute path to the jar.
+- **`TestEventLogModel` or `TestDependencyLoopsModel`:** the design has a flaw, or a rule changed. Run TLC by hand to see the steps that lead to it: `java -cp .cache/tla2tools-1.7.4.jar tlc2.TLC -config EventLog.cfg EventLog.tla` in the model's folder, with an absolute path to the jar.
 - **`TestEventLogTraces`:** the code did something the model doesn't allow. Either the code is wrong or the model is out of date.
 
 ## Where else
 
-- **Next candidate:** dependency cycles (`internal/store/dependencies.go`), where two people could each add a link that together make a loop.
 - **Go and TypeScript proofs:** PDD Kit's provers for these (Gobra, LemmaScript) refused every existing file tried: `internal/rank`, `internal/role` and eight modules in `web/src/map`. They suit only small new functions written for them. Existing code isn't rewritten to suit them.

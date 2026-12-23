@@ -116,7 +116,7 @@ Objectives and activities are one ordered tree of nodes with a `level`. Steps ar
 
 - **One change-event log.** Every mutation appends a row to `events` (actor, entity, before/after) in the same transaction, then `NOTIFY`. That single table feeds real-time sync, audit history, webhooks and Mattermost.
 - **Steps are separate from where they sit on a map.** A `placements` table (step, map, activity, release, rank) lets one step appear in several maps (linked maps) without copying it.
-- **The event log's ordering is model-checked** (TLA+, `make model`, #115), because live updates depend on no event being skipped. See `docs/VERIFICATION.md`.
+- **The event log's ordering is model-checked** (TLA+, `make model`, #115), because live updates depend on no event being skipped. So is the locking that keeps dependencies free of loops. See `docs/VERIFICATION.md`.
 - **Statuses are data, not an enum,** so custom workflows and Jira status mapping need no schema change.
 
 ## Milestones (proposed)

@@ -1,7 +1,9 @@
 package httpapi_test
 
 import (
+	"fmt"
 	"strings"
+	"sync"
 	"testing"
 )
 
@@ -121,4 +123,28 @@ func TestLinkedMaps(t *testing.T) {
 	if e := shared.body["view"].(map[string]any)["elsewhere"].([]any); len(e) != 0 {
 		t.Errorf("shared elsewhere = %v", e)
 	}
+}
+
+// Two people changing one step at the same moment, each on a different map it
+// is on, both succeed. Each change also writes an event for the other map,
+// which must not wait for that map's writer.
+func TestLinkedStepRaces(t *testing.T) {
+	h := newHarness(t, harnessOpts{})
+	owner := h.bootstrap()
+	a, b := buildMap(owner), buildMap(owner)
+	step := str(owner.must(201, "POST", a.path+"/steps", map[string]any{"title": "Shared", "activityId": a.act1}).body, "step", "id")
+	owner.must(201, "POST", b.path+"/placements", map[string]any{"stepId": step, "activityId": b.act1})
+
+	var wg sync.WaitGroup
+	for i, m := range []built{a, b} {
+		wg.Go(func() {
+			for n := range 20 {
+				r := owner.do("PATCH", m.path+"/steps/"+step, map[string]any{"title": fmt.Sprintf("Map %d, change %d", i, n)})
+				if r.status != 200 {
+					t.Errorf("status %d: %s", r.status, r.raw)
+				}
+			}
+		})
+	}
+	wg.Wait()
 }

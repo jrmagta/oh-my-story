@@ -78,6 +78,7 @@ func (s *Store) CreateDependency(ctx context.Context, actor, workspaceID, mapID,
 			return nil, fmt.Errorf("%w: a step cannot block itself", ErrInvalid)
 		}
 		// Serialise dependency writes in the workspace so two links cannot close a cycle together.
+		// This relies on READ COMMITTED: the checks below must see links committed while this waited.
 		if _, err := tx.Exec(ctx, `SELECT pg_advisory_xact_lock(hashtext('oms.deps.' || $1::text))`, workspaceID); err != nil {
 			return nil, err
 		}

@@ -1,8 +1,12 @@
 package httpapi_test
 
 import (
+	"context"
 	"strings"
+	"sync"
 	"testing"
+
+	"github.com/jackc/pgx/v5"
 )
 
 func TestDependencies(t *testing.T) {
@@ -106,5 +110,98 @@ func TestDependencies(t *testing.T) {
 	owner.must(204, "DELETE", b.path+"/steps/"+c, nil)
 	if d := owner.must(200, "GET", b.path, nil).body["dependencies"].([]any); len(d) != 0 {
 		t.Errorf("deleted step's link shown: %v", d)
+	}
+}
+
+// People linking steps at the same moment, through different maps, cannot
+// close a loop together. Every pair of steps is linked both ways, so of each two
+// opposite links exactly one must be refused.
+func TestDependencyRaces(t *testing.T) {
+	h := newHarness(t, harnessOpts{})
+	owner := h.bootstrap()
+	ctx := context.Background()
+	db, err := pgx.Connect(ctx, h.database)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer db.Close(ctx)
+	// Hold each new link back from the other writers for a while before it commits.
+	if _, err := db.Exec(ctx, `
+		CREATE FUNCTION slow_link() RETURNS trigger LANGUAGE plpgsql AS
+			$$ BEGIN PERFORM pg_sleep(0.05); RETURN NULL; END $$;
+		CREATE TRIGGER slow_link AFTER INSERT ON dependencies FOR EACH ROW EXECUTE FUNCTION slow_link()`); err != nil {
+		t.Fatal(err)
+	}
+
+	// Writes to one map queue for it, so each step gets its own.
+	type link struct{ blocker, blocked string }
+	paths := map[string]string{}
+	var steps []string
+	for range 4 {
+		m := buildMap(owner)
+		id := str(owner.must(201, "POST", m.path+"/steps", map[string]any{"title": "Step", "activityId": m.act1}).body, "step", "id")
+		steps, paths[id] = append(steps, id), m.path
+	}
+	made := map[link]bool{}
+	var mu sync.Mutex
+	race := func(links []link) {
+		var wg sync.WaitGroup
+		for _, l := range links {
+			wg.Go(func() {
+				r := owner.do("POST", paths[l.blocker]+"/dependencies", map[string]any{"blockerId": l.blocker, "blockedId": l.blocked})
+				if r.status != 201 && (r.status != 400 || !strings.Contains(r.raw, "loop")) {
+					t.Errorf("status %d: %s", r.status, r.raw)
+				}
+				mu.Lock()
+				defer mu.Unlock()
+				made[l] = r.status == 201
+			})
+		}
+		wg.Wait()
+	}
+	// First a ring, one link per map so that all four overlap; then every other link.
+	var ring, rest []link
+	for i, a := range steps {
+		for j, b := range steps {
+			if j == (i+1)%len(steps) {
+				ring = append(ring, link{a, b})
+			} else if j != i {
+				rest = append(rest, link{a, b})
+			}
+		}
+	}
+	race(ring)
+	race(rest)
+
+	blocks := map[string][]string{}
+	n := 0
+	for l, ok := range made {
+		if ok {
+			blocks[l.blocker] = append(blocks[l.blocker], l.blocked)
+			n++
+		}
+	}
+	if n != len(made)/2 {
+		t.Errorf("%d of %d links were made, want half", n, len(made))
+	}
+	var reaches func(from, to string, seen map[string]bool) bool
+	reaches = func(from, to string, seen map[string]bool) bool {
+		for _, next := range blocks[from] {
+			if next == to {
+				return true
+			}
+			if !seen[next] {
+				seen[next] = true
+				if reaches(next, to, seen) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	for _, s := range steps {
+		if reaches(s, s, map[string]bool{}) {
+			t.Fatalf("the links make a loop: %v", blocks)
+		}
 	}
 }

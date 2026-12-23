@@ -31,8 +31,8 @@ test:
 	TEST_SMTP_ADDR=localhost:1025 TEST_MAILPIT_URL=http://localhost:8025 \
 	$(GO) test ./...
 
-# Model-checks internal/live/EventLog.model with TLC and replays traces of the
-# real code into it (docs/VERIFICATION.md). Needs Java 11 or later and Postgres.
+# Model-checks internal/live/EventLog.model and internal/store/DependencyLoops.model
+# with TLC, and replays traces of the real event log (docs/VERIFICATION.md). Needs Java 11 or later and Postgres.
 TLA2TOOLS := $(CURDIR)/.cache/tla2tools-1.7.4.jar
 TLA2TOOLS_SHA256 := 936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88
 
@@ -44,7 +44,7 @@ $(TLA2TOOLS):
 
 model: $(TLA2TOOLS)
 	TEST_DATABASE_URL='$(DATABASE_URL)' TLA2TOOLS_JAR='$(TLA2TOOLS)' \
-	$(GO) test -count=1 -run '^TestEventLog' ./internal/httpapi
+	$(GO) test -count=1 -run '^Test(EventLog|DependencyLoops)' ./internal/httpapi
 
 migrate:
 	OMS_DATABASE_URL='$(DATABASE_URL)' $(GO) run ./cmd/oh-my-story migrate
