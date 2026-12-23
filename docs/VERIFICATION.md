@@ -38,7 +38,7 @@ A model says nothing about the code unless the two agree. `TestEventLogTraces` r
 - The rules are checked for three transactions of up to two events, one browser and one app instance, with small buffers. They are not proven for every size.
 - The recordings cover loading, streaming, disconnecting and resuming. They don't cover a full buffer, a long backlog or a restart, which only the model covers. `TestWatchersFromBeforeTheHubReload` covers the late start.
 - The test plays the browser. The TypeScript that applies events isn't run.
-- The model assumes the browser applies every event it receives. When it can't, it reloads the map, and that reload isn't modelled.
+- The model assumes the browser applies every event it receives. When it can't, it reloads the map, and that reload isn't modelled. `web/e2e/step-live-reload.spec.ts` covers a reload that fails (#117).
 
 ## Changing the code
 

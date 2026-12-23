@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useQueryClient, type QueryKey } from '@tanstack/react-query'
 import type { Avatar, Dependency, Label, MapNode, MapView, Persona, Placement, Release, Step } from '../api'
 
@@ -187,49 +187,75 @@ export const liveLabel: Record<LiveState, string> = {
 
 const keep = 500
 
+/** 0.5 s, 1 s, 2 s … up to 15 s, so a restart of the server is picked up soon. */
+const backoff = (failures: number) => Math.min(15_000, 500 * 2 ** failures)
+
 /**
  * Keeps the cached map current from the live socket, and reports who else is
  * on the map. Reconnects with backoff, resuming after the newest event the
  * cache holds. A reload of the map can land with a snapshot older than events
- * already applied, so recent events are kept and re-applied on top of it.
+ * already applied, so recent events are kept and re-applied on top of it. An
+ * event that needs a reload holds back the later ones until a reload includes it.
  */
 export function useLiveMap(slug: string, mapId: string, key: QueryKey): { users: PresentUser[]; state: LiveState } {
   const qc = useQueryClient()
   const [users, setUsers] = useState<PresentUser[]>([])
   const [state, setState] = useState<LiveState>('connecting')
-  const recent = useRef<LiveEvent[]>([])
 
   useEffect(() => {
     let socket: WebSocket | null = null
     let retry: ReturnType<typeof setTimeout> | undefined
     let attempts = 0
     let stopped = false
+    let recent: LiveEvent[] = []
+    let reloadRetry: ReturnType<typeof setTimeout> | undefined
+    let failedReloads = 0
 
     const reload = () => void qc.invalidateQueries({ queryKey: key })
 
-    const apply = (evs: LiveEvent[]) => {
+    /** Applies the events the map doesn't include yet; false when it must be reloaded first. */
+    const catchUp = (): boolean => {
       const view = qc.getQueryData<MapView>(key)
-      if (!view) return
-      const next = applyEvents(view, evs)
+      const newer = recent.filter((ev) => view && ev.id > view.lastEventId)
+      if (!view || newer.length === 0) return true
+      const next = applyEvents(view, newer)
       if (next) qc.setQueryData(key, next)
-      else reload()
-      // History and comment lists live under the map's key; refresh them for the new entries.
-      void qc.invalidateQueries({ queryKey: [...key, 'history'] })
-      if (evs.some((e) => e.entity === 'comment')) void qc.invalidateQueries({ queryKey: [...key, 'comments'] })
-      if (evs.some((e) => e.entity === 'attachment')) void qc.invalidateQueries({ queryKey: [...key, 'attachments'] })
-      if (evs.some((e) => e.entity === 'link')) void qc.invalidateQueries({ queryKey: [...key, 'links'] })
+      return next !== null
     }
 
-    // When a fetched snapshot is older than events already applied, re-apply them.
+    // Leaves a reload already under way or due to be retried: when it lands, catchUp runs again.
+    const catchUpOrReload = () => {
+      if (!catchUp() && !reloadRetry && qc.isFetching({ queryKey: key, exact: true }) === 0) reload()
+    }
+
+    const receive = (ev: LiveEvent) => {
+      // Never forget an event the map doesn't include yet.
+      const included = qc.getQueryData<MapView>(key)?.lastEventId ?? 0
+      if (recent.length >= keep && (recent[0]?.id ?? 0) <= included) recent = recent.slice(1)
+      recent = [...recent, ev]
+      catchUpOrReload()
+      // History and comment lists live under the map's key; refresh them for the new entries.
+      void qc.invalidateQueries({ queryKey: [...key, 'history'] })
+      if (ev.entity === 'comment') void qc.invalidateQueries({ queryKey: [...key, 'comments'] })
+      if (ev.entity === 'attachment') void qc.invalidateQueries({ queryKey: [...key, 'attachments'] })
+      if (ev.entity === 'link') void qc.invalidateQueries({ queryKey: [...key, 'links'] })
+    }
+
     const unsubscribe = qc.getQueryCache().subscribe((e) => {
-      if (e.type !== 'updated' || e.action.type !== 'success') return
-      if (JSON.stringify(e.query.queryKey) !== JSON.stringify(key)) return
-      const view = e.query.state.data as MapView | undefined
-      const newer = recent.current.filter((ev) => view && ev.id > view.lastEventId)
-      if (view && newer.length > 0) {
-        const next = applyEvents(view, newer)
-        if (next) qc.setQueryData(key, next)
-        else reload()
+      if (e.type !== 'updated' || JSON.stringify(e.query.queryKey) !== JSON.stringify(key)) return
+      if (e.action.type === 'success') {
+        // A fetched map (not one set here) means reloads work again.
+        if (!e.action.manual) {
+          clearTimeout(reloadRetry)
+          reloadRetry = undefined
+          failedReloads = 0
+        }
+        catchUpOrReload()
+      } else if (e.action.type === 'error' && !reloadRetry && !catchUp()) {
+        reloadRetry = setTimeout(() => {
+          reloadRetry = undefined
+          catchUpOrReload()
+        }, backoff(failedReloads++))
       }
     })
 
@@ -254,8 +280,7 @@ export function useLiveMap(slug: string, mapId: string, key: QueryKey): { users:
       socket.onmessage = (m) => {
         const msg = JSON.parse(m.data as string) as Message
         if (msg.type === 'event') {
-          recent.current = [...recent.current.slice(-keep + 1), msg.event]
-          apply([msg.event])
+          receive(msg.event)
         } else if (msg.type === 'presence') {
           setUsers(msg.users ?? [])
         } else {
@@ -267,15 +292,14 @@ export function useLiveMap(slug: string, mapId: string, key: QueryKey): { users:
         if (stopped) return
         setState('offline')
         setUsers([])
-        // 0.5 s, 1 s, 2 s … up to 15 s, so a restart of the server is picked up soon.
-        const delay = Math.min(15_000, 500 * 2 ** attempts++)
-        retry = setTimeout(connect, delay)
+        retry = setTimeout(connect, backoff(attempts++))
       }
     }
     connect()
     return () => {
       stopped = true
       clearTimeout(retry)
+      clearTimeout(reloadRetry)
       unsubscribe()
       socket?.close()
     }
