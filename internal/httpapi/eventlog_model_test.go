@@ -30,7 +30,9 @@ func tlc(t *testing.T, dir, spec, config string) string {
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
-	cmd := exec.CommandContext(ctx, "java", "-XX:+UseParallelGC", "-Xmx1g", "-cp", jar, "tlc2.TLC",
+	// TLC unpacks its standard modules into java.io.tmpdir under fixed names, so
+	// runs at the same time must not share one.
+	cmd := exec.CommandContext(ctx, "java", "-XX:+UseParallelGC", "-Xmx1g", "-Djava.io.tmpdir="+t.TempDir(), "-cp", jar, "tlc2.TLC",
 		"-workers", "2", "-metadir", t.TempDir(), "-config", config, spec)
 	cmd.Dir = dir
 	out, err := cmd.CombinedOutput()
