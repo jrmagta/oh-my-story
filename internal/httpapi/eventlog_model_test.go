@@ -21,7 +21,7 @@ import (
 const modelDir = "../live/EventLog.model"
 
 // tlc model-checks spec with config in dir and returns the invariant it found
-// broken, or "" when it searched every state and found none.
+// broken, "Deadlock", or "" when it searched every state and found neither.
 func tlc(t *testing.T, dir, spec, config string) string {
 	t.Helper()
 	jar := os.Getenv("TLA2TOOLS_JAR")
@@ -38,6 +38,9 @@ func tlc(t *testing.T, dir, spec, config string) string {
 	out, err := cmd.CombinedOutput()
 	if m := regexp.MustCompile(`Invariant (\w+) is violated`).FindSubmatch(out); m != nil {
 		return string(m[1])
+	}
+	if strings.Contains(string(out), "Error: Deadlock reached.") {
+		return "Deadlock"
 	}
 	if err != nil || !strings.Contains(string(out), "Model checking completed. No error has been found.") {
 		t.Fatalf("TLC on %s with %s: %v\n%s", spec, config, err, out)

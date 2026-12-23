@@ -64,7 +64,7 @@ jobs:
         if: failure()
         run: $COMPOSE logs --no-color
 
-  # Model-checks the event log's design and replays the real code against it
+  # Model-checks the event log and dependency loops, and replays the real event log
   # (docs/VERIFICATION.md).
   model:
     runs-on: ubuntu-24.04

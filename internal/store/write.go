@@ -38,13 +38,15 @@ const eventLogLock = 0x6f6d735f65767473 // "oms_evts"
 // write runs fn in a transaction and appends the changes it returns to the
 // event log in that transaction, then wakes listeners. With mapID set it first
 // locks the map, so writes to one map are serialised and rank keys computed
-// from neighbours cannot collide.
+// from neighbours cannot collide. The lock is NO KEY UPDATE because a change to
+// another map may add an event for this one, whose foreign key takes a KEY SHARE
+// lock: FOR UPDATE would block that, and two such writers would deadlock.
 func (s *Store) write(ctx context.Context, actor, workspaceID, mapID uuid.UUID, fn func(tx pgx.Tx) ([]change, error)) error {
 	err := pgx.BeginFunc(ctx, s.pool, func(tx pgx.Tx) error {
 		if mapID != uuid.Nil {
 			var ok bool
 			err := tx.QueryRow(ctx,
-				`SELECT true FROM maps WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL FOR UPDATE`,
+				`SELECT true FROM maps WHERE id = $1 AND workspace_id = $2 AND deleted_at IS NULL FOR NO KEY UPDATE`,
 				mapID, workspaceID).Scan(&ok)
 			if err != nil {
 				return notFound(err)
