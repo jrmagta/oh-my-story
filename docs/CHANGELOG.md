@@ -2,6 +2,18 @@
 
 Releases are tags `vX.Y.Z` on `main`. Each one publishes the image `ghcr.io/jrmagta/oh-my-story:X.Y.Z` (also `:X.Y` and `:latest`) and the chart `oci://ghcr.io/jrmagta/charts/oh-my-story` version `X.Y.Z` (`.github/workflows/release.yml`). The tag sets the chart's version and appVersion, so `Chart.yaml` is not bumped by hand. There are no GitHub Release pages; this file is the record.
 
+## v0.9.1 — 2026-12-24
+
+Fixes for changes made at the same moment, and for live updates. No migrations, API changes or new settings.
+
+**Fixes**
+- When two people changed two different maps at the same moment, and the maps shared a step or were joined by a dependency, one change could fail with an error and not be saved. Both are now saved (#119).
+- Live updates could miss a change when the map reload it needed failed, for example on a brief network error. The change is no longer skipped, and the reload is tried again until it works (#117).
+- A browser already watching a map when a server's live feed started, just after a restart, could miss changes. It now reloads the map (#116).
+
+**Development**
+- The event log's ordering and the locking that keeps dependencies free of loops are model-checked with TLA+ (`make model`, also a CI job), and tests race the real server (#115; `docs/VERIFICATION.md`).
+
 ## v0.9.0 — 2026-12-10
 
 Avatars for people and personas (M7, #106).
